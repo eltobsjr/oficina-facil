@@ -18,6 +18,22 @@ import type {
   RepositorioVeiculos,
   VeiculoRegistro,
 } from '../../src/modules/veiculos/repository.js';
+import type {
+  DadosAlteracaoPeca,
+  DadosEntrada,
+  DadosNovaPeca,
+  FiltrosPecas,
+  MovimentacaoRegistro,
+  PecaRegistro,
+  RepositorioPecas,
+} from '../../src/modules/pecas/repository.js';
+import type {
+  DadosAlteracaoServico,
+  DadosNovoServico,
+  FiltrosServicos,
+  RepositorioServicos,
+  ServicoRegistro,
+} from '../../src/modules/servicos/repository.js';
 import { Prisma } from '../../src/shared/db/prisma.js';
 
 export function cliente(parcial: Partial<ClienteRegistro> = {}): ClienteRegistro {
@@ -43,6 +59,31 @@ export function veiculo(parcial: Partial<VeiculoRegistro> = {}): VeiculoRegistro
     ano: 2015,
     cor: null,
     quilometragem: 80000,
+    ativo: true,
+    ...parcial,
+  };
+}
+
+export function servico(parcial: Partial<ServicoRegistro> = {}): ServicoRegistro {
+  return {
+    id: randomUUID(),
+    codigo: 'SRV-001',
+    descricao: 'Troca de óleo',
+    valorCentavos: 8000,
+    tempoEstimadoMin: 30,
+    ativo: true,
+    ...parcial,
+  };
+}
+
+export function peca(parcial: Partial<PecaRegistro> = {}): PecaRegistro {
+  return {
+    id: randomUUID(),
+    codigo: 'PC-001',
+    descricao: 'Filtro de óleo',
+    precoCentavos: 4590,
+    saldo: 0,
+    estoqueMinimo: 5,
     ativo: true,
     ...parcial,
   };
@@ -169,5 +210,146 @@ export class VeiculosEmMemoria implements RepositorioVeiculos {
 
   async inativar(id: string) {
     return this.mudar(id, { ativo: false });
+  }
+}
+
+export class ServicosEmMemoria implements RepositorioServicos {
+  readonly dados = new Map<string, ServicoRegistro>();
+  concorrenciaNoCodigo: ServicoRegistro | undefined;
+
+  constructor(iniciais: ServicoRegistro[] = []) {
+    for (const s of iniciais) this.dados.set(s.id, s);
+  }
+
+  async buscarPorId(id: string) {
+    return this.dados.get(id) ?? null;
+  }
+
+  async buscarPorCodigo(codigo: string) {
+    return [...this.dados.values()].find((s) => s.codigo === codigo) ?? null;
+  }
+
+  async listar(f: FiltrosServicos) {
+    const q = f.q?.toLowerCase();
+    const filtrados = [...this.dados.values()]
+      .filter((s) => (f.ativo === undefined ? true : s.ativo === f.ativo))
+      .filter((s) =>
+        q ? s.codigo.toLowerCase().includes(q) || s.descricao.toLowerCase().includes(q) : true,
+      )
+      .sort((a, b) => a.descricao.localeCompare(b.descricao));
+    const inicio = (f.pagina - 1) * f.limite;
+    return { itens: filtrados.slice(inicio, inicio + f.limite), total: filtrados.length };
+  }
+
+  async criar(dados: DadosNovoServico) {
+    if (this.concorrenciaNoCodigo) {
+      this.dados.set(this.concorrenciaNoCodigo.id, this.concorrenciaNoCodigo);
+      this.concorrenciaNoCodigo = undefined;
+      throw violacaoDeUnicidade();
+    }
+    const novo = servico(dados);
+    this.dados.set(novo.id, novo);
+    return novo;
+  }
+
+  async atualizar(id: string, dados: DadosAlteracaoServico) {
+    const atual = this.dados.get(id);
+    if (!atual) throw new Error('não existe');
+    const novo = { ...atual, ...dados };
+    this.dados.set(id, novo);
+    return novo;
+  }
+
+  async inativar(id: string) {
+    const inativo = { ...this.dados.get(id)!, ativo: false };
+    this.dados.set(id, inativo);
+    return inativo;
+  }
+}
+
+export class PecasEmMemoria implements RepositorioPecas {
+  readonly dados = new Map<string, PecaRegistro>();
+  readonly razao: MovimentacaoRegistro[] = [];
+  concorrenciaNoCodigo: PecaRegistro | undefined;
+
+  constructor(iniciais: PecaRegistro[] = []) {
+    for (const p of iniciais) this.dados.set(p.id, p);
+  }
+
+  async buscarPorId(id: string) {
+    return this.dados.get(id) ?? null;
+  }
+
+  async buscarPorCodigo(codigo: string) {
+    return [...this.dados.values()].find((p) => p.codigo === codigo) ?? null;
+  }
+
+  async listar(f: FiltrosPecas) {
+    const q = f.q?.toLowerCase();
+    const filtradas = [...this.dados.values()]
+      .filter((p) => (f.ativo === undefined ? true : p.ativo === f.ativo))
+      .filter((p) =>
+        f.abaixoDoMinimo === undefined
+          ? true
+          : f.abaixoDoMinimo
+            ? p.ativo && p.saldo < p.estoqueMinimo
+            : p.saldo >= p.estoqueMinimo,
+      )
+      .filter((p) =>
+        q ? p.codigo.toLowerCase().includes(q) || p.descricao.toLowerCase().includes(q) : true,
+      )
+      .sort((a, b) => a.descricao.localeCompare(b.descricao));
+    const inicio = (f.pagina - 1) * f.limite;
+    return { itens: filtradas.slice(inicio, inicio + f.limite), total: filtradas.length };
+  }
+
+  async criar(dados: DadosNovaPeca) {
+    if (this.concorrenciaNoCodigo) {
+      this.dados.set(this.concorrenciaNoCodigo.id, this.concorrenciaNoCodigo);
+      this.concorrenciaNoCodigo = undefined;
+      throw violacaoDeUnicidade();
+    }
+    const nova = peca({ ...dados, saldo: 0 });
+    this.dados.set(nova.id, nova);
+    return nova;
+  }
+
+  async atualizar(id: string, dados: DadosAlteracaoPeca) {
+    const atual = this.dados.get(id);
+    if (!atual) throw new Error('não existe');
+    const nova = { ...atual, ...dados };
+    this.dados.set(id, nova);
+    return nova;
+  }
+
+  async inativar(id: string) {
+    const inativa = { ...this.dados.get(id)!, ativo: false };
+    this.dados.set(id, inativa);
+    return inativa;
+  }
+
+  async registrarEntrada(pecaId: string, d: DadosEntrada) {
+    const atual = this.dados.get(pecaId)!;
+    const peca = { ...atual, saldo: atual.saldo + d.quantidade };
+    this.dados.set(pecaId, peca);
+    const movimentacao: MovimentacaoRegistro = {
+      id: randomUUID(),
+      pecaId,
+      tipo: 'ENTRADA',
+      quantidade: d.quantidade,
+      custoUnitarioCentavos: d.custoUnitarioCentavos,
+      documentoOrigem: d.documentoOrigem,
+      osId: null,
+      usuarioId: d.usuarioId,
+      criadoEm: new Date('2026-12-01T12:00:00Z'),
+    };
+    this.razao.unshift(movimentacao);
+    return { peca, movimentacao };
+  }
+
+  async listarMovimentacoes(pecaId: string, p: { pagina: number; limite: number }) {
+    const todas = this.razao.filter((m) => m.pecaId === pecaId);
+    const inicio = (p.pagina - 1) * p.limite;
+    return { itens: todas.slice(inicio, inicio + p.limite), total: todas.length };
   }
 }

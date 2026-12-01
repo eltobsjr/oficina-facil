@@ -18,6 +18,13 @@ const usuarioAtendente = UsuarioSessao(
   perfil: Perfil.atendente,
 );
 
+const usuarioAlmoxarife = UsuarioSessao(
+  id: 'l1',
+  nome: 'Luiz Almoxarife',
+  email: 'luiz@teste.local',
+  perfil: Perfil.almoxarife,
+);
+
 /// Repositório de autenticação controlável pelos testes.
 class AutenticacaoFalsa implements AutenticacaoRepository {
   AutenticacaoFalsa({this.sessaoInicial, this.usuarioDoLogin});

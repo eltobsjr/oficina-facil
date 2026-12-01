@@ -13,6 +13,8 @@ import { type Env, env, origensCors } from './config/env.js';
 import { clientesRouter } from './modules/clientes/index.js';
 import { usuariosRouter } from './modules/usuarios/index.js';
 import { veiculosRouter } from './modules/veiculos/index.js';
+import { pecasRouter } from './modules/pecas/index.js';
+import { servicosRouter } from './modules/servicos/index.js';
 import { pingBanco } from './shared/db/prisma.js';
 import { rotaNaoEncontrada, tratadorDeErros } from './shared/http/erros.js';
 import { logHttp } from './shared/http/log.js';
@@ -62,6 +64,8 @@ export function criarApp(e: Env = env()): Express {
   app.use(BASE, usuariosRouter);
   app.use(BASE, clientesRouter);
   app.use(BASE, veiculosRouter);
+  app.use(BASE, servicosRouter);
+  app.use(BASE, pecasRouter);
 
   // Gerado depois de todos os routers registrarem seus paths. Em produção o contrato não é exposto.
   if (e.NODE_ENV !== 'production') {

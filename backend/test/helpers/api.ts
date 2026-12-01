@@ -12,9 +12,16 @@ import {
   definirDependenciasDeAuth,
   definirDependenciasDeUsuarios,
 } from '../../src/modules/usuarios/index.js';
+import { definirDependenciasDePecas } from '../../src/modules/pecas/index.js';
+import { definirDependenciasDeServicos } from '../../src/modules/servicos/index.js';
 import { definirDependenciasDeVeiculos } from '../../src/modules/veiculos/index.js';
 import { criarVerificadorJwt } from '../../src/shared/auth/jwt.js';
-import type { ClientesEmMemoria, VeiculosEmMemoria } from './cadastros-fakes.js';
+import type {
+  ClientesEmMemoria,
+  PecasEmMemoria,
+  ServicosEmMemoria,
+  VeiculosEmMemoria,
+} from './cadastros-fakes.js';
 import { AdminFalso, type RepositorioEmMemoria } from './usuarios-fakes.js';
 
 export const URL_PROJETO = 'https://projeto-ficticio.supabase.co';
@@ -37,6 +44,8 @@ export interface ApiDeTeste {
 export interface CadastrosDeTeste {
   clientes: ClientesEmMemoria;
   veiculos: VeiculosEmMemoria;
+  servicos?: ServicosEmMemoria;
+  pecas?: PecasEmMemoria;
 }
 
 export async function iniciarApi(
@@ -58,6 +67,8 @@ export async function iniciarApi(
   if (cadastros) {
     definirDependenciasDeClientes({ repo: cadastros.clientes });
     definirDependenciasDeVeiculos({ repo: cadastros.veiculos });
+    if (cadastros.servicos) definirDependenciasDeServicos({ repo: cadastros.servicos });
+    if (cadastros.pecas) definirDependenciasDePecas({ repo: cadastros.pecas });
   }
 
   const servidor: Server = criarApp().listen(0);
@@ -89,6 +100,8 @@ export async function iniciarApi(
       definirDependenciasDeUsuarios(undefined);
       definirDependenciasDeClientes(undefined);
       definirDependenciasDeVeiculos(undefined);
+      definirDependenciasDeServicos(undefined);
+      definirDependenciasDePecas(undefined);
       await new Promise<void>((ok) => servidor.close(() => ok()));
     },
   };

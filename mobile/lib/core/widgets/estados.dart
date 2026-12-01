@@ -14,16 +14,21 @@ class Carregando extends StatelessWidget {
   }
 }
 
-/// Estado "sem resultados" com uma mensagem.
+/// Estado "sem resultados" com uma mensagem e, se houver [aoAcionar], um botão de saída
+/// (por exemplo, "Cadastrar peça" quando a busca não acha nada).
 class EstadoVazio extends StatelessWidget {
   const EstadoVazio({
     super.key,
     required this.mensagem,
     this.icone = Icons.inbox_outlined,
+    this.rotuloAcao,
+    this.aoAcionar,
   });
 
   final String mensagem;
   final IconData icone;
+  final String? rotuloAcao;
+  final VoidCallback? aoAcionar;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +45,10 @@ class EstadoVazio extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
+            if (rotuloAcao != null && aoAcionar != null) ...[
+              const SizedBox(height: 16),
+              OutlinedButton(onPressed: aoAcionar, child: Text(rotuloAcao!)),
+            ],
           ],
         ),
       ),

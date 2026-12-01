@@ -35,6 +35,18 @@ List<ItemMenu> menuDoPerfil(Perfil perfil) {
         rota: AppRoutes.usuarios,
         icone: Icons.group_outlined,
       ),
+    if (perfil == Perfil.gerente)
+      const ItemMenu(
+        rotulo: 'Serviços',
+        rota: AppRoutes.servicos,
+        icone: Icons.build_outlined,
+      ),
+    if (perfil == Perfil.almoxarife)
+      const ItemMenu(
+        rotulo: 'Peças',
+        rota: AppRoutes.pecas,
+        icone: Icons.inventory_2_outlined,
+      ),
   ];
 }
 

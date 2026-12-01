@@ -8,6 +8,11 @@ import '../../features/autenticacao/presentation/providers/sessao_provider.dart'
 import '../../features/clientes/presentation/pages/cliente_form_page.dart';
 import '../../features/clientes/presentation/pages/clientes_page.dart';
 import '../../features/inicio/presentation/pages/inicio_page.dart';
+import '../../features/pecas/presentation/pages/entrada_estoque_page.dart';
+import '../../features/pecas/presentation/pages/peca_form_page.dart';
+import '../../features/pecas/presentation/pages/pecas_page.dart';
+import '../../features/servicos/presentation/pages/servico_form_page.dart';
+import '../../features/servicos/presentation/pages/servicos_page.dart';
 import '../../features/usuarios/presentation/pages/usuario_form_page.dart';
 import '../../features/usuarios/presentation/pages/usuarios_page.dart';
 import '../../features/veiculos/presentation/pages/veiculo_form_page.dart';
@@ -95,6 +100,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: AppRoutes.servicos,
+            builder: (context, state) => const ServicosPage(),
+            routes: [
+              // `novo` vem antes de `:id`, senão "novo" seria lido como um id.
+              GoRoute(
+                path: 'novo',
+                builder: (context, state) => const ServicoFormPage(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    ServicoFormPage(servicoId: state.pathParameters['id']),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: AppRoutes.pecas,
+            builder: (context, state) => const PecasPage(),
+            routes: [
+              // `novo` vem antes de `:id`, senão "novo" seria lido como um id.
+              GoRoute(
+                path: 'novo',
+                builder: (context, state) => const PecaFormPage(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    PecaFormPage(pecaId: state.pathParameters['id']),
+                routes: [
+                  GoRoute(
+                    path: 'entrada',
+                    builder: (context, state) =>
+                        EntradaEstoquePage(pecaId: state.pathParameters['id']!),
                   ),
                 ],
               ),

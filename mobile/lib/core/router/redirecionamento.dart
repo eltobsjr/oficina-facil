@@ -12,9 +12,16 @@ abstract final class AppRoutes {
   static const usuarioNovo = '/usuarios/novo';
   static const clientes = '/clientes';
   static const clienteNovo = '/clientes/novo';
+  static const servicos = '/servicos';
+  static const servicoNovo = '/servicos/novo';
+  static const pecas = '/pecas';
+  static const pecaNova = '/pecas/novo';
 
   static String usuario(String id) => '/usuarios/$id';
   static String cliente(String id) => '/clientes/$id';
+  static String servico(String id) => '/servicos/$id';
+  static String peca(String id) => '/pecas/$id';
+  static String entradaDaPeca(String id) => '/pecas/$id/entrada';
   static String veiculosDoCliente(String clienteId) =>
       '/clientes/$clienteId/veiculos';
   static String veiculoNovo(String clienteId) =>
