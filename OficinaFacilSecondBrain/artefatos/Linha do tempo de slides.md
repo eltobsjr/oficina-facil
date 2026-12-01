@@ -59,3 +59,15 @@ Deck único que substitui os dois anteriores para apresentar: https://claude.ai/
 
 Diagramas de sequência no padrão dos slides: até 6 participantes, um cenário por diagrama, faixas por camada (azul app, âmbar backend, verde Supabase), linhas de vida tracejadas e texto com auréola branca. PDFs do deck e do roteiro em `~/Downloads/OficinaFácil/` (fora do repositório).
 
+## 4. Fase 4: serviços, peças e entrada no estoque (12 slides, 2026-12-01)
+
+Slides **planejados, ainda não publicados**: o deck da apresentação ao professor não foi republicado com eles. Roteiro, fala por pessoa e tempos em [[Roteiro da apresentação F4]]; fonte em `artefatos/slides/f4-catalogos-e-estoque/`. Capturas de tela e planilha de planejamento em `~/Downloads/OficinaFácil/F4/` (fora do repositório).
+
+| Slides | Conteúdo | Fala |
+|---|---|---|
+| 1 e 2 | Onde estamos (semana 5, M2) e o que a fase entrega | Elto |
+| 3 a 5 | Serviços, peças com alerta de estoque e entrada no estoque, nas telas reais | Evillyn |
+| 6 a 8 | O estoque sempre certo, prova no app e no banco, números e qualidade | Pedro |
+| 9 a 11 | Diagramas da pasta `S5`: pacotes, sequência da entrada no estoque, sequência de serviços e classes | Roberto |
+| 12 | Próximos passos e decisões | Elto |
+

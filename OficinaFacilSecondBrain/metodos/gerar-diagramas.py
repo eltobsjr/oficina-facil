@@ -32,6 +32,11 @@ PAGINAS = {
     "cliente_form_page.dart": ["T06"],
     "veiculos_do_cliente_page.dart": ["T07"],
     "veiculo_form_page.dart": ["T07"],
+    "servicos_page.dart": ["T08"],
+    "servico_form_page.dart": ["T09"],
+    "pecas_page.dart": ["T10"],
+    "peca_form_page.dart": ["T11"],
+    "entrada_estoque_page.dart": ["T12"],
 }
 
 LINKS = {

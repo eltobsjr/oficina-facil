@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluída
 fase: F4
 uc: "UC04"
 us: "US04, US21"
@@ -61,12 +61,12 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Cadastrar peça com código, descrição, preço e estoque mínimo; nasce com saldo zero ⚠️ | 🔲 Pendente |
-| CA02 | Código duplicado é recusado | 🔲 Pendente |
-| CA03 | Preço menor ou igual a zero é recusado | 🔲 Pendente |
-| CA04 | Buscar por código ou descrição e alterar os dados | 🔲 Pendente |
-| CA05 | O saldo só muda por movimentação (entrada UC18 ou baixa UC13), nunca por edição | 🔲 Pendente |
-| CA06 | Peças abaixo do estoque mínimo aparecem destacadas na listagem (US21) ⚠️ | 🔲 Pendente |
+| CA01 | Cadastrar peça com código, descrição, preço e estoque mínimo; nasce com saldo zero ⚠️ | ✅ Concluído. Provado no app real em 2026-12-01 (gerente no web, contra o Supabase) e no banco: a peça nasce com saldo zero e o app não tem campo de saldo. |
+| CA02 | Código duplicado é recusado | ✅ Concluído. Código repetido devolve 409 com a peça existente; o banco garante a unicidade (teste de integração). |
+| CA03 | Preço menor ou igual a zero é recusado | ✅ Concluído. Preço zero, negativo ou decimal é recusado na tela e na API (422). |
+| CA04 | Buscar por código ou descrição e alterar os dados | ✅ Concluído. Busca por código ou descrição e alteração dos dados; provados na API e no app real. |
+| CA05 | O saldo só muda por movimentação (entrada UC18 ou baixa UC13), nunca por edição | ✅ Concluído. O `PATCH` é estrito: mandar `saldo` (ou qualquer campo desconhecido) devolve 422, e o formulário só mostra o saldo, sem campo. O banco recusa saldo negativo e o razão é só de inserção (teste de integração). |
+| CA06 | Peças abaixo do estoque mínimo aparecem destacadas na listagem (US21) ⚠️ | ✅ Concluído. A lista mostra "Estoque baixo" em texto (não só cor) e tem o filtro "Estoque baixo"; visto no app real com uma peça de saldo zero e mínimo 3. |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -96,3 +96,10 @@ Catálogo completo em [[Mapa de telas]].
 ## Tarefas
 
 As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
+
+## Notas técnicas
+
+- ⚠️ "Abaixo do mínimo" é `saldo < estoque mínimo`, e só peças **ativas** entram no alerta e no filtro `abaixoDoMinimo`. É interpretação da US21; confirmar.
+- ⚠️ Atendente e mecânico veem só as peças ativas; o almoxarife vê todas e pode filtrar por `ativo`. Interpretação de [[Endpoints]]; confirmar.
+- `POST` e `PATCH` rejeitam campos desconhecidos com 422, o que protege a RN07 (o saldo só muda por movimentação).
+- O `index.ts` do módulo expõe `baixarSaldo` e `estornarSaldo`, que rodam dentro da transação de quem chama (features 013 e 017). Já têm teste de concorrência (ver [[018 - Dar entrada no estoque]]).

@@ -266,3 +266,12 @@ O peso **não é esforço exato**, é uma régua para conferir que o calendário
 ### Pendências que travam a F4
 
 Quatro decisões do usuário sobre a S3 (regra R3): rota de edição de veículo no [[Mapa de telas]], transferir veículo com OS ativa, veículo para cliente inativo e reativar cliente e veículo. Sem elas a F4 pode começar (não depende delas), mas a F5 não: a 007 abre OS com cliente e veículo.
+
+## 9. Estado em 2026-12-01
+
+A **F4 está concluída** ([[005 - Gerir serviços]], [[004 - Gerir peças]] e [[018 - Dar entrada no estoque]]), e o marco **M2** (cadastros e estoque completos, previsto para 06/12) foi atingido no início da S5. A S4 passou sem entrega; a fase foi feita inteira na S5, que era a última semana prevista para ela, então o cronograma segue **no prazo**, sem a semana de vantagem que a F3 tinha dado.
+
+Peso concluído: 73 + 34 (F4) = **107 de 254 (42%)**, na semana 5 de 15. Detalhes em [[2026-12-01 - F4 catálogos e estoque]] e diagramas em [[00 - Índice de diagramas]] (pasta `S5`).
+
+Próximo: **F5** (S6 a S8), começando pela [[007 - Abrir OS]]. Ela depende das quatro decisões pendentes da S3 (regra R3) e do estoque, que agora existe. `baixarSaldo` e `estornarSaldo` já estão prontas no módulo `pecas` para a [[013 - Registrar peças usadas]].
+

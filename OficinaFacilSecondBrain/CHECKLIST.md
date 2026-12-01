@@ -7,7 +7,7 @@ data: 2026-10-30
 
 Lista mestra de tudo que o projeto precisa ter. Marque com `[x]` conforme avança.
 Stack: Flutter + backend Node/TypeScript + Supabase ([[Arquitetura]]).
-**Semana atual: S2 (09/11 a 15/11)**, ver [[Roadmap]] e [[atual|Prioridades atuais]].
+**Semana atual: S5 (30/11 a 06/12)**, ver [[Roadmap]] e [[atual|Prioridades atuais]].
 
 **Regras para marcar:**
 1. Cada feature de caso de uso tem 9 tarefas fixas (modelo, API, testes da API, contrato, app em dois blocos, testes do app, verificação, documentação). A `000` e a `020` têm tarefas próprias.
@@ -142,46 +142,46 @@ _Cadastros que a OS referencia_
 
 _Serviços, peças e entrada no estoque_
 
-- [ ] **Fase F4 concluída**
+- [x] **Fase F4 concluída**
 
 ### [[004 - Gerir peças]] (UC04)
 
-- [ ] **004 — Gerir peças**
-  - [ ] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
-  - [ ] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
-  - [ ] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
-  - [ ] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
-  - [ ] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
-  - [ ] App: telas: telas do Mapa de telas e providers Riverpod
-  - [ ] Testes do app: domínio e widget cobrindo os CAs
-  - [ ] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
-  - [ ] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
+- [x] **004 — Gerir peças**
+  - [x] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
+  - [x] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
+  - [x] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
+  - [x] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
+  - [x] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
+  - [x] App: telas: telas do Mapa de telas e providers Riverpod
+  - [x] Testes do app: domínio e widget cobrindo os CAs
+  - [x] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
+  - [x] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
 
 ### [[005 - Gerir serviços]] (UC05)
 
-- [ ] **005 — Gerir serviços**
-  - [ ] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
-  - [ ] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
-  - [ ] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
-  - [ ] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
-  - [ ] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
-  - [ ] App: telas: telas do Mapa de telas e providers Riverpod
-  - [ ] Testes do app: domínio e widget cobrindo os CAs
-  - [ ] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
-  - [ ] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
+- [x] **005 — Gerir serviços**
+  - [x] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
+  - [x] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
+  - [x] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
+  - [x] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
+  - [x] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
+  - [x] App: telas: telas do Mapa de telas e providers Riverpod
+  - [x] Testes do app: domínio e widget cobrindo os CAs
+  - [x] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
+  - [x] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
 
 ### [[018 - Dar entrada no estoque]] (UC18)
 
-- [ ] **018 — Dar entrada no estoque**
-  - [ ] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
-  - [ ] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
-  - [ ] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
-  - [ ] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
-  - [ ] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
-  - [ ] App: telas: telas do Mapa de telas e providers Riverpod
-  - [ ] Testes do app: domínio e widget cobrindo os CAs
-  - [ ] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
-  - [ ] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
+- [x] **018 — Dar entrada no estoque**
+  - [x] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
+  - [x] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
+  - [x] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
+  - [x] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
+  - [x] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
+  - [x] App: telas: telas do Mapa de telas e providers Riverpod
+  - [x] Testes do app: domínio e widget cobrindo os CAs
+  - [x] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
+  - [x] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
 
 ## F5 — Abrir, diagnosticar e orçar
 

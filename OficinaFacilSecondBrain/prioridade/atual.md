@@ -7,6 +7,14 @@ data: 2026-10-30
 
 Editada à mão a cada sessão. Estado em [[CHECKLIST]]. Resumo do que já foi feito e como retomar: [[2026-10-30 - ZZ Resumo do dia e como retomar]].
 
+## Atualização de 2026-12-01 (leia primeiro)
+
+Veja [[2026-12-01 - F4 catálogos e estoque]]. **F4 concluída** (005, 004 e 018), provada no app real e no banco, e o marco **M2** foi atingido. O banco do Supabase foi recriado pelo usuário (as chaves não mudaram). Roteiro e planilha da apresentação em [[Roteiro da apresentação F4]]; o deck ainda precisa ser republicado com os slides da F4.
+
+**Para o usuário decidir (R3):** os seis pontos marcados com ⚠️ nas features 004, 005 e 018 (resumidos no devtrack), as quatro decisões da S3 (que travam a F5) e as propostas 007 a 010. Rotacionar a senha do banco e a chave `service_role`.
+
+**Próximo:** F5, começando pela [[007 - Abrir OS]], na S6 (07/12). Antes de implementar: ler a feature, os UCs e as decisões que ela cita.
+
 ## Atualização de 2026-11-10, noite (apresentação)
 
 Apresentação única ao professor pronta (20 slides; Roberto só nos diagramas), com roteiro e PDFs em `~/Downloads/OficinaFácil/`; ver [[Linha do tempo de slides]]. Diagramas por semana refeitos no modelo do ToolRent. Quadro do Trello em Scrum e público. Próximo: F4 (005, 004, 018).

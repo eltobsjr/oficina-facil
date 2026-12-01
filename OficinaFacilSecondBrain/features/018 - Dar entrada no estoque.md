@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluída
 fase: F4
 uc: "UC18"
 us: "US19"
@@ -58,10 +58,10 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Registrar quantidade, custo unitário e nota de origem soma ao saldo ⚠️ | 🔲 Pendente |
-| CA02 | A entrada fica registrada com data e responsável ⚠️ | 🔲 Pendente |
-| CA03 | Quantidade menor ou igual a zero é recusada ⚠️ | 🔲 Pendente |
-| CA04 | Peça não cadastrada leva o almoxarife ao cadastro (UC04) ⚠️ | 🔲 Pendente |
+| CA01 | Registrar quantidade, custo unitário e nota de origem soma ao saldo ⚠️ | ✅ Concluído. Provado no app real em 2026-12-01 (gerente no web, contra o Supabase) e no banco: a entrada de 10 unidades levou o saldo a 10, com custo de 2500 centavos e a nota de origem; saldo e soma do razão bateram. |
+| CA02 | A entrada fica registrada com data e responsável ⚠️ | ✅ Concluído. A movimentação guarda data, responsável (o usuário do JWT), custo e nota; o app lista as últimas movimentações. Visto no app real e no banco. |
+| CA03 | Quantidade menor ou igual a zero é recusada ⚠️ | ✅ Concluído. Quantidade zero, negativa ou decimal é recusada na tela e na API (422) e o saldo não muda; o banco também recusa (restrição de checagem). |
+| CA04 | Peça não cadastrada leva o almoxarife ao cadastro (UC04) ⚠️ | ✅ Concluído. A busca de peças sem resultado oferece "Cadastrar peça" (UC04); a entrada só abre a partir de uma peça existente, e peça inexistente devolve 404. |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -91,3 +91,8 @@ As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
 ## Notas técnicas
 
 UC18 foi deduzido dos papéis; conferir com o documento oficial.
+
+- ⚠️ A **nota de origem** é obrigatória e o **custo** é um inteiro em centavos, zero ou maior (o banco aceita zero). O CA01 não fixa esses limites; confirmar.
+- ⚠️ Entrada em peça **inativa** devolve 409 `peca_inativa`. Regra minha, não está no vault; confirmar.
+- A entrada soma ao saldo e grava o razão na mesma transação. O razão (`GET /pecas/:id/movimentacoes`) é paginado, da mais recente para a mais antiga; o app mostra as 20 últimas.
+- Concorrência (RN07), provada no banco real: 12 baixas simultâneas numa peça de saldo 5 resultam em exatamente 5 baixas e saldo 0; duas baixas disputando a última unidade têm uma só vencedora; o saldo sempre bate com a soma do razão (`backend/test/integracao/estoque.test.ts`).

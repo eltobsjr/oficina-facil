@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluída
 fase: F4
 uc: "UC05"
 us: "US05"
@@ -59,10 +59,10 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Cadastrar serviço com descrição, valor da mão de obra e tempo estimado ⚠️ | 🔲 Pendente |
-| CA02 | Valor menor ou igual a zero é recusado | 🔲 Pendente |
-| CA03 | Alterar o preço não muda orçamentos já montados | 🔲 Pendente |
-| CA04 | Serviço inativo não aparece em orçamentos novos | 🔲 Pendente |
+| CA01 | Cadastrar serviço com descrição, valor da mão de obra e tempo estimado ⚠️ | ✅ Concluído. Provado no app real em 2026-12-01 (gerente no web, contra o Supabase) e no banco: o serviço criado guarda o valor como inteiro em centavos (15050). |
+| CA02 | Valor menor ou igual a zero é recusado | ✅ Concluído. Valor zero ou negativo é recusado na tela, na API (422) e no banco (restrição de checagem); valor decimal também é 422. Visto no app real. |
+| CA03 | Alterar o preço não muda orçamentos já montados | ✅ Concluído. Provado com o banco real em 2026-12-01 (`backend/test/integracao/estoque.test.ts`): o item do orçamento guarda o valor do momento, e mudar o preço do serviço não o altera. O orçamento em si nasce na feature 009. |
+| CA04 | Serviço inativo não aparece em orçamentos novos | ✅ Concluído. A lista do atendente, que alimenta o orçamento, traz só serviços ativos (teste de API e de tela); o gerente vê todos. A conferência dentro do orçamento acontece na feature 009. |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -91,3 +91,10 @@ Catálogo completo em [[Mapa de telas]].
 ## Tarefas
 
 As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
+
+## Notas técnicas
+
+- ⚠️ O **código** do serviço (único) vem do [[Modelo de dados]], mas os CAs não o citam; confirmar com o usuário.
+- ⚠️ [[Endpoints]] não tem `GET /servicos/:id`. O app acha o serviço pela lista do gerente, que traz ativos e inativos. Se a lista crescer muito, propor a rota.
+- ⚠️ O parâmetro `ativo` da lista (só para o gerente) e a regra "o atendente sempre vê só os ativos" são interpretações de "Lista (ativos para orçamento)"; confirmar.
+- Valor em centavos inteiros e tempo em minutos inteiros, ambos maiores que zero. Código repetido devolve 409 `codigo_duplicado` com o cadastro existente.
