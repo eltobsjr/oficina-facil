@@ -29,7 +29,7 @@ flowchart TB
   RT -. "aviso de que chegou novidade" .-> APP
 ```
 
-Regra central: **toda escrita passa pelo backend**, e **toda leitura de dados de negócio também** (RLS bloqueia o resto). O Realtime só publica a tabela `avisos`, filtrada pelo destinatário. O Storage fica disponível no Supabase, mas nenhum caso de uso usa anexos no MVP.
+Regra central: **toda escrita passa pelo backend**, e **toda leitura de dados de negócio também** (RLS bloqueia o resto). O Realtime só publica a tabela `avisos`, filtrada pelo destinatário. O Storage fica disponível no Supabase, mas nenhum caso de uso usa anexos no MVP. Única exceção à ausência de Edge Functions: o ping que mantém a API do Render acordada, em [[016 - Edge Function para manter a API acordada]].
 
 ## 2. Responsabilidades
 

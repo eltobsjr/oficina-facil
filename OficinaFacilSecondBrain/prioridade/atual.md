@@ -13,6 +13,8 @@ Veja [[2026-12-01 - F4 catálogos e estoque]]. **F4 concluída** (005, 004 e 018
 
 **Para o usuário decidir (R3):** os seis pontos marcados com ⚠️ nas features 004, 005 e 018 (resumidos no devtrack), as quatro decisões da S3 (que travam a F5) e as propostas 007 a 010. Rotacionar a senha do banco e a chave `service_role`.
 
+**Pendente de infraestrutura:** publicar a Edge Function de ping ([[016 - Edge Function para manter a API acordada]]). A migration já está aplicada e a rotina fica inerte até o segredo existir. Falta o usuário fazer `npx supabase login` (em `backend/`); depois o deploy e `npm run db:configurar-ping`. O APK da F4 foi enviado ao grupo "Trabalho semanal de Anthony" (confirmar no grupo que o arquivo chegou) e a API do Render já tem a F4.
+
 **Próximo:** F5, começando pela [[007 - Abrir OS]], na S6 (07/12). Antes de implementar: ler a feature, os UCs e as decisões que ela cita.
 
 ## Atualização de 2026-11-10, noite (apresentação)

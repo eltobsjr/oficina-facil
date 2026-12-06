@@ -68,3 +68,14 @@ O banco do Supabase foi recriado pelo usuário antes da sessão (as chaves não 
 - Texto de erro de campo parece não aparecer na árvore de acessibilidade do web (conferir com leitor de tela; R26 pede rótulos semânticos).
 - Cosmético: no campo de valor vazio e sem foco, o `0,00` de dica aparece deslocado (o `R$` só surge com conteúdo). Aparece nas capturas da entrada no estoque.
 - Próxima fase: F5 (007, 008, 009, 010), prevista para a S6.
+
+## Depois do fechamento da F4: APK e manter a API acordada
+
+- **Push** dos 2 commits da F4 (a pedido do usuário), o Render redeployou e passou a responder 401 em `/servicos` e `/pecas` (antes 404). APK de debug da F4 gerado apontando para o Render (arquivo de configuração temporário, `mobile/env.json` intacto) e enviado ao grupo "Trabalho semanal de Anthony" junto com o resumo da semana. O envio do arquivo deu timeout de 10 s no cliente; no grupo apareceu um documento logo depois, sem confirmação do nome. Não instalei no celular: o `adb` não vê aparelho.
+- **Edge Function de ping** ([[016 - Edge Function para manter a API acordada]]): exceção à stack aberta pelo usuário só para este pedido. Escrita a função, a migration (aplicada no banco, com a verificação de que o job existe, `anon` não executa e sem segredo nada acontece), o script `db:configurar-ping` e 4 testes (630+ no total). **Falta publicar a função** (login da CLI do Supabase é do usuário) e rodar `npm run db:configurar-ping`.
+- A decisão 016 não reabre a [[006 - Backend em Node e TypeScript]]: é uma exceção só de infraestrutura (ping), e o ponteiro foi acrescentado na [[Arquitetura]].
+- **Incidente sem dano:** o usuário colou a migration no SQL Editor do Supabase por engano, depois de ela já estar aplicada. Conferi o banco: um só job `manter-api-acordada` (a cada 10 minutos, ativo), `anon` e `authenticated` sem permissão para a função, segredo ainda ausente e schema em dia. A migration é idempotente (`IF NOT EXISTS`, `OR REPLACE` e agendamento por nome), por isso rodar de novo é seguro.
+- Verificação do backend com a rotina de ping: lint, formato e typecheck sem problemas; 244 testes passando e 42 de integração pulados sem banco.
+- Arquivos novos: `backend/supabase/` (config e função), `backend/prisma/migrations/20261201120000_manter_api_acordada/`, `backend/prisma/configurar-ping.ts` (script `db:configurar-ping`) e `backend/test/manutencao/`. **Sem commit:** não é fim de feature e o usuário não pediu.
+- Pendência nova: o endereço da função só existe no `.env` e no Vault; nada dele vai ao repositório (R30). Ao migrar para plano pago, remover a função e o job.
+
