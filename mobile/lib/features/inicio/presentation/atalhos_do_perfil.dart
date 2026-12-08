@@ -14,6 +14,12 @@ class Atalho {
 /// Atalhos da tela inicial de cada perfil. Só telas que já existem; cresce a cada fase.
 List<Atalho> atalhosDoPerfil(Perfil perfil) {
   return [
+    if (perfil != Perfil.almoxarife)
+      const Atalho(
+        rotulo: 'OS',
+        rota: AppRoutes.ordens,
+        icone: Icons.assignment_outlined,
+      ),
     if (perfil == Perfil.atendente)
       const Atalho(
         rotulo: 'Clientes',

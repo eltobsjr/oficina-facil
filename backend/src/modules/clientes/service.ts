@@ -123,6 +123,12 @@ export function criarServicoClientes({ repo }: DependenciasClientes) {
       return paraResposta(inativado);
     },
 
+    async ativar(id: string): Promise<ClienteResposta> {
+      const atual = await obter(id);
+      if (atual.ativo) return paraResposta(atual);
+      return paraResposta(await repo.ativar(id));
+    },
+
     async resumo(id: string): Promise<ClienteResumo | null> {
       const cliente = await repo.buscarPorId(id);
       return cliente ? { id: cliente.id, nome: cliente.nome, ativo: cliente.ativo } : null;

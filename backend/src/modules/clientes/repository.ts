@@ -40,6 +40,7 @@ export interface RepositorioClientes {
    * transação, com o cliente travado. Devolve `null`, sem alterar nada, se houver OS ativa.
    */
   inativarSemOsAtiva(id: string): Promise<ClienteRegistro | null>;
+  ativar(id: string): Promise<ClienteRegistro>;
 }
 
 /** Estados finais: a OS entregue ou cancelada já não bloqueia a inativação do cliente. */
@@ -80,6 +81,8 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
     criar: (dados) => cliente().cliente.create({ data: dados }),
 
     atualizar: (id, dados) => cliente().cliente.update({ where: { id }, data: dados }),
+
+    ativar: (id) => cliente().cliente.update({ where: { id }, data: { ativo: true } }),
 
     inativarSemOsAtiva: (id) =>
       cliente().$transaction(async (tx) => {

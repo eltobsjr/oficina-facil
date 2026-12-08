@@ -8,6 +8,9 @@ import '../../features/autenticacao/presentation/providers/sessao_provider.dart'
 import '../../features/clientes/presentation/pages/cliente_form_page.dart';
 import '../../features/clientes/presentation/pages/clientes_page.dart';
 import '../../features/inicio/presentation/pages/inicio_page.dart';
+import '../../features/ordem_servico/presentation/pages/abrir_os_page.dart';
+import '../../features/ordem_servico/presentation/pages/os_detalhe_page.dart';
+import '../../features/ordem_servico/presentation/pages/os_page.dart';
 import '../../features/pecas/presentation/pages/entrada_estoque_page.dart';
 import '../../features/pecas/presentation/pages/peca_form_page.dart';
 import '../../features/pecas/presentation/pages/pecas_page.dart';
@@ -51,6 +54,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const InicioPage(),
           ),
           GoRoute(
+            path: AppRoutes.ordens,
+            builder: (context, state) => const OsPage(),
+            routes: [
+              // `nova` vem antes de `:id`, senão "nova" seria lido como um id.
+              GoRoute(
+                path: 'nova',
+                builder: (context, state) => AbrirOsPage(
+                  clienteId: state.uri.queryParameters['clienteId'],
+                  veiculoId: state.uri.queryParameters['veiculoId'],
+                ),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    OsDetalhePage(osId: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
             path: AppRoutes.usuarios,
             builder: (context, state) => const UsuariosPage(),
             routes: [
@@ -73,7 +95,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // `novo` vem antes de `:id`, senão "novo" seria lido como um id.
               GoRoute(
                 path: 'novo',
-                builder: (context, state) => const ClienteFormPage(),
+                builder: (context, state) => ClienteFormPage(
+                  paraOs: state.uri.queryParameters[AppRoutes.paraOs] != null,
+                ),
               ),
               GoRoute(
                 path: ':id',
@@ -90,6 +114,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         path: 'novo',
                         builder: (context, state) => VeiculoFormPage(
                           clienteId: state.pathParameters['id']!,
+                          paraOs:
+                              state.uri.queryParameters[AppRoutes.paraOs] !=
+                              null,
                         ),
                       ),
                       GoRoute(

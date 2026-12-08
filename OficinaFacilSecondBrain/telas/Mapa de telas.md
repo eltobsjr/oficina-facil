@@ -16,7 +16,7 @@ Rotas definidas aqui valem para o `go_router`; se uma rota mudar, muda aqui prim
 | T04 | Formulário de usuário | `/usuarios/novo · /usuarios/:id` | Gerente | [[006 - Gerir usuários]] |
 | T05 | Lista de clientes | `/clientes` | Atendente | [[002 - Gerir clientes]] |
 | T06 | Formulário de cliente | `/clientes/novo · /clientes/:id` | Atendente | [[002 - Gerir clientes]] |
-| T07 | Veículos do cliente e formulário | `/clientes/:id/veiculos · /clientes/:id/veiculos/novo` | Atendente | [[003 - Gerir veículos]] |
+| T07 | Veículos do cliente e formulário | `/clientes/:id/veiculos · /clientes/:id/veiculos/novo · /clientes/:id/veiculos/:veiculoId` | Atendente | [[003 - Gerir veículos]] |
 | T08 | Lista de serviços | `/servicos` | Gerente | [[005 - Gerir serviços]] |
 | T09 | Formulário de serviço | `/servicos/novo · /servicos/:id` | Gerente | [[005 - Gerir serviços]] |
 | T10 | Lista de peças (com alerta de estoque baixo) | `/pecas` | Almoxarife | [[004 - Gerir peças]] |

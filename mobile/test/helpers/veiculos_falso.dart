@@ -136,4 +136,12 @@ class VeiculosFalso implements VeiculosRepository {
     _substituir(novo);
     return novo;
   }
+
+  @override
+  Future<Veiculo> ativar(String id) async {
+    _falhaSeHouver();
+    final novo = _copiar(_achar(id), ativo: true);
+    _substituir(novo);
+    return novo;
+  }
 }

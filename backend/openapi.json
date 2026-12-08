@@ -369,6 +369,239 @@
           }
         }
       },
+      "OrdemServico": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+          },
+          "numero": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ABERTA",
+              "DIAGNOSTICADA",
+              "AGUARDANDO_APROVACAO",
+              "APROVADA",
+              "EM_EXECUCAO",
+              "CONCLUIDA",
+              "ENTREGUE",
+              "CANCELADA"
+            ]
+          },
+          "abertaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "veiculo": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+              },
+              "placa": {
+                "type": "string"
+              },
+              "marca": {
+                "type": "string"
+              },
+              "modelo": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "placa",
+              "marca",
+              "modelo"
+            ]
+          },
+          "queixa": {
+            "type": "string"
+          },
+          "quilometragemEntrada": {
+            "type": "integer"
+          },
+          "cliente": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+              },
+              "nome": {
+                "type": "string"
+              },
+              "documento": {
+                "type": "string",
+                "description": "Omitido para o mecânico"
+              },
+              "telefone": {
+                "type": "string",
+                "description": "Omitido para o mecânico"
+              }
+            },
+            "required": [
+              "id",
+              "nome"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "status",
+          "abertaEm",
+          "veiculo",
+          "queixa",
+          "quilometragemEntrada",
+          "cliente"
+        ]
+      },
+      "AbrirOrdemServico": {
+        "type": "object",
+        "properties": {
+          "clienteId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+          },
+          "veiculoId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+          },
+          "queixa": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "quilometragemEntrada": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Quilometragem em km, inteiro"
+          }
+        },
+        "required": [
+          "clienteId",
+          "veiculoId",
+          "queixa",
+          "quilometragemEntrada"
+        ]
+      },
+      "ListaOrdensServico": {
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrdemServicoResumo"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "pagina": {
+            "type": "integer"
+          },
+          "limite": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itens",
+          "total",
+          "pagina",
+          "limite"
+        ]
+      },
+      "OrdemServicoResumo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+          },
+          "numero": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ABERTA",
+              "DIAGNOSTICADA",
+              "AGUARDANDO_APROVACAO",
+              "APROVADA",
+              "EM_EXECUCAO",
+              "CONCLUIDA",
+              "ENTREGUE",
+              "CANCELADA"
+            ]
+          },
+          "abertaEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "veiculo": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+              },
+              "placa": {
+                "type": "string"
+              },
+              "marca": {
+                "type": "string"
+              },
+              "modelo": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "placa",
+              "marca",
+              "modelo"
+            ]
+          },
+          "cliente": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+              },
+              "nome": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "nome"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "numero",
+          "status",
+          "abertaEm",
+          "veiculo",
+          "cliente"
+        ]
+      },
       "ListaPecas": {
         "type": "object",
         "properties": {
@@ -1995,6 +2228,337 @@
         }
       }
     },
+    "/clientes/{id}/ativar": {
+      "post": {
+        "summary": "Reativa cliente",
+        "tags": [
+          "clientes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cliente reativado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cliente"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão (só o atendente gere clientes)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Identificador inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os": {
+      "post": {
+        "summary": "Abre uma OS",
+        "description": "A OS nasce `ABERTA`. Veículo com OS ativa devolve 409 com a OS em `detalhes.existente`.",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbrirOrdemServico"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OS aberta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cliente ou veículo não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Veículo com OS ativa, ou cadastro inativo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      },
+      "get": {
+        "summary": "Lista as OS",
+        "description": "Da mais nova para a mais antiga. O mecânico vê só a fila da sua etapa.",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "example": 1
+            },
+            "required": false,
+            "name": "pagina",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "example": 20
+            },
+            "required": false,
+            "name": "limite",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordens de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListaOrdensServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetros inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}": {
+      "get": {
+        "summary": "Detalha uma OS",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OS não encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Identificador inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
     "/pecas": {
       "get": {
         "summary": "Lista peças",
@@ -3187,7 +3751,7 @@
             }
           },
           "409": {
-            "description": "Placa já cadastrada",
+            "description": "Placa já cadastrada ou cliente inativo",
             "content": {
               "application/json": {
                 "schema": {
@@ -3561,6 +4125,16 @@
               }
             }
           },
+          "409": {
+            "description": "Veículo com OS ativa ou cliente inativo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Dados inválidos",
             "content": {
@@ -3603,6 +4177,86 @@
         "responses": {
           "200": {
             "description": "Veículo inativado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Veiculo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão (só o atendente gere veículos)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Veículo não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Identificador inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/veiculos/{id}/ativar": {
+      "post": {
+        "summary": "Reativa veículo",
+        "tags": [
+          "veiculos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Veículo reativado",
             "content": {
               "application/json": {
                 "schema": {

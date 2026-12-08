@@ -1,0 +1,91 @@
+import { Router } from 'express';
+import { registrarRota } from '../../shared/http/rota.js';
+import { ErroSchema, IdParamSchema } from '../../shared/openapi/zod.js';
+import { autenticar, exigirPerfis, usuarioDe } from '../usuarios/index.js';
+import { repositorioPrisma } from './repository.js';
+import { AbrirOsSchema, ListaOsQuerySchema, ListaOsSchema, OsSchema } from './schemas.js';
+import { criarServicoOs, type DependenciasOs } from './service.js';
+
+export const osRouter = Router();
+
+let dependencias: Partial<DependenciasOs> | undefined;
+
+/** Testes injetam um repositório em memória e um relógio fixo. */
+export function definirDependenciasDeOs(deps: Partial<DependenciasOs> | undefined) {
+  dependencias = deps;
+}
+
+function servico() {
+  return criarServicoOs({
+    repo: dependencias?.repo ?? repositorioPrisma,
+    agora: dependencias?.agora ?? (() => new Date()),
+  });
+}
+
+const quemConsulta = [autenticar, exigirPerfis('ATENDENTE', 'GERENTE', 'MECANICO')];
+
+const respostasComuns = {
+  401: { descricao: 'Sem token ou token inválido', schema: ErroSchema },
+  403: { descricao: 'Sem permissão para este perfil', schema: ErroSchema },
+};
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os',
+  resumo: 'Abre uma OS',
+  descricao:
+    'A OS nasce `ABERTA`. Veículo com OS ativa devolve 409 com a OS em `detalhes.existente`.',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  body: AbrirOsSchema,
+  respostas: {
+    201: { descricao: 'OS aberta', schema: OsSchema },
+    404: { descricao: 'Cliente ou veículo não encontrado', schema: ErroSchema },
+    409: { descricao: 'Veículo com OS ativa, ou cadastro inativo', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ body, res }) => ({
+    status: 201,
+    corpo: await servico().abrir(body, usuarioDe(res)),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'get',
+  caminho: '/os',
+  resumo: 'Lista as OS',
+  descricao: 'Da mais nova para a mais antiga. O mecânico vê só a fila da sua etapa.',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: quemConsulta,
+  query: ListaOsQuerySchema,
+  respostas: {
+    200: { descricao: 'Ordens de serviço', schema: ListaOsSchema },
+    422: { descricao: 'Parâmetros inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ query, res }) => ({
+    corpo: await servico().listar(query, usuarioDe(res).perfil),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'get',
+  caminho: '/os/:id',
+  resumo: 'Detalha uma OS',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: quemConsulta,
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS não encontrada', schema: ErroSchema },
+    422: { descricao: 'Identificador inválido', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().detalhar(params.id, usuarioDe(res).perfil),
+  }),
+});

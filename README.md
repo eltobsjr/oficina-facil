@@ -78,14 +78,13 @@ O que o sistema resolve:
 
 **Em construção:** vai funcionar em **web e Android**, com dados compartilhados entre os aparelhos (o atendente no
 navegador verá o que o mecânico atualizou no celular). Já estão prontos o login com menu por perfil, a gestão de
-usuários, clientes e veículos, e a API está publicada para demonstração; as ordens de serviço e o estoque vêm nas
-próximas fases.
+usuários, clientes, veículos, serviços, peças com entrada de estoque e a abertura de OS, e a API está publicada para
+demonstração; o restante do ciclo da OS vem nas próximas fases.
 
 ## 2. Estado atual
 
-A análise e o planejamento estão prontos, e as fases **F1 (fundação), F2 (acesso e usuários) e F3 (clientes e
-veículos) estão concluídas**, com os critérios de aceitação provados no banco real. A próxima é a **F4** (serviços,
-peças e entrada de estoque). O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
+A análise e o planejamento estão prontos, e as fases **F1 a F4** (fundação, acesso, clientes e veículos,
+catálogos e estoque) **estão concluídas**. Na **F5**, a abertura de OS está pronta e o diagnóstico é o próximo. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
 
 | Área | Situação |
 |---|---|
@@ -95,8 +94,9 @@ peças e entrada de estoque). O andamento por feature está no CHECKLIST e a lin
 | UC02 gerir clientes e UC03 gerir veículos | ✅ |
 | Design system "OficinaFácil" aplicado às telas existentes | ✅ |
 | API publicada no Render e APK de demonstração | ✅ |
-| UC05 serviços, UC04 peças e UC18 entrada de estoque (F4) | ⏳ próxima |
-| Demais casos de uso (UC07 a UC17 e UC19) | ⏳ |
+| UC05 serviços, UC04 peças e UC18 entrada de estoque | ✅ |
+| UC07 abrir OS | ✅ |
+| Demais casos de uso (UC08 a UC17 e UC19) | ⏳ |
 | Teste em dispositivo Android | ⏳ |
 
 UC18 e UC19 foram deduzidos (o resumo oficial descreve 17 casos de uso). A lista das decisões, com o estado de cada

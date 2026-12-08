@@ -5,23 +5,28 @@ import 'package:oficina_facil/core/shell/menu_por_perfil.dart';
 
 void main() {
   group('menu por perfil', () {
-    test('o gerente tem Início, Usuários e Serviços', () {
+    test('o gerente tem Início, OS, Usuários e Serviços', () {
       expect(menuDoPerfil(Perfil.gerente).map((i) => i.rotulo), [
         'Início',
+        'OS',
         'Usuários',
         'Serviços',
       ]);
     });
 
-    test('o atendente tem Início e Clientes', () {
+    test('o atendente tem Início, OS e Clientes', () {
       expect(menuDoPerfil(Perfil.atendente).map((i) => i.rotulo), [
         'Início',
+        'OS',
         'Clientes',
       ]);
     });
 
-    test('o mecânico só tem Início por enquanto', () {
-      expect(menuDoPerfil(Perfil.mecanico).map((i) => i.rotulo), ['Início']);
+    test('o mecânico tem Início e OS', () {
+      expect(menuDoPerfil(Perfil.mecanico).map((i) => i.rotulo), [
+        'Início',
+        'OS',
+      ]);
     });
 
     test('o almoxarife tem Início e Peças', () {
@@ -53,15 +58,15 @@ void main() {
     });
 
     test('Usuários casa com a lista e com as subrotas', () {
-      expect(indiceSelecionado(itens, '/usuarios'), 1);
-      expect(indiceSelecionado(itens, '/usuarios/novo'), 1);
-      expect(indiceSelecionado(itens, '/usuarios/abc'), 1);
+      expect(indiceSelecionado(itens, '/usuarios'), 2);
+      expect(indiceSelecionado(itens, '/usuarios/novo'), 2);
+      expect(indiceSelecionado(itens, '/usuarios/abc'), 2);
     });
 
     test('Serviços casa com a lista e com as subrotas', () {
-      expect(indiceSelecionado(itens, '/servicos'), 2);
-      expect(indiceSelecionado(itens, '/servicos/novo'), 2);
-      expect(indiceSelecionado(itens, '/servicos/abc'), 2);
+      expect(indiceSelecionado(itens, '/servicos'), 3);
+      expect(indiceSelecionado(itens, '/servicos/novo'), 3);
+      expect(indiceSelecionado(itens, '/servicos/abc'), 3);
     });
 
     test('rota fora do menu seleciona o primeiro item', () {

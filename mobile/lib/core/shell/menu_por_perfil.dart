@@ -23,6 +23,12 @@ List<ItemMenu> menuDoPerfil(Perfil perfil) {
       rota: AppRoutes.inicio,
       icone: Icons.home_outlined,
     ),
+    if (perfil != Perfil.almoxarife)
+      const ItemMenu(
+        rotulo: 'OS',
+        rota: AppRoutes.ordens,
+        icone: Icons.assignment_outlined,
+      ),
     if (perfil == Perfil.atendente)
       const ItemMenu(
         rotulo: 'Clientes',

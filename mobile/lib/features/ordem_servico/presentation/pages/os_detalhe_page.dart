@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/formatacao/contato.dart';
+import '../../../../core/formatacao/data_hora.dart';
+import '../../../../core/router/redirecionamento.dart';
+import '../../../../core/widgets/campo_rotulado.dart';
+import '../../../../core/widgets/carregador_de_formulario.dart';
+import '../../../../core/widgets/largura_maxima.dart';
+import '../../../../core/widgets/tela_com_sub_barra.dart';
+import '../../../../core/widgets/tile_escuro.dart';
+import '../../domain/entities/ordem_servico.dart';
+import '../providers/os_providers.dart';
+import '../widgets/status_rotulo.dart';
+
+/// T15: dados de uma OS. Orçamento, peças, histórico e ações chegam nas próximas features.
+class OsDetalhePage extends ConsumerWidget {
+  const OsDetalhePage({super.key, required this.osId});
+
+  final String osId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void voltar() => context.go(AppRoutes.ordens);
+    return CarregadorDeFormulario<OrdemServico>(
+      dados: ref.watch(osDetalheProvider(osId)),
+      titulo: 'OS',
+      aoVoltar: voltar,
+      rotuloVoltar: 'Voltar para as OS',
+      aoTentarDeNovo: () => ref.invalidate(osDetalheProvider(osId)),
+      construir: (os) {
+        final documento = os.clienteDocumento;
+        final telefone = os.clienteTelefone;
+        return TelaComSubBarra(
+          titulo: 'OS ${os.numero}',
+          aoVoltar: voltar,
+          rotuloVoltar: 'Voltar para as OS',
+          filho: SingleChildScrollView(
+            child: Column(
+              children: [
+                TileEscuro(
+                  legenda: os.status.rotulo,
+                  titulo: '${os.placa} · ${os.marca} ${os.modelo}',
+                  apoio: 'Aberta em ${formatarDataHora(os.abertaEm)}',
+                ),
+                LarguraMaxima(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 16,
+                      children: [
+                        _Dado('Cliente', os.clienteNome),
+                        if (documento != null && telefone != null)
+                          _Dado(
+                            'Contato',
+                            contatoFormatado(documento, telefone),
+                          ),
+                        _Dado('Queixa do cliente', os.queixa ?? ''),
+                        _Dado(
+                          'Quilometragem de entrada',
+                          '${os.quilometragemEntrada} km',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Dado extends StatelessWidget {
+  const _Dado(this.rotulo, this.valor);
+
+  final String rotulo;
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) => CampoRotulado(
+    rotulo: rotulo,
+    child: Text(valor, style: Theme.of(context).textTheme.bodyLarge),
+  );
+}

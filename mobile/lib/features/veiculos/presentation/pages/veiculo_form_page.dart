@@ -23,15 +23,25 @@ import '../providers/veiculos_providers.dart';
 /// T07 (formulário): cadastrar um veículo do cliente [clienteId] ou, com [veiculoId], editar,
 /// transferir de dono e inativar.
 class VeiculoFormPage extends ConsumerWidget {
-  const VeiculoFormPage({super.key, required this.clienteId, this.veiculoId});
+  const VeiculoFormPage({
+    super.key,
+    required this.clienteId,
+    this.veiculoId,
+    this.paraOs = false,
+  });
 
   final String clienteId;
   final String? veiculoId;
 
+  /// Cadastro aberto pela abertura de OS: ao salvar, volta para ela com o veículo escolhido.
+  final bool paraOs;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = veiculoId;
-    if (id == null) return _Formulario(clienteId: clienteId);
+    if (id == null) {
+      return _Formulario(clienteId: clienteId, paraOs: paraOs);
+    }
 
     return CarregadorDeFormulario<Veiculo>(
       dados: ref.watch(veiculoDetalheProvider(id)),
@@ -49,10 +59,16 @@ class VeiculoFormPage extends ConsumerWidget {
 }
 
 class _Formulario extends ConsumerStatefulWidget {
-  const _Formulario({super.key, required this.clienteId, this.veiculo});
+  const _Formulario({
+    super.key,
+    required this.clienteId,
+    this.veiculo,
+    this.paraOs = false,
+  });
 
   final String clienteId;
   final Veiculo? veiculo;
+  final bool paraOs;
 
   @override
   ConsumerState<_Formulario> createState() => _FormularioState();
@@ -119,17 +135,30 @@ class _FormularioState extends ConsumerState<_Formulario>
       cor: cor.isEmpty ? null : cor,
       quilometragem: int.parse(_quilometragem.text.trim()),
     );
+    late final Veiculo salvo;
     final ok = await executar(() async {
-      if (_editando) {
-        await repo.alterar(widget.veiculo!.id, dados);
-      } else {
-        await repo.criar(widget.clienteId, dados);
-      }
+      salvo = _editando
+          ? await repo.alterar(widget.veiculo!.id, dados)
+          : await repo.criar(widget.clienteId, dados);
     });
     if (!ok || !mounted) return;
     _atualizarListas();
     mostrar(_editando ? 'Veículo atualizado.' : 'Veículo cadastrado.');
-    context.go(AppRoutes.veiculosDoCliente(widget.clienteId));
+    context.go(
+      widget.paraOs
+          ? AppRoutes.osNovaCom(widget.clienteId, salvo.id)
+          : AppRoutes.veiculosDoCliente(widget.clienteId),
+    );
+  }
+
+  Future<void> _reativar() async {
+    final repo = ref.read(veiculosRepositoryProvider);
+    final ok = await executar(() async {
+      await repo.ativar(widget.veiculo!.id);
+    });
+    if (!ok || !mounted) return;
+    _atualizarListas();
+    mostrar('Veículo reativado.');
   }
 
   Future<void> _inativar() async {
@@ -179,7 +208,7 @@ class _FormularioState extends ConsumerState<_Formulario>
       context,
       titulo: 'Transferir veículo',
       mensagem:
-          'O veículo ${veiculo.placa} passará para ${novoDono.nome}. As OS já abertas continuam no nome do dono anterior.',
+          'O veículo ${veiculo.placa} passará para ${novoDono.nome}. As OS anteriores continuam no nome do dono anterior.',
       rotuloConfirmar: 'Transferir',
     );
     if (!confirmado || !mounted) return;
@@ -321,6 +350,11 @@ class _FormularioState extends ConsumerState<_Formulario>
                 style: AppTheme.estiloDestrutivo,
                 onPressed: salvando ? null : _inativar,
                 child: const Text('Inativar veículo'),
+              )
+            else
+              OutlinedButton(
+                onPressed: salvando ? null : _reativar,
+                child: const Text('Reativar veículo'),
               ),
           ],
         ],

@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F5
 uc: "UC07"
 us: "US07"
@@ -62,13 +62,17 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Confirmar a abertura cria a OS em `ABERTA` com número único e data/hora | 🔲 Pendente |
-| CA02 | Veículo com OS ativa recusa nova abertura e mostra a OS existente | 🔲 Pendente |
-| CA03 | Queixa do cliente é obrigatória | 🔲 Pendente |
-| CA04 | Cliente ou veículo não cadastrado leva ao cadastro e volta para a abertura | 🔲 Pendente |
-| CA05 | Registra a quilometragem de entrada | 🔲 Pendente |
-| CA06 | Inativar um cliente com OS ativa é recusado (409), regra da feature 002 que só se testa aqui | 🔲 Pendente |
-| CA07 | `GET /os` lista as OS com número, estado, cliente e veículo; `GET /os/:id` detalha uma OS | 🔲 Pendente |
+| CA01 | Confirmar a abertura cria a OS em `ABERTA` com número único e data/hora | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | Veículo com OS ativa recusa nova abertura e mostra a OS existente | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | Queixa do cliente é obrigatória | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Cliente ou veículo não cadastrado leva ao cadastro e volta para a abertura | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | Registra a quilometragem de entrada | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | Inativar um cliente com OS ativa é recusado (409), regra da feature 002 que só se testa aqui | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA07 | `GET /os` lista as OS com número, estado, cliente e veículo; `GET /os/:id` detalha uma OS | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA08 | Cliente ou veículo inativo recusa a abertura (409) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA09 | Quilometragem de entrada é obrigatória (inteiro, zero ou maior; 422 sem ela) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA10 | Quilometragem menor que a do veículo gera aviso no app e é aceita | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA11 | Quilometragem maior que a do veículo atualiza o cadastro na mesma transação | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -98,3 +102,9 @@ Catálogo completo em [[Mapa de telas]].
 ## Tarefas
 
 As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
+
+## Decisões de 2026-12-08
+
+Confirmado pelo usuário: regras de quilometragem e de cadastro inativo.
+
+⚠️ Deduzido, a confirmar: o mecânico recebe 404 ao pedir o detalhe de uma OS fora da fila dele. Ainda sem decisão: se um veículo com OS ativa pode ser inativado (hoje pode).

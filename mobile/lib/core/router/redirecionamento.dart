@@ -16,7 +16,19 @@ abstract final class AppRoutes {
   static const servicoNovo = '/servicos/novo';
   static const pecas = '/pecas';
   static const pecaNova = '/pecas/novo';
+  static const ordens = '/os';
+  static const osNova = '/os/nova';
 
+  /// Marca de que o cadastro foi aberto a partir da abertura de OS e deve voltar para ela.
+  static const paraOs = 'paraOs';
+  static const clienteNovoParaOs = '$clienteNovo?$paraOs=1';
+
+  static String os(String id) => '/os/$id';
+  static String osNovaCom(String clienteId, [String? veiculoId]) =>
+      '$osNova?clienteId=$clienteId'
+      '${veiculoId == null ? '' : '&veiculoId=$veiculoId'}';
+  static String veiculoNovoParaOs(String clienteId) =>
+      '${veiculoNovo(clienteId)}?$paraOs=1';
   static String usuario(String id) => '/usuarios/$id';
   static String cliente(String id) => '/clientes/$id';
   static String servico(String id) => '/servicos/$id';

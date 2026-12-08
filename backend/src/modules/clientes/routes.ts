@@ -125,3 +125,20 @@ registrarRota(clientesRouter, {
   },
   handler: async ({ params }) => ({ corpo: await servicoDeClientes().inativar(params.id) }),
 });
+
+registrarRota(clientesRouter, {
+  metodo: 'post',
+  caminho: '/clientes/:id/ativar',
+  resumo: 'Reativa cliente',
+  tags: ['clientes'],
+  seguranca: 'bearer',
+  middlewares: apenasAtendente,
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Cliente reativado', schema: ClienteSchema },
+    404: { descricao: 'Cliente não encontrado', schema: ErroSchema },
+    422: { descricao: 'Identificador inválido', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params }) => ({ corpo: await servicoDeClientes().ativar(params.id) }),
+});

@@ -150,4 +150,21 @@ class ClientesFalso implements ClientesRepository {
     clientes[clientes.indexWhere((c) => c.id == id)] = novo;
     return novo;
   }
+
+  @override
+  Future<Cliente> ativar(String id) async {
+    _falhaSeHouver();
+    final atual = _achar(id);
+    final novo = Cliente(
+      id: atual.id,
+      nome: atual.nome,
+      documento: atual.documento,
+      telefone: atual.telefone,
+      email: atual.email,
+      endereco: atual.endereco,
+      ativo: true,
+    );
+    clientes[clientes.indexWhere((c) => c.id == id)] = novo;
+    return novo;
+  }
 }

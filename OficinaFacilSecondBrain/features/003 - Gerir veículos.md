@@ -70,6 +70,10 @@ sequenceDiagram
 | CA03 | Placa em formato inválido é recusada | ✅ Concluído |
 | CA04 | Buscar por placa ou por cliente e alterar os dados | ✅ Concluído |
 | CA05 | Transferir o veículo para outro cliente mantém o histórico de OS com o dono anterior ⚠️ | ✅ Concluído. Provado com o banco real em 2026-11-10 (210 testes do backend, 31 de integração em `backend/test/integracao/cadastros.test.ts`): transferir mantém o cliente das OS já abertas |
+| CA06 | Transferir veículo com OS ativa é recusado (409) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA07 | Cadastrar veículo ou transferir para cliente inativo é recusado (409) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA08 | Reativar um veículo inativo (`POST /veiculos/:id/ativar`) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA09 | A edição do veículo abre em `/clientes/:id/veiculos/:veiculoId` | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -84,6 +88,7 @@ Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado.
 | PATCH | `/veiculos/:id` | Atendente | Altera |
 | POST | `/veiculos/:id/transferir` | Atendente | Muda o dono |
 | POST | `/veiculos/:id/inativar` | Atendente | Inativa |
+| POST | `/veiculos/:id/ativar` | Atendente | Reativa |
 
 Contrato completo em [[Endpoints]].
 
@@ -100,3 +105,7 @@ Catálogo completo em [[Mapa de telas]].
 ## Tarefas
 
 As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
+
+## Decisões de 2026-12-08
+
+Confirmado pelo usuário: bloqueios de OS ativa e de cliente inativo, reativação e a rota de edição aninhada.

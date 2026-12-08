@@ -16,6 +16,7 @@ import type {
   DadosNovoVeiculo,
   FiltrosVeiculos,
   RepositorioVeiculos,
+  Validacao,
   VeiculoRegistro,
 } from '../../src/modules/veiculos/repository.js';
 import type {
@@ -34,6 +35,13 @@ import type {
   RepositorioServicos,
   ServicoRegistro,
 } from '../../src/modules/servicos/repository.js';
+import type {
+  AberturaDeOs,
+  FiltrosOs,
+  OsRegistro,
+  RepositorioOs,
+  ValidacaoDeAbertura,
+} from '../../src/modules/os/repository.js';
 import { Prisma } from '../../src/shared/db/prisma.js';
 
 export function cliente(parcial: Partial<ClienteRegistro> = {}): ClienteRegistro {
@@ -148,6 +156,12 @@ export class ClientesEmMemoria implements RepositorioClientes {
     return novo;
   }
 
+  async ativar(id: string) {
+    const ativo = { ...this.dados.get(id)!, ativo: true };
+    this.dados.set(id, ativo);
+    return ativo;
+  }
+
   async inativarSemOsAtiva(id: string) {
     if (this.comOsAtiva.has(id)) return null;
     const inativo = { ...this.dados.get(id)!, ativo: false };
@@ -159,6 +173,8 @@ export class ClientesEmMemoria implements RepositorioClientes {
 export class VeiculosEmMemoria implements RepositorioVeiculos {
   readonly dados = new Map<string, VeiculoRegistro>();
   concorrenciaNaPlaca: VeiculoRegistro | undefined;
+  readonly clientesInativos = new Set<string>();
+  readonly comOsAtiva = new Set<string>();
 
   constructor(iniciais: VeiculoRegistro[] = []) {
     for (const v of iniciais) this.dados.set(v.id, v);
@@ -181,7 +197,11 @@ export class VeiculosEmMemoria implements RepositorioVeiculos {
     return { itens: filtrados.slice(inicio, inicio + f.limite), total: filtrados.length };
   }
 
-  async criar(dados: DadosNovoVeiculo) {
+  async criar(dados: DadosNovoVeiculo, validar: Validacao) {
+    validar({
+      clienteAtivo: !this.clientesInativos.has(dados.clienteId),
+      veiculoComOsAtiva: false,
+    });
     if (this.concorrenciaNaPlaca) {
       this.dados.set(this.concorrenciaNaPlaca.id, this.concorrenciaNaPlaca);
       this.concorrenciaNaPlaca = undefined;
@@ -204,12 +224,20 @@ export class VeiculosEmMemoria implements RepositorioVeiculos {
     return this.mudar(id, dados);
   }
 
-  async transferir(id: string, clienteId: string) {
+  async transferir(id: string, clienteId: string, validar: Validacao) {
+    validar({
+      clienteAtivo: !this.clientesInativos.has(clienteId),
+      veiculoComOsAtiva: this.comOsAtiva.has(id),
+    });
     return this.mudar(id, { clienteId });
   }
 
   async inativar(id: string) {
     return this.mudar(id, { ativo: false });
+  }
+
+  async ativar(id: string) {
+    return this.mudar(id, { ativo: true });
   }
 }
 
@@ -351,5 +379,61 @@ export class PecasEmMemoria implements RepositorioPecas {
     const todas = this.razao.filter((m) => m.pecaId === pecaId);
     const inicio = (p.pagina - 1) * p.limite;
     return { itens: todas.slice(inicio, inicio + p.limite), total: todas.length };
+  }
+}
+
+/** OS em memória, apoiada nos mesmos clientes e veículos dos outros dublês. */
+export class OsEmMemoria implements RepositorioOs {
+  readonly dados = new Map<string, OsRegistro>();
+  readonly transicoes: { osId: string; para: string; usuarioId: string }[] = [];
+
+  constructor(
+    private readonly clientes: ClientesEmMemoria,
+    private readonly veiculos: VeiculosEmMemoria,
+  ) {}
+
+  async abrir(a: AberturaDeOs, validar: ValidacaoDeAbertura) {
+    const dono = this.clientes.dados.get(a.clienteId) ?? null;
+    const carro = this.veiculos.dados.get(a.veiculoId) ?? null;
+    const osAtiva =
+      [...this.dados.values()].find(
+        (o) => o.veiculo.id === a.veiculoId && !['ENTREGUE', 'CANCELADA'].includes(o.status),
+      ) ?? null;
+    validar({ cliente: dono, veiculo: carro, osAtiva });
+    const nova: OsRegistro = {
+      id: randomUUID(),
+      numero: this.dados.size + 1,
+      status: 'ABERTA',
+      queixa: a.queixa,
+      quilometragemEntrada: a.quilometragemEntrada,
+      abertaEm: a.abertaEm,
+      cliente: {
+        id: dono!.id,
+        nome: dono!.nome,
+        documento: dono!.documento,
+        telefone: dono!.telefone,
+      },
+      veiculo: { id: carro!.id, placa: carro!.placa, marca: carro!.marca, modelo: carro!.modelo },
+    };
+    this.dados.set(nova.id, nova);
+    this.transicoes.push({ osId: nova.id, para: 'ABERTA', usuarioId: a.usuarioId });
+    if (a.quilometragemEntrada > carro!.quilometragem) {
+      this.veiculos.dados.set(carro!.id, { ...carro!, quilometragem: a.quilometragemEntrada });
+    }
+    this.veiculos.comOsAtiva.add(a.veiculoId);
+    this.clientes.comOsAtiva.add(a.clienteId);
+    return nova;
+  }
+
+  async buscarPorId(id: string) {
+    return this.dados.get(id) ?? null;
+  }
+
+  async listar(f: FiltrosOs) {
+    const filtradas = [...this.dados.values()]
+      .filter((o) => (f.estados ? f.estados.includes(o.status) : true))
+      .sort((a, b) => b.numero - a.numero);
+    const inicio = (f.pagina - 1) * f.limite;
+    return { itens: filtradas.slice(inicio, inicio + f.limite), total: filtradas.length };
   }
 }

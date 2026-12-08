@@ -33,6 +33,7 @@ const rotas: [string, string, unknown?][] = [
   ['GET', `/clientes/${existente.id}`],
   ['PATCH', `/clientes/${existente.id}`, { nome: 'Maria S.' }],
   ['POST', `/clientes/${existente.id}/inativar`],
+  ['POST', `/clientes/${existente.id}/ativar`],
 ];
 
 describe('permissões: só o atendente gere clientes', () => {
@@ -146,5 +147,15 @@ describe('atendente', () => {
     const ok = await api.requisitar('POST', `/clientes/${semOs.id}/inativar`, { token });
     expect(ok.status).toBe(200);
     expect(((await ok.json()) as { ativo: boolean }).ativo).toBe(false);
+  });
+});
+
+describe('reativação (CA06)', () => {
+  it('reativa o cliente inativado', async () => {
+    const token = await api.token('atendente');
+    await api.requisitar('POST', `/clientes/${existente.id}/inativar`, { token });
+    const r = await api.requisitar('POST', `/clientes/${existente.id}/ativar`, { token });
+    expect(r.status).toBe(200);
+    expect(clientes.dados.get(existente.id)?.ativo).toBe(true);
   });
 });

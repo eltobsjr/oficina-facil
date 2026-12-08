@@ -13,6 +13,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { criarRepositorioPrisma as criarRepoClientes } from '../../src/modules/clientes/repository.js';
+import { criarRepositorioPrisma as criarRepoOs } from '../../src/modules/os/repository.js';
+import { criarServicoOs } from '../../src/modules/os/service.js';
 import { criarRepositorioPrisma as criarRepoVeiculos } from '../../src/modules/veiculos/repository.js';
 
 dotenv.config({ quiet: true });
@@ -27,6 +29,7 @@ describe.skipIf(!urlApi || !urlDireta)(
     const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: urlApi ?? '' }) });
     const clientes = criarRepoClientes(() => prisma);
     const veiculos = criarRepoVeiculos(() => prisma);
+    const ordens = criarRepoOs(() => prisma);
 
     const sufixo = randomUUID().replace(/\D/g, '').slice(0, 8).padEnd(8, '0');
     const usuarioId = randomUUID();
@@ -50,15 +53,18 @@ describe.skipIf(!urlApi || !urlDireta)(
     }
 
     async function novoVeiculo(clienteId: string, placa: string) {
-      const v = await veiculos.criar({
-        clienteId,
-        placa,
-        marca: 'Marca',
-        modelo: 'Modelo',
-        ano: 2015,
-        cor: null,
-        quilometragem: 1000,
-      });
+      const v = await veiculos.criar(
+        {
+          clienteId,
+          placa,
+          marca: 'Marca',
+          modelo: 'Modelo',
+          ano: 2015,
+          cor: null,
+          quilometragem: 1000,
+        },
+        () => {},
+      );
       veiculosCriados.push(v.id);
       return v;
     }
@@ -88,6 +94,10 @@ describe.skipIf(!urlApi || !urlDireta)(
 
     afterAll(async () => {
       if (osCriadas.length > 0) {
+        // O histórico é só de inserção (gatilho); só esta sessão de limpeza o ignora.
+        await direto.query('SET session_replication_role = replica');
+        await direto.query('DELETE FROM historico_transicoes WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('RESET session_replication_role');
         await direto.query('DELETE FROM ordens_servico WHERE id = ANY($1)', [osCriadas]);
       }
       if (veiculosCriados.length > 0) {
@@ -100,6 +110,53 @@ describe.skipIf(!urlApi || !urlDireta)(
       await direto.query('DELETE FROM auth.users WHERE id = $1', [usuarioId]);
       await direto.end();
       await prisma.$disconnect();
+    });
+
+    const abrirOs = async (clienteId: string, veiculoId: string, km: number) => {
+      const aberta = await criarServicoOs({ repo: ordens, agora: () => new Date() }).abrir(
+        { clienteId, veiculoId, queixa: 'Teste', quilometragemEntrada: km },
+        { id: usuarioId, perfil: 'ATENDENTE' },
+      );
+      osCriadas.push(aberta.id);
+      return aberta;
+    };
+
+    it('abrir OS grava o histórico e só aumenta a quilometragem do veículo', async () => {
+      const c = await novoCliente(7);
+      const v = await novoVeiculo(c.id, `WWW${sufixo.slice(0, 4)}`);
+      const os = await abrirOs(c.id, v.id, 1500);
+      expect(os.status).toBe('ABERTA');
+      expect((await veiculos.buscarPorId(v.id))?.quilometragem).toBe(1500);
+      const historico = await direto.query<{ para: string }>(
+        'SELECT para FROM historico_transicoes WHERE os_id = $1',
+        [os.id],
+      );
+      expect(historico.rows).toEqual([{ para: 'ABERTA' }]);
+
+      await direto.query("UPDATE ordens_servico SET status = 'CANCELADA' WHERE id = $1", [os.id]);
+      await abrirOs(c.id, v.id, 10);
+      expect((await veiculos.buscarPorId(v.id))?.quilometragem).toBe(1500);
+    });
+
+    it('duas aberturas simultâneas no mesmo veículo criam uma só OS', async () => {
+      const c = await novoCliente(8);
+      const v = await novoVeiculo(c.id, `VVV${sufixo.slice(0, 4)}`);
+      const r = await Promise.allSettled([abrirOs(c.id, v.id, 2000), abrirOs(c.id, v.id, 2000)]);
+      expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+      expect(r.find((x) => x.status === 'rejected')).toMatchObject({
+        reason: { codigo: 'veiculo_com_os_ativa' },
+      });
+    });
+
+    it('abrir OS e inativar o cliente ao mesmo tempo não deixa cliente inativo com OS', async () => {
+      const c = await novoCliente(9);
+      const v = await novoVeiculo(c.id, `UUU${sufixo.slice(0, 4)}`);
+      const [abertura] = await Promise.allSettled([
+        abrirOs(c.id, v.id, 2000),
+        clientes.inativarSemOsAtiva(c.id),
+      ]);
+      const ativo = (await clientes.buscarPorId(c.id))?.ativo;
+      expect(ativo).toBe(abertura.status === 'fulfilled');
     });
 
     it('documento e placa são únicos no banco', async () => {
@@ -150,7 +207,7 @@ describe.skipIf(!urlApi || !urlDireta)(
       const v = await novoVeiculo(antigo.id, `XXX${sufixo.slice(0, 4)}`);
       const os = await novaOs(antigo.id, v.id, 'CANCELADA');
 
-      const transferido = await veiculos.transferir(v.id, novo.id);
+      const transferido = await veiculos.transferir(v.id, novo.id, () => {});
       expect(transferido.clienteId).toBe(novo.id);
       const linha = await direto.query<{ cliente_id: string }>(
         'SELECT cliente_id FROM ordens_servico WHERE id = $1',

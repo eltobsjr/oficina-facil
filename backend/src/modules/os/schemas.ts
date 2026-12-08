@@ -1,0 +1,63 @@
+import { PaginacaoQuerySchema, paginaSchema } from '../../shared/paginacao.js';
+import { UuidSchema, z } from '../../shared/openapi/zod.js';
+
+const StatusSchema = z.enum([
+  'ABERTA',
+  'DIAGNOSTICADA',
+  'AGUARDANDO_APROVACAO',
+  'APROVADA',
+  'EM_EXECUCAO',
+  'CONCLUIDA',
+  'ENTREGUE',
+  'CANCELADA',
+]);
+
+const VeiculoDaOsSchema = z.object({
+  id: UuidSchema,
+  placa: z.string(),
+  marca: z.string(),
+  modelo: z.string(),
+});
+
+const resumo = {
+  id: UuidSchema,
+  numero: z.number().int(),
+  status: StatusSchema,
+  abertaEm: z.iso.datetime(),
+  veiculo: VeiculoDaOsSchema,
+};
+
+export const OsResumoSchema = z
+  .object({ ...resumo, cliente: z.object({ id: UuidSchema, nome: z.string() }) })
+  .openapi('OrdemServicoResumo');
+
+export const OsSchema = z
+  .object({
+    ...resumo,
+    queixa: z.string(),
+    quilometragemEntrada: z.number().int(),
+    cliente: z.object({
+      id: UuidSchema,
+      nome: z.string(),
+      documento: z.string().optional().openapi({ description: 'Omitido para o mecânico' }),
+      telefone: z.string().optional().openapi({ description: 'Omitido para o mecânico' }),
+    }),
+  })
+  .openapi('OrdemServico');
+
+export const ListaOsSchema = paginaSchema(OsResumoSchema, 'ListaOrdensServico');
+
+export const ListaOsQuerySchema = PaginacaoQuerySchema;
+
+export const AbrirOsSchema = z
+  .object({
+    clienteId: UuidSchema,
+    veiculoId: UuidSchema,
+    queixa: z.string().trim().min(1, 'Descreva a queixa do cliente').max(2000),
+    quilometragemEntrada: z
+      .number()
+      .int()
+      .nonnegative()
+      .openapi({ description: 'Quilometragem em km, inteiro' }),
+  })
+  .openapi('AbrirOrdemServico');

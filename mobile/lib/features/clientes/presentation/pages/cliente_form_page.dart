@@ -22,14 +22,17 @@ import '../providers/clientes_providers.dart';
 
 /// T06: cadastrar (sem `clienteId`) ou editar um cliente. Só o atendente chega aqui.
 class ClienteFormPage extends ConsumerWidget {
-  const ClienteFormPage({super.key, this.clienteId});
+  const ClienteFormPage({super.key, this.clienteId, this.paraOs = false});
 
   final String? clienteId;
+
+  /// Cadastro aberto pela abertura de OS: ao salvar, volta para ela com o cliente escolhido.
+  final bool paraOs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = clienteId;
-    if (id == null) return const _Formulario();
+    if (id == null) return _Formulario(paraOs: paraOs);
 
     return CarregadorDeFormulario<Cliente>(
       dados: ref.watch(clienteDetalheProvider(id)),
@@ -43,9 +46,10 @@ class ClienteFormPage extends ConsumerWidget {
 }
 
 class _Formulario extends ConsumerStatefulWidget {
-  const _Formulario({super.key, this.cliente});
+  const _Formulario({super.key, this.cliente, this.paraOs = false});
 
   final Cliente? cliente;
+  final bool paraOs;
 
   @override
   ConsumerState<_Formulario> createState() => _FormularioState();
@@ -110,17 +114,18 @@ class _FormularioState extends ConsumerState<_Formulario>
       email: _vazioComoNulo(_email),
       endereco: _vazioComoNulo(_endereco),
     );
+    late final Cliente salvo;
     final ok = await executar(() async {
-      if (_editando) {
-        await repo.alterar(widget.cliente!.id, dados);
-      } else {
-        await repo.criar(dados);
-      }
+      salvo = _editando
+          ? await repo.alterar(widget.cliente!.id, dados)
+          : await repo.criar(dados);
     });
     if (!ok || !mounted) return;
     _atualizarListas();
     mostrar(_editando ? 'Cliente atualizado.' : 'Cliente cadastrado.');
-    context.go(AppRoutes.clientes);
+    context.go(
+      widget.paraOs ? AppRoutes.osNovaCom(salvo.id) : AppRoutes.clientes,
+    );
   }
 
   Future<void> _inativar() async {
@@ -141,6 +146,16 @@ class _FormularioState extends ConsumerState<_Formulario>
     if (!ok || !mounted) return;
     _atualizarListas();
     mostrar('Cliente inativado.');
+  }
+
+  Future<void> _reativar() async {
+    final repo = ref.read(clientesRepositoryProvider);
+    final ok = await executar(() async {
+      await repo.ativar(widget.cliente!.id);
+    });
+    if (!ok || !mounted) return;
+    _atualizarListas();
+    mostrar('Cliente reativado.');
   }
 
   @override
@@ -236,6 +251,11 @@ class _FormularioState extends ConsumerState<_Formulario>
                 style: AppTheme.estiloDestrutivo,
                 onPressed: salvando ? null : _inativar,
                 child: const Text('Inativar cliente'),
+              )
+            else
+              OutlinedButton(
+                onPressed: salvando ? null : _reativar,
+                child: const Text('Reativar cliente'),
               ),
           ],
         ],

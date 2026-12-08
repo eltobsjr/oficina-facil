@@ -71,6 +71,7 @@ sequenceDiagram
 | CA03 | Campos obrigatórios ausentes são destacados e o cadastro não é salvo | ✅ Concluído |
 | CA04 | Buscar por nome ou documento e alterar os dados | ✅ Concluído |
 | CA05 | Inativar cliente mantém o histórico de OS | ✅ Concluído. Provado com o banco real em 2026-11-10 (210 testes do backend, 31 de integração em `backend/test/integracao/cadastros.test.ts`): cliente com OS ativa não é inativado; com OS entregue ou cancelada, é, e as OS ficam |
+| CA06 | Reativar um cliente inativo (`POST /clientes/:id/ativar`) | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -83,6 +84,7 @@ Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado.
 | GET | `/clientes/:id` | Atendente | Detalha |
 | PATCH | `/clientes/:id` | Atendente | Altera |
 | POST | `/clientes/:id/inativar` | Atendente | Inativa (sem OS ativa) |
+| POST | `/clientes/:id/ativar` | Atendente | Reativa |
 
 Contrato completo em [[Endpoints]].
 
@@ -104,3 +106,7 @@ As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
 ## Notas técnicas
 
 A regra "cliente com OS ativa não pode ser inativado" é testada na feature 007, quando a OS existe.
+
+## Decisões de 2026-12-08
+
+Confirmado pelo usuário: cliente inativado pode ser reativado pelo atendente.

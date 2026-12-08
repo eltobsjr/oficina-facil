@@ -12,12 +12,14 @@ import {
   definirDependenciasDeAuth,
   definirDependenciasDeUsuarios,
 } from '../../src/modules/usuarios/index.js';
+import { definirDependenciasDeOs } from '../../src/modules/os/index.js';
 import { definirDependenciasDePecas } from '../../src/modules/pecas/index.js';
 import { definirDependenciasDeServicos } from '../../src/modules/servicos/index.js';
 import { definirDependenciasDeVeiculos } from '../../src/modules/veiculos/index.js';
 import { criarVerificadorJwt } from '../../src/shared/auth/jwt.js';
 import type {
   ClientesEmMemoria,
+  OsEmMemoria,
   PecasEmMemoria,
   ServicosEmMemoria,
   VeiculosEmMemoria,
@@ -46,6 +48,7 @@ export interface CadastrosDeTeste {
   veiculos: VeiculosEmMemoria;
   servicos?: ServicosEmMemoria;
   pecas?: PecasEmMemoria;
+  os?: OsEmMemoria;
 }
 
 export async function iniciarApi(
@@ -69,6 +72,7 @@ export async function iniciarApi(
     definirDependenciasDeVeiculos({ repo: cadastros.veiculos });
     if (cadastros.servicos) definirDependenciasDeServicos({ repo: cadastros.servicos });
     if (cadastros.pecas) definirDependenciasDePecas({ repo: cadastros.pecas });
+    if (cadastros.os) definirDependenciasDeOs({ repo: cadastros.os });
   }
 
   const servidor: Server = criarApp().listen(0);
@@ -102,6 +106,7 @@ export async function iniciarApi(
       definirDependenciasDeVeiculos(undefined);
       definirDependenciasDeServicos(undefined);
       definirDependenciasDePecas(undefined);
+      definirDependenciasDeOs(undefined);
       await new Promise<void>((ok) => servidor.close(() => ok()));
     },
   };

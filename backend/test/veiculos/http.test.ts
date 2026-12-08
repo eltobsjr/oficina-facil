@@ -48,6 +48,7 @@ const rotas: [string, string, unknown?][] = [
   ['PATCH', `/veiculos/${existente.id}`, { cor: 'Preto' }],
   ['POST', `/veiculos/${existente.id}/transferir`, { clienteId: outroDono.id }],
   ['POST', `/veiculos/${existente.id}/inativar`],
+  ['POST', `/veiculos/${existente.id}/ativar`],
 ];
 
 describe('permissões: só o atendente gere veículos', () => {
@@ -179,5 +180,53 @@ describe('atendente', () => {
       corpo: {},
     });
     expect(r.status).toBe(422);
+  });
+});
+
+describe('bloqueios e reativação', () => {
+  const chamar = async (caminho: string, corpo?: unknown) => {
+    const r = await api.requisitar('POST', caminho, {
+      token: await api.token('atendente'),
+      corpo,
+    });
+    return { status: r.status, corpo: (await r.json()) as CorpoErro & { ativo?: boolean } };
+  };
+  const alvo = veiculo({ clienteId: dono.id, placa: 'GHI9012' });
+
+  beforeAll(() => {
+    veiculos.dados.set(alvo.id, { ...alvo });
+  });
+  afterAll(() => {
+    veiculos.comOsAtiva.clear();
+    veiculos.clientesInativos.clear();
+  });
+
+  it('CA06: não transfere veículo com OS ativa', async () => {
+    veiculos.comOsAtiva.add(alvo.id);
+    const r = await chamar(`/veiculos/${alvo.id}/transferir`, { clienteId: outroDono.id });
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'veiculo_com_os_ativa']);
+    expect(veiculos.dados.get(alvo.id)?.clienteId).toBe(dono.id);
+    veiculos.comOsAtiva.clear();
+  });
+
+  it('CA07: não cadastra nem transfere para cliente inativo', async () => {
+    veiculos.clientesInativos.add(outroDono.id);
+    const transferir = await chamar(`/veiculos/${alvo.id}/transferir`, {
+      clienteId: outroDono.id,
+    });
+    const criar = await chamar(`/clientes/${outroDono.id}/veiculos`, {
+      ...corpoValido,
+      placa: 'JKL3456',
+    });
+    expect([transferir.corpo.erro.codigo, criar.corpo.erro.codigo]).toEqual([
+      'cliente_inativo',
+      'cliente_inativo',
+    ]);
+  });
+
+  it('CA08: reativa o veículo inativado', async () => {
+    await chamar(`/veiculos/${alvo.id}/inativar`);
+    const r = await chamar(`/veiculos/${alvo.id}/ativar`);
+    expect([r.status, r.corpo.ativo]).toEqual([200, true]);
   });
 });

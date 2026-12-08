@@ -335,4 +335,34 @@ void main() {
       expect(find.text('Não encontramos o que você procura.'), findsOneWidget);
     });
   });
+
+  testWidgets('CA08: reativa um veículo inativo', (tester) async {
+    final veiculos = _veiculos();
+    await _abrirVeiculos(tester, veiculos);
+    await tester.tap(find.text('DEF5G67'));
+    await tester.pumpAndSettle();
+    final botao = find.widgetWithText(OutlinedButton, 'Reativar veículo');
+    await tester.ensureVisible(botao);
+    await tester.tap(botao);
+    await tester.pumpAndSettle();
+
+    expect(veiculos.veiculos.firstWhere((v) => v.id == 'v2').ativo, isTrue);
+    expect(find.text('Veículo reativado.'), findsOneWidget);
+  });
+
+  testWidgets('002 CA06: reativa um cliente inativo', (tester) async {
+    final clientes = _clientes();
+    await abrirApp(
+      tester,
+      autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioAtendente),
+      overrides: [clientesRepositoryProvider.overrideWithValue(clientes)],
+    );
+    await tester.tap(find.widgetWithText(CartaoDeLista, 'Clientes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Carla Inativa'));
+    await tester.pumpAndSettle();
+    await tocarBotao<OutlinedButton>(tester, 'Reativar cliente');
+
+    expect(clientes.clientes.firstWhere((c) => c.id == 'c3').ativo, isTrue);
+  });
 }

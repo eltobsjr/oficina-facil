@@ -14,4 +14,6 @@ abstract interface class VeiculosRepository {
   Future<Veiculo> transferir(String id, String novoClienteId);
 
   Future<Veiculo> inativar(String id);
+
+  Future<Veiculo> ativar(String id);
 }

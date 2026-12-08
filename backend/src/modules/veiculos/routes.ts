@@ -76,7 +76,7 @@ registrarRota(veiculosRouter, {
   respostas: {
     201: { descricao: 'Veículo criado', schema: VeiculoSchema },
     404: { descricao: 'Cliente não encontrado', schema: ErroSchema },
-    409: { descricao: 'Placa já cadastrada', schema: ErroSchema },
+    409: { descricao: 'Placa já cadastrada ou cliente inativo', schema: ErroSchema },
     422: { descricao: 'Dados inválidos', schema: ErroSchema },
     ...respostasComuns,
   },
@@ -152,6 +152,7 @@ registrarRota(veiculosRouter, {
   respostas: {
     200: { descricao: 'Veículo transferido', schema: VeiculoSchema },
     404: { descricao: 'Veículo ou cliente não encontrado', schema: ErroSchema },
+    409: { descricao: 'Veículo com OS ativa ou cliente inativo', schema: ErroSchema },
     422: { descricao: 'Dados inválidos', schema: ErroSchema },
     ...respostasComuns,
   },
@@ -175,4 +176,21 @@ registrarRota(veiculosRouter, {
     ...respostasComuns,
   },
   handler: async ({ params }) => ({ corpo: await servico().inativar(params.id) }),
+});
+
+registrarRota(veiculosRouter, {
+  metodo: 'post',
+  caminho: '/veiculos/:id/ativar',
+  resumo: 'Reativa veículo',
+  tags: ['veiculos'],
+  seguranca: 'bearer',
+  middlewares: apenasAtendente,
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Veículo reativado', schema: VeiculoSchema },
+    404: { descricao: 'Veículo não encontrado', schema: ErroSchema },
+    422: { descricao: 'Identificador inválido', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params }) => ({ corpo: await servico().ativar(params.id) }),
 });

@@ -15,6 +15,7 @@ import type {
   DadosAlteracaoVeiculo,
   FiltrosVeiculos,
   RepositorioVeiculos,
+  Validacao,
   VeiculoRegistro,
 } from './repository.js';
 
@@ -39,6 +40,18 @@ function placaDuplicada(existente: VeiculoRegistro) {
     existente: paraResposta(existente),
   });
 }
+
+const validarDestino: Validacao = ({ clienteAtivo, veiculoComOsAtiva }) => {
+  if (veiculoComOsAtiva) {
+    throw new RegraDeNegocio(
+      'veiculo_com_os_ativa',
+      'Não é possível transferir: o veículo tem OS em andamento',
+    );
+  }
+  if (!clienteAtivo) {
+    throw new RegraDeNegocio('cliente_inativo', 'O cliente está inativo. Reative-o antes.');
+  }
+};
 
 export interface DependenciasVeiculos {
   repo: RepositorioVeiculos;
@@ -100,7 +113,7 @@ export function criarServicoVeiculos({ repo, buscarCliente }: DependenciasVeicul
       const existente = await repo.buscarPorPlaca(dados.placa);
       if (existente) throw placaDuplicada(existente);
       const novo = { ...dados, clienteId, cor: dados.cor ?? null };
-      return paraResposta(await gravar(dados.placa, () => repo.criar(novo)));
+      return paraResposta(await gravar(dados.placa, () => repo.criar(novo, validarDestino)));
     },
 
     async alterar(id: string, dados: DadosAlteracaoVeiculo): Promise<VeiculoResposta> {
@@ -116,13 +129,19 @@ export function criarServicoVeiculos({ repo, buscarCliente }: DependenciasVeicul
       const atual = await obter(id);
       await exigirCliente(clienteId);
       if (atual.clienteId === clienteId) return paraResposta(atual);
-      return paraResposta(await repo.transferir(id, clienteId));
+      return paraResposta(await repo.transferir(id, clienteId, validarDestino));
     },
 
     async inativar(id: string): Promise<VeiculoResposta> {
       const atual = await obter(id);
       if (!atual.ativo) return paraResposta(atual);
       return paraResposta(await repo.inativar(id));
+    },
+
+    async ativar(id: string): Promise<VeiculoResposta> {
+      const atual = await obter(id);
+      if (atual.ativo) return paraResposta(atual);
+      return paraResposta(await repo.ativar(id));
     },
   };
 }

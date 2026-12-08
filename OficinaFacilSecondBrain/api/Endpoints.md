@@ -25,6 +25,7 @@ Contrato resumido por caso de uso. O contrato completo e sempre atual é o OpenA
 | [[002 - Gerir clientes]] | UC02 | GET | `/clientes/:id` | Atendente | Detalha |
 | [[002 - Gerir clientes]] | UC02 | PATCH | `/clientes/:id` | Atendente | Altera |
 | [[002 - Gerir clientes]] | UC02 | POST | `/clientes/:id/inativar` | Atendente | Inativa (sem OS ativa) |
+| [[002 - Gerir clientes]] | UC02 | POST | `/clientes/:id/ativar` | Atendente | Reativa |
 | [[003 - Gerir veículos]] | UC03 | GET | `/clientes/:id/veiculos` | Atendente | Veículos do cliente |
 | [[003 - Gerir veículos]] | UC03 | POST | `/clientes/:id/veiculos` | Atendente | Cadastra |
 | [[003 - Gerir veículos]] | UC03 | GET | `/veiculos` | Atendente | Busca por placa |
@@ -32,6 +33,7 @@ Contrato resumido por caso de uso. O contrato completo e sempre atual é o OpenA
 | [[003 - Gerir veículos]] | UC03 | PATCH | `/veiculos/:id` | Atendente | Altera |
 | [[003 - Gerir veículos]] | UC03 | POST | `/veiculos/:id/transferir` | Atendente | Muda o dono |
 | [[003 - Gerir veículos]] | UC03 | POST | `/veiculos/:id/inativar` | Atendente | Inativa |
+| [[003 - Gerir veículos]] | UC03 | POST | `/veiculos/:id/ativar` | Atendente | Reativa |
 | [[004 - Gerir peças]] | UC04 | GET | `/pecas` | Atendente, Mecânico, Almoxarife | Lista; `?abaixoDoMinimo=true` para o alerta |
 | [[004 - Gerir peças]] | UC04 | POST | `/pecas` | Almoxarife | Cadastra (saldo 0) |
 | [[004 - Gerir peças]] | UC04 | GET | `/pecas/:id` | Almoxarife | Detalha |

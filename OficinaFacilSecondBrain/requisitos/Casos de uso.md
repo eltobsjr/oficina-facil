@@ -274,7 +274,7 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 4. O sistema salva o cliente.
 
 **FA1 — Consultar/alterar.** O atendente busca por nome ou documento, abre o cadastro e altera os dados; o sistema valida e salva.
-**FA2 — Inativar.** O atendente inativa um cliente; o histórico de OS é mantido. Cliente com OS ativa não pode ser inativado.
+**FA2 — Inativar.** O atendente inativa um cliente; o histórico de OS é mantido. Cliente com OS ativa não pode ser inativado. Um cliente inativo pode ser reativado; enquanto inativo, não recebe veículo nem OS.
 
 **FE1 — Documento duplicado.** No passo 3 o sistema recusa e mostra o cadastro existente.
 **FE2 — Dados obrigatórios ausentes.** O sistema destaca os campos e não salva.
@@ -301,6 +301,8 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 **FA2 — Transferir de dono.** O atendente muda o cliente vinculado; o histórico de OS permanece com o dono anterior. ⚠️
 
 **FE1 — Placa duplicada.** No passo 3 o sistema recusa e exibe o veículo existente.
+
+**Regras de situação.** Veículo com OS ativa não é transferido. Cliente inativo não recebe veículo novo nem transferido. Veículo inativo pode ser reativado.
 **FE2 — Placa inválida.** O sistema recusa o formato.
 
 ---
@@ -399,6 +401,9 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 
 **FE1 — Veículo com OS ativa.** No passo 4 o sistema recusa e mostra a OS existente.
 **FE2 — Queixa vazia.** O sistema exige a descrição.
+**FE3 — Cadastro inativo.** Cliente ou veículo inativo não abre OS.
+
+**Quilometragem.** É obrigatória. Menor que a registrada no veículo gera aviso e é aceita; maior atualiza o cadastro do veículo.
 
 ---
 

@@ -92,4 +92,8 @@ class VeiculosRepositoryApi implements VeiculosRepository {
   @override
   Future<Veiculo> inativar(String id) async =>
       veiculo(await _api.chamar('POST', '/veiculos/$id/inativar'));
+
+  @override
+  Future<Veiculo> ativar(String id) async =>
+      veiculo(await _api.chamar('POST', '/veiculos/$id/ativar'));
 }

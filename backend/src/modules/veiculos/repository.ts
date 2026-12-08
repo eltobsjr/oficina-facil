@@ -2,7 +2,7 @@
  * Acesso ao banco do módulo de veículos. Único lugar do módulo que fala com o Prisma.
  */
 
-import { prisma, type PrismaClient } from '../../shared/db/prisma.js';
+import { prisma, type Prisma, type PrismaClient } from '../../shared/db/prisma.js';
 import { deslocamento, type Paginacao } from '../../shared/paginacao.js';
 
 export interface VeiculoRegistro {
@@ -35,15 +35,32 @@ export interface FiltrosVeiculos extends Paginacao {
   placa?: string | undefined;
 }
 
+/** Situação lida dentro da transação, com as linhas travadas, antes de gravar. */
+export interface SituacaoDoDestino {
+  clienteAtivo: boolean;
+  veiculoComOsAtiva: boolean;
+}
+
+/** Regra do serviço: lança o erro que desfaz a transação. */
+export type Validacao = (situacao: SituacaoDoDestino) => void;
+
 export interface RepositorioVeiculos {
   buscarPorId(id: string): Promise<VeiculoRegistro | null>;
   buscarPorPlaca(placa: string): Promise<VeiculoRegistro | null>;
   listar(filtros: FiltrosVeiculos): Promise<{ itens: VeiculoRegistro[]; total: number }>;
-  criar(dados: DadosNovoVeiculo): Promise<VeiculoRegistro>;
+  criar(dados: DadosNovoVeiculo, validar: Validacao): Promise<VeiculoRegistro>;
   atualizar(id: string, dados: DadosAlteracaoVeiculo): Promise<VeiculoRegistro>;
   /** Muda só o dono do veículo; as OS já abertas guardam o cliente da época e não mudam. */
-  transferir(id: string, clienteId: string): Promise<VeiculoRegistro>;
+  transferir(id: string, clienteId: string, validar: Validacao): Promise<VeiculoRegistro>;
   inativar(id: string): Promise<VeiculoRegistro>;
+  ativar(id: string): Promise<VeiculoRegistro>;
+}
+
+/** Trava o cliente (sempre antes do veículo, para não haver impasse) e diz se está ativo. */
+async function travarCliente(tx: Prisma.TransactionClient, id: string): Promise<boolean> {
+  const linhas = await tx.$queryRaw<{ ativo: boolean }[]>`
+    SELECT ativo FROM clientes WHERE id = ${id}::uuid FOR UPDATE`;
+  return linhas[0]?.ativo ?? false;
 }
 
 export function criarRepositorioPrisma(cliente: () => PrismaClient): RepositorioVeiculos {
@@ -69,13 +86,29 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
       return { itens, total };
     },
 
-    criar: (dados) => cliente().veiculo.create({ data: dados }),
+    criar: (dados, validar) =>
+      cliente().$transaction(async (tx) => {
+        const clienteAtivo = await travarCliente(tx, dados.clienteId);
+        validar({ clienteAtivo, veiculoComOsAtiva: false });
+        return tx.veiculo.create({ data: dados });
+      }),
 
     atualizar: (id, dados) => cliente().veiculo.update({ where: { id }, data: dados }),
 
-    transferir: (id, clienteId) => cliente().veiculo.update({ where: { id }, data: { clienteId } }),
+    transferir: (id, clienteId, validar) =>
+      cliente().$transaction(async (tx) => {
+        const clienteAtivo = await travarCliente(tx, clienteId);
+        await tx.$queryRaw`SELECT id FROM veiculos WHERE id = ${id}::uuid FOR UPDATE`;
+        const osAtivas = await tx.ordemServico.count({
+          where: { veiculoId: id, status: { notIn: ['ENTREGUE', 'CANCELADA'] } },
+        });
+        validar({ clienteAtivo, veiculoComOsAtiva: osAtivas > 0 });
+        return tx.veiculo.update({ where: { id }, data: { clienteId } });
+      }),
 
     inativar: (id) => cliente().veiculo.update({ where: { id }, data: { ativo: false } }),
+
+    ativar: (id) => cliente().veiculo.update({ where: { id }, data: { ativo: true } }),
   };
 }
 

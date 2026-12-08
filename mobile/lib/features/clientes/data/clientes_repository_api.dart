@@ -82,4 +82,8 @@ class ClientesRepositoryApi implements ClientesRepository {
   @override
   Future<Cliente> inativar(String id) async =>
       cliente(await _api.chamar('POST', '/clientes/$id/inativar'));
+
+  @override
+  Future<Cliente> ativar(String id) async =>
+      cliente(await _api.chamar('POST', '/clientes/$id/ativar'));
 }

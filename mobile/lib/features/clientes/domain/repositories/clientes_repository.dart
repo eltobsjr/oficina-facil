@@ -12,4 +12,6 @@ abstract interface class ClientesRepository {
   Future<Cliente> alterar(String id, DadosDoCliente dados);
 
   Future<Cliente> inativar(String id);
+
+  Future<Cliente> ativar(String id);
 }
