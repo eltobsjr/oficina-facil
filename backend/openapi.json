@@ -1053,6 +1053,42 @@
               ]
             }
           },
+          "totalAPagarCentavos": {
+            "type": "integer"
+          },
+          "pagamentos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "forma": {
+                  "type": "string",
+                  "enum": [
+                    "DINHEIRO",
+                    "CARTAO",
+                    "PIX"
+                  ]
+                },
+                "valorCentavos": {
+                  "type": "integer"
+                },
+                "criadoEm": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "forma",
+                "valorCentavos",
+                "criadoEm"
+              ]
+            }
+          },
+          "motivoCancelamento": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "pecasAprovadas": {
             "type": "array",
             "items": {
@@ -1165,6 +1201,9 @@
           "orcamento",
           "complementos",
           "observacoes",
+          "totalAPagarCentavos",
+          "pagamentos",
+          "motivoCancelamento",
           "pecasAprovadas",
           "pecasUsadas",
           "cliente"
@@ -1612,6 +1651,77 @@
         "required": [
           "pecaId",
           "quantidade"
+        ]
+      },
+      "Entregar": {
+        "type": "object",
+        "properties": {
+          "pagamentos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "forma": {
+                  "type": "string",
+                  "enum": [
+                    "DINHEIRO",
+                    "CARTAO",
+                    "PIX"
+                  ]
+                },
+                "valorCentavos": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2000000000
+                }
+              },
+              "required": [
+                "forma",
+                "valorCentavos"
+              ]
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "pagamentos"
+        ]
+      },
+      "Cancelar": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "naoDevolver": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pecaUsadaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+                },
+                "motivo": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "pecaUsadaId",
+                "motivo"
+              ]
+            },
+            "maxItems": 100,
+            "default": []
+          }
+        },
+        "required": [
+          "motivo"
         ]
       },
       "ListaServicos": {
@@ -5733,6 +5843,296 @@
           },
           "409": {
             "description": "O estado não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/concluir": {
+      "post": {
+        "summary": "Conclui o serviço",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A regra não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/entregar": {
+      "post": {
+        "summary": "Registra o pagamento e entrega",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entregar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A regra não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/cancelar": {
+      "post": {
+        "summary": "Cancela a OS",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cancelar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A regra não permite",
             "content": {
               "application/json": {
                 "schema": {

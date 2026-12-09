@@ -44,6 +44,7 @@ PAGINAS = {
     "orcamento_page.dart": ["T17"],
     "aprovacao_page.dart": ["T19"],
     "execucao_page.dart": ["T20"],
+    "entrega_page.dart": ["T21"],
     "descontos_page.dart": ["T18"],
     "notificacoes_page.dart": ["T24"],
 }

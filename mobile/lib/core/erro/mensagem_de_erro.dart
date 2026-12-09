@@ -21,6 +21,7 @@ String mensagemDeErro(Object erro) {
       'solicitacao_ja_decidida' ||
       'solicitacao_desatualizada' ||
       'orcamento_alterado' ||
+      'pagamento_diferente_do_total' ||
       'peca_fora_do_orcamento' ||
       'saldo_insuficiente' ||
       'lancamento_ja_estornado' ||

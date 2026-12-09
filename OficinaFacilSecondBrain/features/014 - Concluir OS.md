@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F7
 uc: "UC14"
 us: "US15"
@@ -61,12 +61,12 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Concluir leva a OS de `EM_EXECUCAO` para `CONCLUIDA` com data/hora | 🔲 Pendente |
-| CA02 | O atendente recebe aviso no app de que o veículo está pronto (D10) | 🔲 Pendente |
-| CA03 | OS fora de `EM_EXECUCAO` não pode ser concluída | 🔲 Pendente |
-| CA04 | Com complemento aguardando resposta, a OS não conclui (409) | 🔲 Pendente |
-| CA05 | Havendo peças aprovadas sem lançamento, o app mostra quais e pede confirmação, mas permite concluir | 🔲 Pendente |
-| CA06 | Qualquer mecânico conclui | 🔲 Pendente |
+| CA01 | Concluir leva a OS de `EM_EXECUCAO` para `CONCLUIDA` com data/hora | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | O atendente recebe aviso no app de que o veículo está pronto (D10) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | OS fora de `EM_EXECUCAO` não pode ser concluída | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Com complemento aguardando resposta, a OS não conclui (409) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | Havendo peças aprovadas sem lançamento, o app mostra quais e pede confirmação, mas permite concluir | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | Qualquer mecânico conclui | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

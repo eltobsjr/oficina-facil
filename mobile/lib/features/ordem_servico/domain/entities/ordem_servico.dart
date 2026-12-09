@@ -1,5 +1,6 @@
 import 'execucao.dart';
 import 'orcamento.dart';
+import 'pagamento.dart';
 import 'status_ordem_servico.dart';
 
 /// Ordem de serviço como a lista e o detalhe a mostram. [queixa] e [quilometragemEntrada] só vêm
@@ -22,6 +23,9 @@ class OrdemServico {
     this.observacoes = const [],
     this.pecasAprovadas = const [],
     this.pecasUsadas = const [],
+    this.totalAPagarCentavos = 0,
+    this.pagamentos = const [],
+    this.motivoCancelamento,
     this.diagnosticoFinalizado = false,
     this.quilometragemEntrada,
     this.clienteDocumento,
@@ -44,6 +48,16 @@ class OrdemServico {
   final List<Observacao> observacoes;
   final List<PecaAprovada> pecasAprovadas;
   final List<PecaUsada> pecasUsadas;
+
+  /// Orçamento mais complementos aprovados, calculado pela API.
+  final int totalAPagarCentavos;
+  final List<Pagamento> pagamentos;
+  final String? motivoCancelamento;
+
+  /// Pode ser cancelada enquanto não foi entregue nem cancelada (RN05).
+  bool get cancelavel =>
+      status != StatusOrdemServico.entregue &&
+      status != StatusOrdemServico.cancelada;
 
   /// O complemento que espera o cliente; há no máximo um, e só durante a execução.
   Complemento? get complementoPendente =>

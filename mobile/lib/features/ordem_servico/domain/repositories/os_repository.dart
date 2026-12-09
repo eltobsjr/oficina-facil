@@ -1,5 +1,6 @@
 import '../entities/orcamento.dart';
 import '../entities/ordem_servico.dart';
+import '../entities/pagamento.dart';
 import '../entities/resposta_do_cliente.dart';
 
 /// Ordens de serviço. Erros da API sobem como `ApiException`; veículo com OS em andamento sobe
@@ -62,4 +63,15 @@ abstract interface class OsRepository {
 
   /// Remove o lançamento e devolve o saldo.
   Future<OrdemServico> estornarPeca(String osId, String pecaUsadaId);
+
+  Future<OrdemServico> concluir(String osId);
+
+  Future<OrdemServico> entregar(String osId, List<Pagamento> pagamentos);
+
+  /// [naoDevolver] liga o lançamento ao motivo de a peça não voltar ao estoque.
+  Future<OrdemServico> cancelar(
+    String osId,
+    String motivo,
+    Map<String, String> naoDevolver,
+  );
 }

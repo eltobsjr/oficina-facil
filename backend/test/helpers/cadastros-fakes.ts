@@ -1,3 +1,4 @@
+import { totalAPagar, type NaoDevolvida, type Pagamento } from '../../src/modules/os/fechamento.js';
 import {
   pecasAprovadas,
   type PecaAprovada,
@@ -425,6 +426,61 @@ export class OsEmMemoria implements RepositorioOs {
     };
     this.dados.set(os.id, nova);
     return nova;
+  }
+
+  async concluir(
+    osId: string,
+    usuarioId: string,
+    _agora: Date,
+    validar: (estado: OsRegistro['status'] | null, pendente: boolean) => void,
+  ) {
+    const pendente = !!this.dados.get(osId)?.complementos?.some((c) => c.situacao === 'PEDIDO');
+    const nova = this.mudar(osId, 'CONCLUIDA', usuarioId, (e) => validar(e, pendente));
+    this.avisos.push('OS_CONCLUIDA');
+    return nova;
+  }
+
+  private total(osId: string) {
+    const os = this.dados.get(osId);
+    return totalAPagar(os?.orcamento, os?.complementos ?? []);
+  }
+
+  async entregar(
+    osId: string,
+    pagamentos: Pagamento[],
+    usuarioId: string,
+    agora: Date,
+    validar: (estado: OsRegistro['status'] | null, total: number) => void,
+  ) {
+    const total = this.total(osId);
+    const nova = this.mudar(osId, 'ENTREGUE', usuarioId, (e) => validar(e, total));
+    const paga = { ...nova, pagamentos: pagamentos.map((p) => ({ ...p, criadoEm: agora })) };
+    this.dados.set(osId, paga);
+    return paga;
+  }
+
+  async cancelar(
+    osId: string,
+    { motivo, naoDevolver }: { motivo: string; naoDevolver: NaoDevolvida[] },
+    usuarioId: string,
+    _agora: Date,
+    validar: (estado: OsRegistro['status'] | null, lancados: string[]) => void,
+  ) {
+    const usadas = this.dados.get(osId)?.pecasUsadas ?? [];
+    const nova = this.mudar(osId, 'CANCELADA', usuarioId, (e) =>
+      validar(
+        e,
+        usadas.map((u) => u.id),
+      ),
+    );
+    for (const u of usadas) {
+      if (!naoDevolver.some((n) => n.pecaUsadaId === u.id)) {
+        this.saldos.set(u.pecaId, (this.saldos.get(u.pecaId) ?? 0) + u.quantidade);
+      }
+    }
+    const cancelada = { ...nova, pecasUsadas: [], motivoCancelamento: motivo };
+    this.dados.set(osId, cancelada);
+    return cancelada;
   }
 
   async lancarPeca(

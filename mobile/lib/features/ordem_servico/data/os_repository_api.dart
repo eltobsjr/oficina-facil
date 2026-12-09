@@ -3,6 +3,7 @@ import '../../../core/network/api_exception.dart';
 import '../domain/entities/execucao.dart';
 import '../domain/entities/orcamento.dart';
 import '../domain/entities/ordem_servico.dart';
+import '../domain/entities/pagamento.dart';
 import '../domain/entities/resposta_do_cliente.dart';
 import '../domain/entities/status_ordem_servico.dart';
 import '../domain/repositories/os_repository.dart';
@@ -65,6 +66,15 @@ class OsRepositoryApi implements OsRepository {
             mecanicoNome: p['mecanicoNome'] as String,
           ),
       ],
+      totalAPagarCentavos: mapa['totalAPagarCentavos'] as int? ?? 0,
+      pagamentos: [
+        for (final p in mapa['pagamentos'] as List? ?? const [])
+          Pagamento(
+            forma: FormaDePagamento.fromApi(p['forma'] as String),
+            valorCentavos: p['valorCentavos'] as int,
+          ),
+      ],
+      motivoCancelamento: mapa['motivoCancelamento'] as String?,
       observacoes: [
         for (final o in mapa['observacoes'] as List? ?? const [])
           Observacao(
@@ -293,4 +303,44 @@ class OsRepositoryApi implements OsRepository {
   @override
   Future<OrdemServico> estornarPeca(String osId, String pecaUsadaId) async =>
       ordem(await _api.chamar('DELETE', '/os/$osId/pecas-usadas/$pecaUsadaId'));
+
+  @override
+  Future<OrdemServico> concluir(String osId) async =>
+      ordem(await _api.chamar('POST', '/os/$osId/concluir'));
+
+  @override
+  Future<OrdemServico> entregar(
+    String osId,
+    List<Pagamento> pagamentos,
+  ) async => ordem(
+    await _api.chamar(
+      'POST',
+      '/os/$osId/entregar',
+      corpo: {
+        'pagamentos': [
+          for (final p in pagamentos)
+            {'forma': p.forma.toApi(), 'valorCentavos': p.valorCentavos},
+        ],
+      },
+    ),
+  );
+
+  @override
+  Future<OrdemServico> cancelar(
+    String osId,
+    String motivo,
+    Map<String, String> naoDevolver,
+  ) async => ordem(
+    await _api.chamar(
+      'POST',
+      '/os/$osId/cancelar',
+      corpo: {
+        'motivo': motivo,
+        'naoDevolver': [
+          for (final e in naoDevolver.entries)
+            {'pecaUsadaId': e.key, 'motivo': e.value},
+        ],
+      },
+    ),
+  );
 }

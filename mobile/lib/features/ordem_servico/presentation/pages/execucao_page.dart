@@ -7,6 +7,7 @@ import '../../../../core/router/redirecionamento.dart';
 import '../../../../core/widgets/botao_com_progresso.dart';
 import '../../../../core/widgets/campo_rotulado.dart';
 import '../../../../core/widgets/carregador_de_formulario.dart';
+import '../../../../core/widgets/confirmar_dialog.dart';
 import '../../../../core/widgets/corpo_de_formulario.dart';
 import '../../../../core/widgets/estado_de_formulario.dart';
 import '../../../../core/widgets/tela_com_sub_barra.dart';
@@ -69,6 +70,29 @@ class _FormularioState extends ConsumerState<_Formulario>
     ref.invalidate(osListaProvider);
     mostrar(mensagem);
     return true;
+  }
+
+  Future<void> _concluir() async {
+    final os = widget.os;
+    final faltam = [
+      for (final p in os.pecasAprovadas)
+        if (p.disponivel > 0) '${p.disponivel} × ${p.descricao}',
+    ];
+    final certeza = await confirmar(
+      context,
+      titulo: 'Concluir o serviço?',
+      mensagem: faltam.isEmpty
+          ? 'O atendente será avisado de que o veículo está pronto.'
+          : 'Há peças aprovadas sem lançamento: ${faltam.join(', ')}.',
+      rotuloConfirmar: 'Concluir',
+    );
+    if (!certeza || !mounted) return;
+    final repo = ref.read(osRepositoryProvider);
+    final ok = await _fazer(
+      () async => repo.concluir(os.id),
+      'Serviço concluído.',
+    );
+    if (ok && mounted) context.go(AppRoutes.os(os.id));
   }
 
   Future<void> _anotar() async {
@@ -189,6 +213,13 @@ class _FormularioState extends ConsumerState<_Formulario>
           ],
         ],
         erroGeral: erroGeral,
+        acoes: [
+          if (emExecucao)
+            FilledButton(
+              onPressed: salvando ? null : _concluir,
+              child: const Text('Concluir serviço'),
+            ),
+        ],
         botaoSalvar: aIniciar
             ? BotaoComProgresso(
                 rotulo: 'Iniciar serviço',

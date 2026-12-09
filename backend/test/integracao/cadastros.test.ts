@@ -23,7 +23,7 @@ const urlApi = process.env['TEST_DATABASE_URL'];
 const urlDireta = process.env['TEST_DIRECT_URL'];
 
 // O banco fica em outra região: cada caso faz dezenas de idas e vindas.
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 90_000 });
 
 describe.skipIf(!urlApi || !urlDireta)(
   'repositórios de clientes e veículos (projeto de teste)',
@@ -112,6 +112,9 @@ describe.skipIf(!urlApi || !urlDireta)(
         await direto.query('DELETE FROM orcamentos WHERE os_id = ANY($1)', [osCriadas]);
         await direto.query('DELETE FROM diagnosticos WHERE os_id = ANY($1)', [osCriadas]);
         await direto.query('DELETE FROM pecas_usadas WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('SET session_replication_role = replica');
+        await direto.query('DELETE FROM pagamentos WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('RESET session_replication_role');
         await direto.query('SET session_replication_role = replica');
         await direto.query('DELETE FROM movimentacoes_estoque WHERE os_id = ANY($1)', [osCriadas]);
         await direto.query('RESET session_replication_role');
@@ -329,6 +332,28 @@ describe.skipIf(!urlApi || !urlDireta)(
         pecaId,
       ]);
       expect(saldo.rows[0]!.saldo).toBe(0);
+
+      // 014, 015 e 017 no banco: a que levou a peça é entregue, a outra é cancelada.
+      const vencedora = ids[resultados.findIndex((x) => x.status === 'fulfilled')]!;
+      const outra = ids.find((id) => id !== vencedora)!;
+      await servico.concluir(vencedora, usuarioId);
+      const entregue = await servico.entregar(
+        vencedora,
+        [{ forma: 'PIX', valorCentavos: 2000 }],
+        usuarioId,
+      );
+      expect(entregue.status).toBe('ENTREGUE');
+      const cancelada = await servico.cancelar(
+        outra,
+        { motivo: 'Teste', naoDevolver: [] },
+        atendente,
+      );
+      expect(cancelada.status).toBe('CANCELADA');
+      const datas = await direto.query<{ ok: boolean }>(
+        'SELECT iniciada_em IS NOT NULL AND concluida_em IS NOT NULL AND entregue_em IS NOT NULL AS ok FROM ordens_servico WHERE id = $1',
+        [vencedora],
+      );
+      expect(datas.rows[0]!.ok).toBe(true);
     });
 
     it('documento e placa são únicos no banco', async () => {

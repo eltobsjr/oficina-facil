@@ -25,8 +25,14 @@ import type {
   SolicitacaoRegistro,
   ValidacaoDeAbertura,
 } from './repository.js';
-import { exigirEstado } from './transicoes.js';
+import { exigirCancelavel, exigirEstado } from './transicoes.js';
 import { exigirAprovada } from './pecas-usadas.js';
+import {
+  exigirLancamentos,
+  exigirSomaIgual,
+  type NaoDevolvida,
+  type Pagamento,
+} from './fechamento.js';
 
 const FILA_DO_MECANICO: StatusOs[] = ['ABERTA', 'APROVADA', 'EM_EXECUCAO'];
 
@@ -57,6 +63,13 @@ function paraDetalhe(os: OsRegistro, perfil: Papel) {
       criadoEm: o.criadoEm.toISOString(),
     })),
     pecasAprovadas: os.pecasAprovadas ?? [],
+    totalAPagarCentavos: os.totalAPagarCentavos ?? 0,
+    // O mecânico não vê o que foi pago.
+    pagamentos:
+      perfil === 'MECANICO'
+        ? []
+        : (os.pagamentos ?? []).map((p) => ({ ...p, criadoEm: p.criadoEm.toISOString() })),
+    motivoCancelamento: os.motivoCancelamento ?? null,
     pecasUsadas: (os.pecasUsadas ?? []).map((u) => ({
       ...u,
       criadoEm: u.criadoEm.toISOString(),
@@ -195,6 +208,41 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
         }
       });
       return paraDetalhe(os, 'MECANICO');
+    },
+
+    async concluir(osId: string, mecanicoId: string) {
+      const os = await repo.concluir(osId, mecanicoId, agora(), (estado, pendente) => {
+        exigirExecucao(estado);
+        if (pendente) {
+          throw new RegraDeNegocio(
+            'complemento_pendente',
+            'Há um orçamento complementar aguardando resposta',
+          );
+        }
+      });
+      return paraDetalhe(os, 'MECANICO');
+    },
+
+    async entregar(osId: string, pagamentos: Pagamento[], atendenteId: string) {
+      const os = await repo.entregar(osId, pagamentos, atendenteId, agora(), (estado, total) => {
+        if (!estado) throw new NaoEncontrado('Ordem de serviço');
+        exigirEstado(estado, 'CONCLUIDA');
+        exigirSomaIgual(pagamentos, total);
+      });
+      return paraDetalhe(os, 'ATENDENTE');
+    },
+
+    async cancelar(
+      osId: string,
+      pedido: { motivo: string; naoDevolver: NaoDevolvida[] },
+      usuario: { id: string; perfil: Papel },
+    ) {
+      const os = await repo.cancelar(osId, pedido, usuario.id, agora(), (estado, lancados) => {
+        if (!estado) throw new NaoEncontrado('Ordem de serviço');
+        exigirCancelavel(estado);
+        exigirLancamentos(pedido.naoDevolver, lancados);
+      });
+      return paraDetalhe(os, usuario.perfil);
     },
 
     async anotar(osId: string, texto: string, mecanicoId: string) {

@@ -35,3 +35,12 @@ export function exigirEstado(atual: StatusOs, esperado: StatusOs): void {
     );
   }
 }
+
+/** RN05: `ENTREGUE` e `CANCELADA` são terminais. */
+export function exigirCancelavel(atual: StatusOs): void {
+  if (!DESTINOS[atual].includes('CANCELADA')) {
+    throw new RegraDeNegocio('estado_invalido', `A OS está em ${atual} e não pode ser cancelada`, {
+      estadoAtual: atual,
+    });
+  }
+}

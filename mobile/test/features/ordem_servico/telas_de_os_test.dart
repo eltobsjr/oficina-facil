@@ -485,4 +485,89 @@ void main() {
     await tester.pumpAndSettle();
     expect(os.estornadas, ['u1']);
   });
+
+  testWidgets('014 CA05: avisa a peça sem lançamento e conclui', (
+    tester,
+  ) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioMecanico,
+      ordem(
+        'o1',
+        status: StatusOrdemServico.emExecucao,
+        pecasAprovadas: const [
+          PecaAprovada(
+            pecaId: 'p1',
+            descricao: 'Pastilha',
+            aprovada: 2,
+            lancada: 0,
+          ),
+        ],
+      ),
+    );
+    await tocarBotao<FilledButton>(tester, 'Abrir execução');
+    await tocarBotao<FilledButton>(tester, 'Concluir serviço');
+    expect(find.textContaining('2 × Pastilha'), findsOneWidget);
+    await tocarBotao<FilledButton>(tester, 'Concluir');
+    expect(os.concluidas, ['o1']);
+  });
+
+  testWidgets('015 CA06: divide em duas formas até fechar o total', (
+    tester,
+  ) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioAtendente,
+      ordem(
+        'o1',
+        status: StatusOrdemServico.concluida,
+        totalAPagarCentavos: 10000,
+      ),
+    );
+    await tocarBotao<FilledButton>(tester, 'Pagamento e entrega');
+    await tester.enterText(campoDeTexto('Valor 1'), '40,00');
+    await tester.pumpAndSettle();
+    expect(find.text('Falta R\$ 60,00'), findsOneWidget);
+    await tocarBotao<OutlinedButton>(tester, 'Adicionar outra forma');
+    await tocarBotao<FilledButton>(tester, 'Registrar entrega');
+    expect(os.entregas.single.map((p) => p.valorCentavos), [4000, 6000]);
+  });
+
+  testWidgets('017 CA02 e CA05: cancela com motivo e retém a peça', (
+    tester,
+  ) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioAtendente,
+      ordem(
+        'o1',
+        status: StatusOrdemServico.emExecucao,
+        pecasUsadas: const [
+          PecaUsada(
+            id: 'u1',
+            descricao: 'Pastilha',
+            quantidade: 1,
+            mecanicoNome: 'Davi',
+          ),
+        ],
+      ),
+    );
+    await tocarBotao<TextButton>(tester, 'Cancelar OS');
+    await tocarBotao<FilledButton>(tester, 'Confirmar cancelamento');
+    expect(os.cancelamentos, isEmpty);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Motivo do cancelamento'),
+      'Desistiu',
+    );
+    await tester.tap(find.text('Não devolver 1 × Pastilha'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Por que não volta'),
+      'Instalada',
+    );
+    await tocarBotao<FilledButton>(tester, 'Confirmar cancelamento');
+    expect(os.cancelamentos.single.$1, 'Desistiu');
+    expect(os.cancelamentos.single.$2, {'u1': 'Instalada'});
+  });
 }

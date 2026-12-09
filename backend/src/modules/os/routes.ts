@@ -6,6 +6,8 @@ import { autenticar, exigirPerfis, usuarioDe } from '../usuarios/index.js';
 import { repositorioPrisma } from './repository.js';
 import {
   AbrirOsSchema,
+  CancelarSchema,
+  EntregarSchema,
   LancarPecaSchema,
   PecaUsadaParamSchema,
   ComplementoParamSchema,
@@ -458,5 +460,67 @@ registrarRota(osRouter, {
   },
   handler: async ({ params, res }) => ({
     corpo: await servico().estornarPeca(params.id, params.pecaUsadaId, usuarioDe(res).id),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/concluir',
+  resumo: 'Conclui o serviço',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'A regra não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().concluir(params.id, usuarioDe(res).id),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/entregar',
+  resumo: 'Registra o pagamento e entrega',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: IdParamSchema,
+  body: EntregarSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'A regra não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().entregar(params.id, body.pagamentos, usuarioDe(res).id),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/cancelar',
+  resumo: 'Cancela a OS',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE', 'GERENTE')],
+  params: IdParamSchema,
+  body: CancelarSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'A regra não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().cancelar(params.id, body, usuarioDe(res)),
   }),
 });

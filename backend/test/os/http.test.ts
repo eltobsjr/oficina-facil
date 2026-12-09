@@ -626,3 +626,104 @@ describe('peças usadas (013)', () => {
     expect((await lancar(id, 1, quem)).status).toBe(403);
   });
 });
+
+describe('concluir, entregar e cancelar (014, 015, 017)', () => {
+  const pecaId = '5a1d9b2e-7c44-4f0e-9a3b-2d6c8e1f4a77';
+  const itens = [{ tipo: 'PECA', id: pecaId, quantidade: 2 }];
+
+  beforeEach(() => {
+    ordens.avisos.length = 0;
+    ordens.saldos.clear();
+    ordens.saldos.set(pecaId, 10);
+    ordens.catalogo = [
+      { tipo: 'PECA', id: pecaId, descricao: 'Pastilha', valorCentavos: 5000, ativo: true },
+    ];
+  });
+
+  type Com = {
+    pecasUsadas: { id: string }[];
+    complementos: { id: string }[];
+    totalAPagarCentavos: number;
+  };
+
+  async function emExecucao() {
+    const { corpo } = await abrir();
+    const id = corpo.id;
+    await chamar('mecanico', 'POST', `/os/${id}/diagnostico`, { texto: 'Freios' });
+    await chamar('atendente', 'PUT', `/os/${id}/orcamento`, { itens, descontoCentavos: 0 });
+    await chamar('atendente', 'POST', `/os/${id}/orcamento/confirmar`);
+    await chamar('atendente', 'POST', `/os/${id}/aprovacao`, {
+      resultado: 'APROVADA',
+      canal: 'BALCAO',
+      totalCentavos: 10000,
+    });
+    await chamar('mecanico', 'POST', `/os/${id}/execucao`);
+    return id;
+  }
+  const concluir = (id: string, quem = 'mecanico') => chamar(quem, 'POST', `/os/${id}/concluir`);
+  const entregar = (id: string, ...valores: number[]) =>
+    chamar('atendente', 'POST', `/os/${id}/entregar`, {
+      pagamentos: valores.map((valorCentavos) => ({ forma: 'PIX', valorCentavos })),
+    });
+  const cancelar = (id: string, corpo: object = { motivo: 'Desistiu' }, quem = 'gerente') =>
+    chamar(quem, 'POST', `/os/${id}/cancelar`, corpo);
+
+  it('014 CA01 e CA02: conclui e avisa o atendente', async () => {
+    const id = await emExecucao();
+    expect((await concluir(id)).corpo.status).toBe('CONCLUIDA');
+    expect(ordens.avisos).toContain('OS_CONCLUIDA');
+    expect((await concluir(id)).status).toBe(409);
+  });
+
+  it('014 CA04: não conclui com complemento pendente', async () => {
+    const id = await emExecucao();
+    await chamar('mecanico', 'POST', `/os/${id}/complementos`, { texto: 'Extra', itens });
+    expect((await concluir(id)).corpo.erro.codigo).toBe('complemento_pendente');
+  });
+
+  it('015 CA01, CA03 e CA06: só entrega com a soma exata', async () => {
+    const id = await emExecucao();
+    await concluir(id);
+    for (const valores of [[9999], [10001], []]) {
+      const r = await entregar(id, ...valores);
+      expect(r.corpo.erro.codigo).toBe('pagamento_diferente_do_total');
+    }
+    const r = await entregar(id, 4000, 6000);
+    expect(r.corpo.status).toBe('ENTREGUE');
+    expect(r.corpo).toMatchObject({ pagamentos: [{ valorCentavos: 4000 }, { forma: 'PIX' }] });
+  });
+
+  it('015 CA04 e CA05: fora de CONCLUIDA não entrega, e ENTREGUE é final', async () => {
+    const id = await emExecucao();
+    expect((await entregar(id, 10000)).status).toBe(409);
+    await concluir(id);
+    await entregar(id, 10000);
+    expect((await entregar(id, 10000)).status).toBe(409);
+    expect((await cancelar(id)).corpo.erro.codigo).toBe('estado_invalido');
+  });
+
+  it('017 CA02 e CA04: motivo obrigatório; mecânico não cancela', async () => {
+    const id = await emExecucao();
+    expect((await cancelar(id, { motivo: ' ' })).status).toBe(422);
+    expect((await cancelar(id, { motivo: 'x' }, 'mecanico')).status).toBe(403);
+    expect((await cancelar(id, { motivo: 'x' }, 'atendente')).corpo.status).toBe('CANCELADA');
+    expect((await cancelar(id)).status).toBe(409);
+  });
+
+  it.each([
+    [false, 10],
+    [true, 8],
+  ])('017 CA05: não devolver = %s deixa o saldo em %i', async (reter, saldo) => {
+    const id = await emExecucao();
+    const lancada = await chamar('mecanico', 'POST', `/os/${id}/pecas-usadas`, {
+      pecaId,
+      quantidade: 2,
+    });
+    const pecaUsadaId = (lancada.corpo as unknown as Com).pecasUsadas[0]!.id;
+    await cancelar(id, {
+      motivo: 'Desistiu',
+      naoDevolver: reter ? [{ pecaUsadaId, motivo: 'Já instalada' }] : [],
+    });
+    expect(ordens.saldos.get(pecaId)).toBe(saldo);
+  });
+});

@@ -1,5 +1,6 @@
 import 'package:oficina_facil/features/ordem_servico/domain/entities/execucao.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
+import 'package:oficina_facil/features/ordem_servico/domain/entities/pagamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/resposta_do_cliente.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/status_ordem_servico.dart';
@@ -15,6 +16,7 @@ OrdemServico ordem(
   List<Complemento> complementos = const [],
   List<PecaAprovada> pecasAprovadas = const [],
   List<PecaUsada> pecasUsadas = const [],
+  int totalAPagarCentavos = 0,
 }) => OrdemServico(
   id: id,
   numero: numero,
@@ -24,6 +26,7 @@ OrdemServico ordem(
   complementos: complementos,
   pecasAprovadas: pecasAprovadas,
   pecasUsadas: pecasUsadas,
+  totalAPagarCentavos: totalAPagarCentavos,
   abertaEm: DateTime.utc(2026, 12, 8, 12),
   clienteNome: 'Ana Lima',
   clienteDocumento: documento,
@@ -54,6 +57,9 @@ class OsFalso implements OsRepository {
   final complementosRespondidos = <(String, RespostaDoCliente)>[];
   final lancadas = <(String, int)>[];
   final estornadas = <String>[];
+  final concluidas = <String>[];
+  final entregas = <List<Pagamento>>[];
+  final cancelamentos = <(String, Map<String, String>)>[];
   Object? falharNaProxima;
 
   @override
@@ -198,6 +204,28 @@ class OsFalso implements OsRepository {
   @override
   Future<OrdemServico> estornarPeca(String osId, String pecaUsadaId) async {
     estornadas.add(pecaUsadaId);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> concluir(String osId) async {
+    concluidas.add(osId);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> entregar(String osId, List<Pagamento> pagamentos) async {
+    entregas.add(pagamentos);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> cancelar(
+    String osId,
+    String motivo,
+    Map<String, String> naoDevolver,
+  ) async {
+    cancelamentos.add((motivo, naoDevolver));
     return detalhar(osId);
   }
 }

@@ -81,6 +81,15 @@ export const OsSchema = z
     observacoes: z.array(
       z.object({ texto: z.string(), autorNome: z.string(), criadoEm: z.string() }),
     ),
+    totalAPagarCentavos: z.number().int(),
+    pagamentos: z.array(
+      z.object({
+        forma: z.enum(['DINHEIRO', 'CARTAO', 'PIX']),
+        valorCentavos: z.number().int(),
+        criadoEm: z.string(),
+      }),
+    ),
+    motivoCancelamento: z.string().nullable(),
     pecasAprovadas: z.array(
       z.object({
         pecaId: UuidSchema,
@@ -203,3 +212,26 @@ export const LancarPecaSchema = z
   .openapi('LancarPeca');
 
 export const PecaUsadaParamSchema = z.object({ id: UuidSchema, pecaUsadaId: UuidSchema });
+
+export const EntregarSchema = z
+  .object({
+    pagamentos: z
+      .array(
+        z.object({
+          forma: z.enum(['DINHEIRO', 'CARTAO', 'PIX']),
+          valorCentavos: z.number().int().positive().max(2_000_000_000),
+        }),
+      )
+      .max(10),
+  })
+  .openapi('Entregar');
+
+export const CancelarSchema = z
+  .object({
+    motivo: z.string().trim().min(1, 'Informe o motivo').max(500),
+    naoDevolver: z
+      .array(z.object({ pecaUsadaId: UuidSchema, motivo: z.string().trim().min(1).max(500) }))
+      .max(100)
+      .default([]),
+  })
+  .openapi('Cancelar');

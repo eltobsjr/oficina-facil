@@ -18,6 +18,8 @@ import '../../domain/entities/orcamento.dart';
 import '../../domain/entities/ordem_servico.dart';
 import '../../domain/entities/status_ordem_servico.dart';
 import '../providers/os_providers.dart';
+import '../widgets/cancelar_dialog.dart';
+import '../widgets/forma_rotulo.dart';
 import '../widgets/situacao_do_complemento_rotulo.dart';
 import '../widgets/status_rotulo.dart';
 
@@ -81,6 +83,38 @@ class OsDetalhePage extends ConsumerWidget {
                                 '${i.quantidade} × ${i.descricao}',
                             ].join('\n'),
                           ),
+                        if (os.status == StatusOrdemServico.concluida ||
+                            os.status == StatusOrdemServico.entregue)
+                          _Dado(
+                            'Total a pagar',
+                            formatarReais(os.totalAPagarCentavos),
+                          ),
+                        if (os.pecasUsadas.isNotEmpty)
+                          _Dado(
+                            'Peças usadas',
+                            [
+                              for (final u in os.pecasUsadas)
+                                '${u.quantidade} × ${u.descricao}',
+                            ].join('\n'),
+                          ),
+                        if (os.pagamentos.isNotEmpty)
+                          _Dado(
+                            'Pagamento',
+                            [
+                              for (final p in os.pagamentos)
+                                '${p.forma.rotulo}: '
+                                    '${formatarReais(p.valorCentavos)}',
+                            ].join('\n'),
+                          ),
+                        if (os.motivoCancelamento case final motivo?)
+                          _Dado('Motivo do cancelamento', motivo),
+                        if (perfil == Perfil.atendente &&
+                            os.status == StatusOrdemServico.concluida)
+                          FilledButton(
+                            onPressed: () =>
+                                context.go(AppRoutes.entrega(os.id)),
+                            child: const Text('Pagamento e entrega'),
+                          ),
                         if (perfil == Perfil.mecanico &&
                             os.status == StatusOrdemServico.aberta)
                           FilledButton(
@@ -138,6 +172,13 @@ class OsDetalhePage extends ConsumerWidget {
                             child: const Text('Revisar orçamento'),
                           ),
                         ],
+                        if (os.cancelavel &&
+                            (perfil == Perfil.atendente ||
+                                perfil == Perfil.gerente))
+                          TextButton(
+                            onPressed: () => _cancelar(context, ref, os),
+                            child: const Text('Cancelar OS'),
+                          ),
                       ],
                     ),
                   ),
@@ -170,6 +211,31 @@ Future<void> _revisar(BuildContext context, WidgetRef ref, String id) async {
   ref.invalidate(osDetalheProvider(id));
   ref.invalidate(osListaProvider);
   if (context.mounted) context.go(AppRoutes.orcamento(id));
+}
+
+Future<void> _cancelar(
+  BuildContext context,
+  WidgetRef ref,
+  OrdemServico os,
+) async {
+  final pedido = await showDialog<Cancelamento>(
+    context: context,
+    builder: (_) => CancelarDialog(usadas: os.pecasUsadas),
+  );
+  if (pedido == null || !context.mounted) return;
+  final avisos = ScaffoldMessenger.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+  var mensagem = 'OS cancelada.';
+  try {
+    await ref
+        .read(osRepositoryProvider)
+        .cancelar(os.id, pedido.motivo, pedido.naoDevolver);
+  } catch (erro) {
+    mensagem = mensagemDeErro(erro);
+  }
+  container.invalidate(osDetalheProvider(os.id));
+  container.invalidate(osListaProvider);
+  avisos.showSnackBar(SnackBar(content: Text(mensagem)));
 }
 
 class _Dado extends StatelessWidget {

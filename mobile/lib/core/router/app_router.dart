@@ -13,6 +13,7 @@ import '../../features/inicio/presentation/pages/inicio_page.dart';
 import '../../features/ordem_servico/presentation/pages/abrir_os_page.dart';
 import '../../features/ordem_servico/presentation/pages/aprovacao_page.dart';
 import '../../features/ordem_servico/presentation/pages/diagnostico_page.dart';
+import '../../features/ordem_servico/presentation/pages/entrega_page.dart';
 import '../../features/ordem_servico/presentation/pages/execucao_page.dart';
 import '../../features/ordem_servico/presentation/pages/orcamento_page.dart';
 import '../../features/ordem_servico/presentation/pages/os_detalhe_page.dart';
@@ -95,6 +96,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'execucao',
                     builder: (context, state) =>
                         ExecucaoPage(osId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'entrega',
+                    builder: (context, state) =>
+                        EntregaPage(osId: state.pathParameters['id']!),
                   ),
                 ],
               ),
