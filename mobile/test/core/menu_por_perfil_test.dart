@@ -5,12 +5,13 @@ import 'package:oficina_facil/core/shell/menu_por_perfil.dart';
 
 void main() {
   group('menu por perfil', () {
-    test('o gerente tem Início, OS, Usuários e Serviços', () {
+    test('o gerente tem Início, OS, Usuários, Serviços e Descontos', () {
       expect(menuDoPerfil(Perfil.gerente).map((i) => i.rotulo), [
         'Início',
         'OS',
         'Usuários',
         'Serviços',
+        'Descontos',
       ]);
     });
 

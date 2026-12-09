@@ -9,11 +9,13 @@ OrdemServico ordem(
   String? documento,
   StatusOrdemServico status = StatusOrdemServico.aberta,
   List<ItemDoOrcamento> itensDoDiagnostico = const [],
+  Orcamento? orcamento,
 }) => OrdemServico(
   id: id,
   numero: numero,
   status: status,
   itensDoDiagnostico: itensDoDiagnostico,
+  orcamento: orcamento,
   abertaEm: DateTime.utc(2026, 12, 8, 12),
   clienteNome: 'Ana Lima',
   clienteDocumento: documento,
@@ -34,6 +36,7 @@ class OsFalso implements OsRepository {
   final itensDiagnosticados = <List<ItemDoOrcamento>>[];
   final orcamentos = <Orcamento>[];
   final confirmados = <String>[];
+  final descontosPedidos = <String>[];
   Object? falharNaProxima;
 
   @override
@@ -78,6 +81,25 @@ class OsFalso implements OsRepository {
   @override
   Future<OrdemServico> confirmarOrcamento(String osId) async {
     confirmados.add(osId);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> solicitarDesconto(String osId) async {
+    descontosPedidos.add(osId);
+    final salvo = orcamentos.last;
+    ordens[ordens.indexWhere((o) => o.id == osId)] = ordem(
+      osId,
+      status: StatusOrdemServico.diagnosticada,
+      orcamento: Orcamento(
+        itens: salvo.itens,
+        descontoCentavos: salvo.descontoCentavos,
+        autorizacao: AutorizacaoDeDesconto(
+          status: StatusDaAutorizacao.pendente,
+          descontoSolicitadoCentavos: salvo.descontoCentavos,
+        ),
+      ),
+    );
     return detalhar(osId);
   }
 }

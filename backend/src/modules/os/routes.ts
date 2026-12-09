@@ -1,10 +1,14 @@
 import { Router } from 'express';
 import { registrarRota } from '../../shared/http/rota.js';
 import { ErroSchema, IdParamSchema } from '../../shared/openapi/zod.js';
+import { PaginacaoQuerySchema } from '../../shared/paginacao.js';
 import { autenticar, exigirPerfis, usuarioDe } from '../usuarios/index.js';
 import { repositorioPrisma } from './repository.js';
 import {
   AbrirOsSchema,
+  DecisaoSchema,
+  ListaSolicitacoesSchema,
+  SolicitacaoSchema,
   DiagnosticoSchema,
   ListaOsQuerySchema,
   ListaOsSchema,
@@ -177,5 +181,60 @@ registrarRota(osRouter, {
   },
   handler: async ({ params, res }) => ({
     corpo: await servico().confirmarOrcamento(params.id, usuarioDe(res)),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/orcamento/solicitacao-desconto',
+  resumo: 'Pede autorização de desconto acima de 10%',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS não encontrada', schema: ErroSchema },
+    409: { descricao: 'Não precisa ou já foi pedido', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().solicitarDesconto(params.id, usuarioDe(res)),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'get',
+  caminho: '/solicitacoes-desconto',
+  resumo: 'Lista pedidos de desconto, pendentes primeiro',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('GERENTE')],
+  query: PaginacaoQuerySchema,
+  respostas: {
+    200: { descricao: 'Pedidos', schema: ListaSolicitacoesSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ query }) => ({ corpo: await servico().listarSolicitacoes(query) }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/solicitacoes-desconto/:id/decisao',
+  resumo: 'Aprova (até o valor pedido) ou recusa um desconto',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('GERENTE')],
+  params: IdParamSchema,
+  body: DecisaoSchema,
+  respostas: {
+    200: { descricao: 'Pedido decidido', schema: SolicitacaoSchema },
+    404: { descricao: 'Pedido não encontrado', schema: ErroSchema },
+    409: { descricao: 'Já decidido, desatualizado ou acima do pedido', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().decidirDesconto(params.id, usuarioDe(res).id, body),
   }),
 });

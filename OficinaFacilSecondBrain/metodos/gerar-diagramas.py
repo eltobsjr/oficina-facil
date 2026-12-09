@@ -42,6 +42,8 @@ PAGINAS = {
     "os_detalhe_page.dart": ["T15"],
     "diagnostico_page.dart": ["T16"],
     "orcamento_page.dart": ["T17"],
+    "descontos_page.dart": ["T18"],
+    "notificacoes_page.dart": ["T24"],
 }
 
 LINKS = {

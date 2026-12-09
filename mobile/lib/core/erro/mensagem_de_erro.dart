@@ -14,6 +14,12 @@ String mensagemDeErro(Object erro) {
       'conflito' ||
       'cliente_com_os_ativa' ||
       'documento_duplicado' ||
+      'desconto_sem_autorizacao' ||
+      'desconto_ja_solicitado' ||
+      'desconto_nao_exige_autorizacao' ||
+      'desconto_acima_do_pedido' ||
+      'solicitacao_ja_decidida' ||
+      'solicitacao_desatualizada' ||
       'placa_duplicada' => erro.mensagem,
       'validacao' => 'Alguns dados não são válidos. Confira e tente de novo.',
       'nao_autorizado' => 'Sua sessão expirou. Entre novamente.',

@@ -307,3 +307,75 @@ describe('orçamento (009)', () => {
     expect(r.status).toBe(403);
   });
 });
+
+describe('autorização de desconto (010)', () => {
+  const servicoId = '7f0c2f4e-1d2a-4a53-9a55-0d6f1c2b3a41';
+  const itens = [{ tipo: 'SERVICO', id: servicoId, quantidade: 2 }];
+  type Pedido = { id: string; decidivel: boolean };
+
+  beforeEach(() => {
+    ordens.pedidos = [];
+    ordens.autorizacoes = [];
+    ordens.avisos.length = 0;
+    ordens.catalogo = [
+      { tipo: 'SERVICO', id: servicoId, descricao: 'Revisão', valorCentavos: 10000, ativo: true },
+    ];
+  });
+
+  async function comDesconto(descontoCentavos: number) {
+    const { corpo } = await abrir();
+    await chamar('mecanico', 'POST', `/os/${corpo.id}/diagnostico`, { texto: 'Freios' });
+    await chamar('atendente', 'PUT', `/os/${corpo.id}/orcamento`, { itens, descontoCentavos });
+    return corpo.id;
+  }
+  const pedir = (id: string) =>
+    chamar('atendente', 'POST', `/os/${id}/orcamento/solicitacao-desconto`);
+  const confirmar = (id: string) => chamar('atendente', 'POST', `/os/${id}/orcamento/confirmar`);
+  const decidir = (corpo: object, quem = 'gerente') =>
+    chamar(quem, 'POST', `/solicitacoes-desconto/${ordens.pedidos[0]!.id}/decisao`, corpo);
+
+  it('CA01 e CA08: nasce PENDENTE, avisa e não duplica', async () => {
+    const id = await comDesconto(5000);
+    expect((await pedir(id)).status).toBe(200);
+    expect(ordens.avisos).toEqual(['DESCONTO_PENDENTE']);
+    expect((await pedir(id)).corpo.erro.codigo).toBe('desconto_ja_solicitado');
+  });
+
+  it('desconto de até 10% não pede autorização', async () => {
+    const id = await comDesconto(2000);
+    expect((await pedir(id)).corpo.erro.codigo).toBe('desconto_nao_exige_autorizacao');
+  });
+
+  it('CA02, CA03 e CA07: aprova valor menor, ajusta o orçamento e libera', async () => {
+    const id = await comDesconto(5000);
+    await pedir(id);
+    expect((await decidir({ aprovar: true, descontoAutorizadoCentavos: 6000 })).status).toBe(409);
+    const r = await decidir({ aprovar: true, descontoAutorizadoCentavos: 3000 });
+    expect(r.corpo).toMatchObject({ status: 'APROVADA', descontoAutorizadoCentavos: 3000 });
+    expect(ordens.dados.get(id)?.orcamento?.totalCentavos).toBe(17000);
+    expect(ordens.avisos.at(-1)).toBe('DESCONTO_DECIDIDO');
+    expect((await confirmar(id)).status).toBe(200);
+  });
+
+  it.each(['atendente', 'mecanico', 'almoxarife'])('CA04: %s não decide', async (quem) => {
+    const id = await comDesconto(5000);
+    await pedir(id);
+    expect((await decidir({ aprovar: true }, quem)).status).toBe(403);
+  });
+
+  it('CA05: orçamento alterado invalida o pedido', async () => {
+    const id = await comDesconto(5000);
+    await pedir(id);
+    await chamar('atendente', 'PUT', `/os/${id}/orcamento`, { itens, descontoCentavos: 4000 });
+    const lista = await chamar('gerente', 'GET', '/solicitacoes-desconto');
+    expect((lista.corpo.itens as unknown as Pedido[])[0]?.decidivel).toBe(false);
+    expect((await decidir({ aprovar: true })).corpo.erro.codigo).toBe('solicitacao_desatualizada');
+  });
+
+  it('CA06: recusado continua exigindo autorização', async () => {
+    const id = await comDesconto(5000);
+    await pedir(id);
+    expect((await decidir({ aprovar: false })).corpo).toMatchObject({ status: 'RECUSADA' });
+    expect((await confirmar(id)).status).toBe(409);
+  });
+});

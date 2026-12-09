@@ -1,7 +1,7 @@
 ---
 tipo: decisao
 data: 2026-10-30
-status: proposta
+status: aceita
 ---
 
 # 007 — Autorização de desconto assíncrona pelo gerente

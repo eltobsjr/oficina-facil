@@ -42,6 +42,7 @@ import type {
   ValidacaoDeEstado,
   OsRegistro,
   RepositorioOs,
+  SolicitacaoRegistro,
   SituacaoDaConfirmacao,
   SituacaoDoOrcamento,
   ValidacaoDeAbertura,
@@ -51,6 +52,7 @@ import type {
   ItemDoCatalogo,
   ItemPedido,
   Orcamento,
+  Solicitacao,
 } from '../../src/modules/os/orcamento.js';
 import { Prisma } from '../../src/shared/db/prisma.js';
 
@@ -399,6 +401,8 @@ export class OsEmMemoria implements RepositorioOs {
   readonly transicoes: { osId: string; para: string; usuarioId: string }[] = [];
   catalogo: ItemDoCatalogo[] = [];
   autorizacoes: Autorizacao[] = [];
+  pedidos: SolicitacaoRegistro[] = [];
+  readonly avisos: string[] = [];
 
   constructor(
     private readonly clientes: ClientesEmMemoria,
@@ -458,6 +462,68 @@ export class OsEmMemoria implements RepositorioOs {
       this.transicoes.push({ osId: nova.id, para: 'DIAGNOSTICADA', usuarioId: g.mecanicoId });
     }
     return nova;
+  }
+
+  async solicitarDesconto(
+    osId: string,
+    _atendenteId: string,
+    validar: (s: SituacaoDaConfirmacao & { pedidos: Solicitacao[] }) => void,
+  ) {
+    const os = this.dados.get(osId);
+    const orcamento = os?.orcamento ?? null;
+    const doOs = this.pedidos.filter((p) => p.osId === osId);
+    validar({ estado: os?.status ?? null, orcamento, autorizacoes: doOs, pedidos: doOs });
+    this.pedidos.push({
+      id: randomUUID(),
+      osId,
+      osNumero: os!.numero,
+      atendenteNome: 'Atendente',
+      status: 'PENDENTE',
+      subtotalCentavosRef: orcamento!.subtotalCentavos,
+      descontoSolicitadoCentavos: orcamento!.descontoCentavos,
+      descontoAutorizadoCentavos: null,
+      criadoEm: new Date(),
+      orcamento: orcamento!,
+      estado: os!.status,
+    });
+    this.avisos.push('DESCONTO_PENDENTE');
+    return os!;
+  }
+
+  async listarSolicitacoes() {
+    const itens = this.pedidos.map((p) => ({
+      ...p,
+      orcamento: this.dados.get(p.osId)!.orcamento!,
+    }));
+    return { itens, total: itens.length };
+  }
+
+  async decidirDesconto(
+    id: string,
+    _gerenteId: string,
+    _agora: Date,
+    decidir: (p: SolicitacaoRegistro | null) => number | null,
+  ) {
+    const pedido = this.pedidos.find((p) => p.id === id);
+    const os = pedido && this.dados.get(pedido.osId);
+    const atual = pedido && { ...pedido, orcamento: os!.orcamento!, estado: os!.status };
+    const autorizado = decidir(atual ?? null);
+    pedido!.status = autorizado === null ? 'RECUSADA' : 'APROVADA';
+    pedido!.descontoAutorizadoCentavos = autorizado;
+    if (autorizado !== null) {
+      const o = os!.orcamento!;
+      this.dados.set(os!.id, {
+        ...os!,
+        orcamento: {
+          ...o,
+          descontoCentavos: autorizado,
+          totalCentavos: o.subtotalCentavos - autorizado,
+        },
+      });
+    }
+    this.autorizacoes = this.pedidos;
+    this.avisos.push('DESCONTO_DECIDIDO');
+    return { ...pedido!, orcamento: this.dados.get(os!.id)!.orcamento!, estado: os!.status };
   }
 
   async orcar(osId: string, _pedidos: ItemPedido[], montar: (s: SituacaoDoOrcamento) => Orcamento) {

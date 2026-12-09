@@ -22,4 +22,7 @@ abstract interface class OsRepository {
   Future<OrdemServico> orcar(String osId, Orcamento orcamento);
 
   Future<OrdemServico> confirmarOrcamento(String osId);
+
+  /// Pede ao gerente o desconto acima de 10% do orçamento já salvo.
+  Future<OrdemServico> solicitarDesconto(String osId);
 }

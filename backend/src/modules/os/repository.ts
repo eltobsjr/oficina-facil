@@ -10,7 +10,10 @@ import type {
   ItemDoOrcamento,
   ItemPedido,
   Orcamento,
+  Solicitacao,
 } from './orcamento.js';
+import { solicitacaoVale } from './orcamento.js';
+import { criarAvisos } from '../avisos/index.js';
 
 export interface OsRegistro {
   id: string;
@@ -75,7 +78,33 @@ export interface FiltrosOs extends Paginacao {
   estados?: StatusOs[] | undefined;
 }
 
+export interface SolicitacaoRegistro extends Solicitacao {
+  id: string;
+  osId: string;
+  osNumero: number;
+  atendenteNome: string;
+  criadoEm: Date;
+  orcamento: Orcamento;
+  estado: StatusOs;
+}
+
 export interface RepositorioOs {
+  /** Cria o pedido `PENDENTE` e avisa os gerentes. */
+  solicitarDesconto(
+    osId: string,
+    atendenteId: string,
+    validar: (situacao: SituacaoDaConfirmacao & { pedidos: Solicitacao[] }) => void,
+  ): Promise<OsRegistro>;
+  listarSolicitacoes(
+    paginacao: Paginacao,
+  ): Promise<{ itens: SolicitacaoRegistro[]; total: number }>;
+  /** Grava a decisão, ajusta o desconto quando aprovado e avisa o atendente. */
+  decidirDesconto(
+    solicitacaoId: string,
+    gerenteId: string,
+    agora: Date,
+    decidir: (pedido: SolicitacaoRegistro | null) => number | null,
+  ): Promise<SolicitacaoRegistro>;
   /**
    * Numa só transação: valida, cria a OS em `ABERTA`, grava o histórico e, se a quilometragem de
    * entrada for maior que a do veículo, atualiza o cadastro.
@@ -107,14 +136,27 @@ const COM_CLIENTE_E_VEICULO = {
   cliente: { select: { id: true, nome: true, documento: true, telefone: true } },
   veiculo: { select: { id: true, placa: true, marca: true, modelo: true } },
   diagnostico: { include: { itens: { include: { servico: true, peca: true } } } },
-  orcamento: { include: { itens: { orderBy: [{ tipo: 'asc' }, { descricao: 'asc' }] } } },
+  orcamento: {
+    include: {
+      itens: { orderBy: [{ tipo: 'asc' }, { descricao: 'asc' }] },
+      autorizacoes: { orderBy: { criadoEm: 'desc' } },
+    },
+  },
 } satisfies Prisma.OrdemServicoInclude;
 
 type LinhaDeOs = Prisma.OrdemServicoGetPayload<{ include: typeof COM_CLIENTE_E_VEICULO }>;
 
-function paraOrcamento(o: LinhaDeOs['orcamento']): Orcamento | null {
+type LinhaDeOrcamento = {
+  subtotalCentavos: number;
+  descontoCentavos: number;
+  totalCentavos: number;
+  itens: NonNullable<LinhaDeOs['orcamento']>['itens'];
+  autorizacoes?: NonNullable<LinhaDeOs['orcamento']>['autorizacoes'];
+};
+
+function paraOrcamento(o: LinhaDeOrcamento | null): Orcamento | null {
   if (!o) return null;
-  return {
+  const orcamento: Orcamento = {
     subtotalCentavos: o.subtotalCentavos,
     descontoCentavos: o.descontoCentavos,
     totalCentavos: o.totalCentavos,
@@ -125,6 +167,35 @@ function paraOrcamento(o: LinhaDeOs['orcamento']): Orcamento | null {
       quantidade: i.quantidade,
       valorUnitarioCentavos: i.valorUnitarioCentavos,
     })),
+  };
+  const vigente = o.autorizacoes?.find((a) => solicitacaoVale(a, orcamento));
+  return {
+    ...orcamento,
+    autorizacao: vigente
+      ? {
+          status: vigente.status,
+          descontoSolicitadoCentavos: vigente.descontoSolicitadoCentavos,
+          descontoAutorizadoCentavos: vigente.descontoAutorizadoCentavos,
+        }
+      : null,
+  };
+}
+
+const COM_ORCAMENTO_E_OS = {
+  orcamento: { include: { itens: true, os: true } },
+  atendente: { select: { nome: true } },
+} satisfies Prisma.AutorizacaoDescontoInclude;
+
+function paraSolicitacao(
+  a: Prisma.AutorizacaoDescontoGetPayload<{ include: typeof COM_ORCAMENTO_E_OS }>,
+): SolicitacaoRegistro {
+  return {
+    ...a,
+    osId: a.orcamento.osId,
+    osNumero: a.orcamento.os.numero,
+    estado: a.orcamento.os.status,
+    atendenteNome: a.atendente.nome,
+    orcamento: paraOrcamento(a.orcamento)!,
   };
 }
 
@@ -278,6 +349,85 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
           })),
         });
         return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    solicitarDesconto: (osId, atendenteId, validar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        const linha = await tx.orcamento.findUnique({
+          where: { osId },
+          include: { itens: true, autorizacoes: true },
+        });
+        const orcamento = paraOrcamento(linha);
+        const pedidos = linha?.autorizacoes ?? [];
+        validar({ estado, orcamento, autorizacoes: pedidos, pedidos });
+        await tx.autorizacaoDesconto.create({
+          data: {
+            orcamentoId: linha!.id,
+            atendenteId,
+            subtotalCentavosRef: linha!.subtotalCentavos,
+            descontoSolicitadoCentavos: linha!.descontoCentavos,
+          },
+        });
+        await criarAvisos(tx, { tipo: 'DESCONTO_PENDENTE', osId }, { perfil: 'GERENTE' });
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    async listarSolicitacoes(paginacao) {
+      const [itens, total] = await cliente().$transaction([
+        cliente().autorizacaoDesconto.findMany({
+          include: COM_ORCAMENTO_E_OS,
+          // PENDENTE é o primeiro valor do enum: as pendentes vêm antes.
+          orderBy: [{ status: 'asc' }, { criadoEm: 'desc' }],
+          skip: deslocamento(paginacao),
+          take: paginacao.limite,
+        }),
+        cliente().autorizacaoDesconto.count(),
+      ]);
+      return { itens: itens.map(paraSolicitacao), total };
+    },
+
+    decidirDesconto: (id, gerenteId, agora, decidir) =>
+      cliente().$transaction(async (tx) => {
+        const alvo = await tx.autorizacaoDesconto.findUnique({
+          where: { id },
+          select: { orcamento: { select: { osId: true } } },
+        });
+        if (alvo) await travarOs(tx, alvo.orcamento.osId);
+        const linha = alvo
+          ? await tx.autorizacaoDesconto.findUnique({ where: { id }, include: COM_ORCAMENTO_E_OS })
+          : null;
+        const autorizado = decidir(linha && paraSolicitacao(linha));
+        const pedido = linha!;
+        await tx.autorizacaoDesconto.update({
+          where: { id },
+          data: {
+            status: autorizado === null ? 'RECUSADA' : 'APROVADA',
+            descontoAutorizadoCentavos: autorizado,
+            gerenteId,
+            decididoEm: agora,
+          },
+        });
+        if (autorizado !== null) {
+          await tx.orcamento.update({
+            where: { id: pedido.orcamentoId },
+            data: {
+              descontoCentavos: autorizado,
+              totalCentavos: pedido.orcamento.subtotalCentavos - autorizado,
+            },
+          });
+        }
+        await criarAvisos(
+          tx,
+          { tipo: 'DESCONTO_DECIDIDO', osId: pedido.orcamento.osId },
+          { usuarioId: pedido.atendenteId },
+        );
+        return paraSolicitacao(
+          await tx.autorizacaoDesconto.findUniqueOrThrow({
+            where: { id },
+            include: COM_ORCAMENTO_E_OS,
+          }),
+        );
       }),
 
     confirmarOrcamento: (osId, usuarioId, agora, validar) =>

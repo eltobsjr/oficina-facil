@@ -38,10 +38,24 @@ class OsRepositoryApi implements OsRepository {
     );
   }
 
-  static Orcamento _orcamento(Map<String, dynamic> mapa) => Orcamento(
-    descontoCentavos: mapa['descontoCentavos'] as int,
-    itens: _itens(mapa['itens'] as List),
-  );
+  static Orcamento _orcamento(Map<String, dynamic> mapa) {
+    final autorizacao = mapa['autorizacao'] as Map<String, dynamic>?;
+    return Orcamento(
+      descontoCentavos: mapa['descontoCentavos'] as int,
+      itens: _itens(mapa['itens'] as List),
+      autorizacao: autorizacao == null
+          ? null
+          : AutorizacaoDeDesconto(
+              status: StatusDaAutorizacao.fromApi(
+                autorizacao['status'] as String,
+              ),
+              descontoSolicitadoCentavos:
+                  autorizacao['descontoSolicitadoCentavos'] as int,
+              descontoAutorizadoCentavos:
+                  autorizacao['descontoAutorizadoCentavos'] as int?,
+            ),
+    );
+  }
 
   static List<ItemDoOrcamento> _itens(List? itens) => [
     for (final item in itens ?? const [])
@@ -138,4 +152,9 @@ class OsRepositoryApi implements OsRepository {
   @override
   Future<OrdemServico> confirmarOrcamento(String osId) async =>
       ordem(await _api.chamar('POST', '/os/$osId/orcamento/confirmar'));
+
+  @override
+  Future<OrdemServico> solicitarDesconto(String osId) async => ordem(
+    await _api.chamar('POST', '/os/$osId/orcamento/solicitacao-desconto'),
+  );
 }

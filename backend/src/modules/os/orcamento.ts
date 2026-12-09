@@ -29,6 +29,12 @@ export interface Orcamento {
   subtotalCentavos: number;
   descontoCentavos: number;
   totalCentavos: number;
+  /** Último pedido de desconto que ainda vale para estes valores. */
+  autorizacao?: {
+    status: string;
+    descontoSolicitadoCentavos: number;
+    descontoAutorizadoCentavos: number | null;
+  } | null;
 }
 
 /** Teto do inteiro de 32 bits que o banco usa para centavos. */
@@ -106,4 +112,59 @@ export function validarConfirmacao(orcamento: Orcamento | null, autorizacoes: Au
       'Desconto acima de 10% exige autorização do gerente',
     );
   }
+}
+
+export interface Solicitacao extends Autorizacao {
+  descontoSolicitadoCentavos: number;
+}
+
+/** O pedido só vale enquanto os valores do orçamento forem os da hora em que foi feito. */
+export function solicitacaoVale(s: Solicitacao, orcamento: Orcamento): boolean {
+  const desconto =
+    s.status === 'APROVADA' ? s.descontoAutorizadoCentavos : s.descontoSolicitadoCentavos;
+  return (
+    s.subtotalCentavosRef === orcamento.subtotalCentavos &&
+    // Recusado continua visível enquanto o subtotal for o mesmo.
+    (s.status === 'RECUSADA' || desconto === orcamento.descontoCentavos)
+  );
+}
+
+export function validarSolicitacao(orcamento: Orcamento | null, pedidos: Solicitacao[]): void {
+  if (!orcamento || !exigeAutorizacao(orcamento.subtotalCentavos, orcamento.descontoCentavos)) {
+    throw new RegraDeNegocio(
+      'desconto_nao_exige_autorizacao',
+      'Só desconto acima de 10% precisa de autorização',
+    );
+  }
+  if (pedidos.some((p) => p.status === 'PENDENTE' && solicitacaoVale(p, orcamento))) {
+    throw new RegraDeNegocio('desconto_ja_solicitado', 'Já há um pedido aguardando o gerente');
+  }
+}
+
+export interface Decisao {
+  aprovar: boolean;
+  descontoAutorizadoCentavos?: number | undefined;
+}
+
+/** Devolve o desconto autorizado, ou `null` na recusa. */
+export function validarDecisao(
+  decisao: Decisao,
+  pedido: Solicitacao,
+  orcamento: Orcamento,
+): number | null {
+  if (pedido.status !== 'PENDENTE') {
+    throw new RegraDeNegocio('solicitacao_ja_decidida', 'Este pedido já foi decidido');
+  }
+  if (!solicitacaoVale(pedido, orcamento)) {
+    throw new RegraDeNegocio(
+      'solicitacao_desatualizada',
+      'O orçamento mudou depois do pedido; o atendente precisa pedir de novo',
+    );
+  }
+  if (!decisao.aprovar) return null;
+  const valor = decisao.descontoAutorizadoCentavos ?? pedido.descontoSolicitadoCentavos;
+  if (valor > pedido.descontoSolicitadoCentavos) {
+    throw new RegraDeNegocio('desconto_acima_do_pedido', 'Autorize até o valor pedido');
+  }
+  return valor;
 }

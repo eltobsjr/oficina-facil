@@ -8,8 +8,22 @@
 import type { Papel, StatusOs } from '../../shared/db/prisma.js';
 import { NaoEncontrado, RegraDeNegocio } from '../../shared/errors/app-error.js';
 import { paginaDe, type Paginacao } from '../../shared/paginacao.js';
-import { montarOrcamento, validarConfirmacao, type ItemPedido } from './orcamento.js';
-import type { OsRegistro, RepositorioOs, ValidacaoDeAbertura } from './repository.js';
+import {
+  montarOrcamento,
+  solicitacaoVale,
+  validarConfirmacao,
+  validarDecisao,
+  validarSolicitacao,
+  type Decisao,
+  type ItemPedido,
+  type Solicitacao,
+} from './orcamento.js';
+import type {
+  OsRegistro,
+  RepositorioOs,
+  SolicitacaoRegistro,
+  ValidacaoDeAbertura,
+} from './repository.js';
 import { exigirTransicao } from './transicoes.js';
 
 const FILA_DO_MECANICO: StatusOs[] = ['ABERTA', 'APROVADA', 'EM_EXECUCAO'];
@@ -67,6 +81,23 @@ export interface DependenciasOs {
   agora: () => Date;
 }
 
+function paraSolicitacaoResposta(s: SolicitacaoRegistro) {
+  return {
+    id: s.id,
+    osId: s.osId,
+    osNumero: s.osNumero,
+    atendenteNome: s.atendenteNome,
+    status: s.status as 'PENDENTE' | 'APROVADA' | 'RECUSADA',
+    subtotalCentavos: s.subtotalCentavosRef,
+    descontoSolicitadoCentavos: s.descontoSolicitadoCentavos,
+    descontoAutorizadoCentavos: s.descontoAutorizadoCentavos,
+    /** Pedido pendente que o gerente ainda pode decidir. */
+    decidivel:
+      s.status === 'PENDENTE' && s.estado === 'DIAGNOSTICADA' && solicitacaoVale(s, s.orcamento),
+    criadoEm: s.criadoEm.toISOString(),
+  };
+}
+
 export function criarServicoOs({ repo, agora }: DependenciasOs) {
   async function diagnosticar(
     osId: string,
@@ -106,6 +137,32 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
         return montarOrcamento(dados.itens, dados.descontoCentavos, anteriores, catalogo);
       });
       return paraDetalhe(os, perfil);
+    },
+
+    async solicitarDesconto(osId: string, usuario: { id: string; perfil: Papel }) {
+      const os = await repo.solicitarDesconto(
+        osId,
+        usuario.id,
+        ({ estado, orcamento, pedidos }) => {
+          exigirDiagnosticada(estado);
+          validarSolicitacao(orcamento, pedidos as Solicitacao[]);
+        },
+      );
+      return paraDetalhe(os, usuario.perfil);
+    },
+
+    async listarSolicitacoes(paginacao: Paginacao) {
+      const { itens, total } = await repo.listarSolicitacoes(paginacao);
+      return paginaDe(itens.map(paraSolicitacaoResposta), total, paginacao);
+    },
+
+    async decidirDesconto(id: string, gerenteId: string, decisao: Decisao) {
+      const decidida = await repo.decidirDesconto(id, gerenteId, agora(), (pedido) => {
+        if (!pedido) throw new NaoEncontrado('Pedido de desconto');
+        exigirDiagnosticada(pedido.estado);
+        return validarDecisao(decisao, pedido, pedido.orcamento);
+      });
+      return paraSolicitacaoResposta(decidida);
     },
 
     async confirmarOrcamento(osId: string, usuario: { id: string; perfil: Papel }) {

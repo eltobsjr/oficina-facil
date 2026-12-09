@@ -10,6 +10,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import { type Env, env, origensCors } from './config/env.js';
+import { avisosRouter } from './modules/avisos/index.js';
 import { clientesRouter } from './modules/clientes/index.js';
 import { usuariosRouter } from './modules/usuarios/index.js';
 import { veiculosRouter } from './modules/veiculos/index.js';
@@ -68,6 +69,7 @@ export function criarApp(e: Env = env()): Express {
   app.use(BASE, servicosRouter);
   app.use(BASE, pecasRouter);
   app.use(BASE, osRouter);
+  app.use(BASE, avisosRouter);
 
   // Gerado depois de todos os routers registrarem seus paths. Em produção o contrato não é exposto.
   if (e.NODE_ENV !== 'production') {

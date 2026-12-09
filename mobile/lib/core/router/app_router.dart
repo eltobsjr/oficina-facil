@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../features/autenticacao/presentation/pages/login_page.dart';
 import '../../features/autenticacao/presentation/pages/paginas_de_sessao.dart';
 import '../../features/autenticacao/presentation/providers/sessao_provider.dart';
+import '../../features/avisos/presentation/pages/notificacoes_page.dart';
 import '../../features/clientes/presentation/pages/cliente_form_page.dart';
 import '../../features/clientes/presentation/pages/clientes_page.dart';
+import '../../features/descontos/presentation/pages/descontos_page.dart';
 import '../../features/inicio/presentation/pages/inicio_page.dart';
 import '../../features/ordem_servico/presentation/pages/abrir_os_page.dart';
 import '../../features/ordem_servico/presentation/pages/diagnostico_page.dart';
@@ -85,6 +87,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ],
               ),
             ],
+          ),
+          GoRoute(
+            path: AppRoutes.descontos,
+            builder: (context, state) => const DescontosPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.notificacoes,
+            builder: (context, state) => const NotificacoesPage(),
           ),
           GoRoute(
             path: AppRoutes.usuarios,

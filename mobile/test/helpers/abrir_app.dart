@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oficina_facil/app.dart';
 import 'package:oficina_facil/core/network/api_client.dart';
 import 'package:oficina_facil/features/autenticacao/presentation/providers/sessao_provider.dart';
+import 'package:oficina_facil/features/avisos/presentation/providers/avisos_providers.dart';
 
 import 'autenticacao_falsa.dart';
+import 'avisos_falso.dart';
 
 /// Tela larga usada pelos testes de fluxo: o menu vira barra lateral e cabe a lista inteira.
 const telaLarga = Size(900, 1400);
@@ -26,6 +28,7 @@ Future<void> abrirApp(
   WidgetTester tester, {
   required AutenticacaoFalsa autenticacao,
   List<Override> overrides = const [],
+  AvisosFalso? avisos,
   Size? tamanho = telaLarga,
 }) async {
   if (tamanho != null) usarTela(tester, tamanho);
@@ -33,6 +36,7 @@ Future<void> abrirApp(
     ProviderScope(
       overrides: [
         autenticacaoRepositoryProvider.overrideWithValue(autenticacao),
+        avisosRepositoryProvider.overrideWithValue(avisos ?? AvisosFalso()),
         apiSaudeProvider.overrideWith((ref) async => true),
         ...overrides,
       ],

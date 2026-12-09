@@ -16,6 +16,7 @@ class CampoDinheiro extends StatelessWidget {
     this.mensagemDeVazio = 'Informe o valor',
     this.mensagemDeZero = 'O valor precisa ser maior que zero',
     this.permiteZero = false,
+    this.maximoCentavos,
   });
 
   final String rotulo;
@@ -28,10 +29,17 @@ class CampoDinheiro extends StatelessWidget {
   /// Com `true`, o valor zero é aceito (o padrão recusa, como nos preços do catálogo).
   final bool permiteZero;
 
+  /// Maior valor aceito, se houver.
+  final int? maximoCentavos;
+
   String? validar(String? valor) {
     final centavos = centavosDoTexto(valor ?? '');
     if (centavos == null) return mensagemDeVazio;
     if (centavos == 0 && !permiteZero) return mensagemDeZero;
+    final maximo = maximoCentavos;
+    if (maximo != null && centavos > maximo) {
+      return 'O máximo é ${formatarReais(maximo)}';
+    }
     return null;
   }
 

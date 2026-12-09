@@ -38,6 +38,12 @@ List<Atalho> atalhosDoPerfil(Perfil perfil) {
         rota: AppRoutes.servicos,
         icone: Icons.build_outlined,
       ),
+    if (perfil == Perfil.gerente)
+      const Atalho(
+        rotulo: 'Descontos',
+        rota: AppRoutes.descontos,
+        icone: Icons.percent,
+      ),
     if (perfil == Perfil.almoxarife)
       const Atalho(
         rotulo: 'Peças',

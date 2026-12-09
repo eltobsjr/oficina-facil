@@ -47,6 +47,8 @@ class BarraDeAbas extends StatelessWidget {
                           const SizedBox(height: 3),
                           Text(
                             itens[i].rotulo,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: estilo.copyWith(
                               fontWeight: i == selecionado
                                   ? FontWeight.w600

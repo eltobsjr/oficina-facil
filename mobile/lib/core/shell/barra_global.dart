@@ -5,8 +5,9 @@ import '../theme/app_theme.dart';
 /// Barra global preta de 52 px: símbolo e nome do app à esquerda e, se houver, a conta à direita.
 /// O preto avança sob a barra de status do aparelho.
 class BarraGlobal extends StatelessWidget {
-  const BarraGlobal({super.key, this.conta});
+  const BarraGlobal({super.key, this.avisos, this.conta});
 
+  final Widget? avisos;
   final Widget? conta;
 
   static const altura = 52.0;
@@ -33,8 +34,15 @@ class BarraGlobal extends StatelessWidget {
                   letterSpacing: -0.2,
                 ),
               ),
-              const Spacer(),
-              if (conta != null) Flexible(child: conta!),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    ?avisos,
+                    if (conta != null) Flexible(child: conta!),
+                  ],
+                ),
+              ),
               const SizedBox(width: 12),
             ],
           ),

@@ -47,6 +47,12 @@ List<ItemMenu> menuDoPerfil(Perfil perfil) {
         rota: AppRoutes.servicos,
         icone: Icons.build_outlined,
       ),
+    if (perfil == Perfil.gerente)
+      const ItemMenu(
+        rotulo: 'Descontos',
+        rota: AppRoutes.descontos,
+        icone: Icons.percent,
+      ),
     if (perfil == Perfil.almoxarife)
       const ItemMenu(
         rotulo: 'Peças',

@@ -39,6 +39,14 @@ const OrcamentoSchema = z.object({
   subtotalCentavos: z.number().int(),
   descontoCentavos: z.number().int(),
   totalCentavos: z.number().int(),
+  autorizacao: z
+    .object({
+      status: z.enum(['PENDENTE', 'APROVADA', 'RECUSADA']),
+      descontoSolicitadoCentavos: z.number().int(),
+      descontoAutorizadoCentavos: z.number().int().nullable(),
+    })
+    .nullable()
+    .optional(),
 });
 
 const resumo = {
@@ -105,3 +113,27 @@ export const MontarOrcamentoSchema = z
     descontoCentavos: z.number().int().nonnegative(),
   })
   .openapi('MontarOrcamento');
+
+export const SolicitacaoSchema = z
+  .object({
+    id: UuidSchema,
+    osId: UuidSchema,
+    osNumero: z.number().int(),
+    atendenteNome: z.string(),
+    status: z.enum(['PENDENTE', 'APROVADA', 'RECUSADA']),
+    subtotalCentavos: z.number().int(),
+    descontoSolicitadoCentavos: z.number().int(),
+    descontoAutorizadoCentavos: z.number().int().nullable(),
+    decidivel: z.boolean(),
+    criadoEm: z.string(),
+  })
+  .openapi('SolicitacaoDeDesconto');
+
+export const ListaSolicitacoesSchema = paginaSchema(SolicitacaoSchema, 'ListaSolicitacoes');
+
+export const DecisaoSchema = z
+  .object({
+    aprovar: z.boolean(),
+    descontoAutorizadoCentavos: z.number().int().positive().optional(),
+  })
+  .openapi('DecisaoDeDesconto');

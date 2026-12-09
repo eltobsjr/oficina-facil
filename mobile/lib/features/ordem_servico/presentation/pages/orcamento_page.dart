@@ -10,6 +10,7 @@ import '../../../../core/widgets/carregador_de_formulario.dart';
 import '../../../../core/widgets/corpo_de_formulario.dart';
 import '../../../../core/widgets/estado_de_formulario.dart';
 import '../../../../core/widgets/tela_com_sub_barra.dart';
+import '../../../avisos/presentation/providers/avisos_providers.dart';
 import '../../domain/entities/orcamento.dart';
 import '../../domain/entities/ordem_servico.dart';
 import '../providers/os_providers.dart';
@@ -23,19 +24,27 @@ class OrcamentoPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A decisão do gerente chega como aviso: busca a OS de novo sem sair da tela.
+    ref.listen(avisosProvider, (antes, depois) {
+      if (avisoQueChegou(antes, depois)?.osId == osId) {
+        ref.invalidate(osDetalheProvider(osId));
+      }
+    });
     return CarregadorDeFormulario<OrdemServico>(
       dados: ref.watch(osDetalheProvider(osId)),
       titulo: 'Orçamento',
       aoVoltar: () => context.go(AppRoutes.os(osId)),
       rotuloVoltar: 'Voltar para a OS',
       aoTentarDeNovo: () => ref.invalidate(osDetalheProvider(osId)),
-      construir: (os) => _Formulario(os: os),
+      // Quando o pedido muda de situação, o formulário recomeça com o que foi gravado.
+      construir: (os) =>
+          _Formulario(key: ValueKey(os.orcamento?.autorizacao?.status), os: os),
     );
   }
 }
 
 class _Formulario extends ConsumerStatefulWidget {
-  const _Formulario({required this.os});
+  const _Formulario({super.key, required this.os});
 
   final OrdemServico os;
 
@@ -67,11 +76,28 @@ class _FormularioState extends ConsumerState<_Formulario>
     _itens = itens;
   });
 
+  bool _temItens() {
+    if (_itens.isNotEmpty) return true;
+    setState(() => erroGeral = 'Inclua ao menos um serviço ou peça.');
+    return false;
+  }
+
+  Future<void> _pedirAutorizacao() async {
+    if (!_temItens()) return;
+    final repo = ref.read(osRepositoryProvider);
+    final id = widget.os.id;
+    final ok = await executar(() async {
+      await repo.orcar(id, _orcamento);
+      await repo.solicitarDesconto(id);
+    });
+    if (!mounted) return;
+    // O orçamento pode ter sido salvo mesmo se o pedido falhou.
+    ref.invalidate(osDetalheProvider(id));
+    if (ok) mostrar('Autorização pedida ao gerente.');
+  }
+
   Future<void> _gravar({required bool confirmar}) async {
-    if (_itens.isEmpty) {
-      setState(() => erroGeral = 'Inclua ao menos um serviço ou peça.');
-      return;
-    }
+    if (!_temItens()) return;
     final repo = ref.read(osRepositoryProvider);
     final id = widget.os.id;
     final ok = await executar(() async {
@@ -116,6 +142,7 @@ class _FormularioState extends ConsumerState<_Formulario>
             listenable: _desconto,
             builder: (context, _) {
               final atual = _orcamento;
+              final pedido = os.orcamento?.autorizacaoPara(atual);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -131,13 +158,28 @@ class _FormularioState extends ConsumerState<_Formulario>
                     'Total: ${formatarReais(atual.totalCentavos)}',
                     style: textos.titleMedium,
                   ),
-                  if (atual.exigeAutorizacao)
+                  if (pedido != null)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _situacaoDoPedido(pedido),
+                        style: textos.titleSmall,
+                      ),
+                    )
+                  else if (atual.exigeAutorizacao)
                     Semantics(
                       liveRegion: true,
                       child: Text(
                         'Desconto acima de 10% exige autorização do gerente.',
                         style: textos.bodySmall,
                       ),
+                    ),
+                  if (atual.exigeAutorizacao &&
+                      (pedido == null ||
+                          pedido.status == StatusDaAutorizacao.recusada))
+                    OutlinedButton(
+                      onPressed: salvando ? null : _pedirAutorizacao,
+                      child: const Text('Pedir autorização'),
                     ),
                 ],
               );
@@ -161,4 +203,17 @@ class _FormularioState extends ConsumerState<_Formulario>
       ),
     );
   }
+}
+
+String _situacaoDoPedido(AutorizacaoDeDesconto pedido) {
+  final solicitado = formatarReais(pedido.descontoSolicitadoCentavos);
+  return switch (pedido.status) {
+    StatusDaAutorizacao.pendente =>
+      'Aguardando o gerente decidir o desconto de $solicitado.',
+    StatusDaAutorizacao.aprovada =>
+      'Desconto de ${formatarReais(pedido.descontoAutorizadoCentavos!)} '
+          'aprovado (pedido: $solicitado).',
+    StatusDaAutorizacao.recusada =>
+      'Desconto de $solicitado recusado. Ajuste o desconto ou siga sem ele.',
+  };
 }

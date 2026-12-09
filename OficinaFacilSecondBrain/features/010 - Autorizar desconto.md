@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F5
 uc: "UC10"
 us: "US10"
@@ -61,15 +61,15 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | O atendente solicita a autorização de um desconto acima de 10%; a solicitação nasce `PENDENTE` e o gerente recebe aviso | 🔲 Pendente |
-| CA02 | O gerente aprova ou recusa pela própria sessão; a decisão registra gerente, valor autorizado e data | 🔲 Pendente |
-| CA03 | O gerente pode autorizar um valor menor que o pedido (valor autorizado ≤ solicitado) ⚠️ | 🔲 Pendente |
-| CA04 | Perfil diferente de Gerente não decide (403) | 🔲 Pendente |
-| CA05 | A autorização perde a validade se o subtotal ou o desconto do orçamento mudar depois | 🔲 Pendente |
-| CA06 | Recusa devolve o controle ao atendente, que ajusta o desconto ou segue sem ele | 🔲 Pendente |
-| CA07 | Aprovada e válida, a autorização permite confirmar o orçamento (feature 009) | 🔲 Pendente |
-| CA08 | A decisão gera o aviso `DESCONTO_DECIDIDO` para o atendente e o pedido gera `DESCONTO_PENDENTE` para o gerente | 🔲 Pendente |
-| CA09 | O usuário lista os próprios avisos, marca como lido e vê o aviso novo chegar sem recarregar (Realtime); só enxerga os dele | 🔲 Pendente |
+| CA01 | O atendente solicita a autorização de um desconto acima de 10%; a solicitação nasce `PENDENTE` e o gerente recebe aviso | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | O gerente aprova ou recusa pela própria sessão; a decisão registra gerente, valor autorizado e data | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | O gerente pode autorizar um valor menor que o pedido (valor autorizado ≤ solicitado) ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Perfil diferente de Gerente não decide (403) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | A autorização perde a validade se o subtotal ou o desconto do orçamento mudar depois | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | Recusa devolve o controle ao atendente, que ajusta o desconto ou segue sem ele | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA07 | Aprovada e válida, a autorização permite confirmar o orçamento (feature 009) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA08 | A decisão gera o aviso `DESCONTO_DECIDIDO` para o atendente e o pedido gera `DESCONTO_PENDENTE` para o gerente | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA09 | O usuário lista os próprios avisos, marca como lido e vê o aviso novo chegar sem recarregar (Realtime); só enxerga os dele | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/autenticacao/presentation/providers/sessao_provider.dart';
+import '../../features/avisos/presentation/widgets/botao_de_avisos.dart';
+import '../perfil.dart';
 import '../theme/app_theme.dart';
 import '../widgets/perfil_rotulo.dart';
 import 'barra_de_abas.dart';
@@ -35,6 +37,10 @@ class AppShell extends ConsumerWidget {
       body: Column(
         children: [
           BarraGlobal(
+            // O mecânico não recebe avisos.
+            avisos: usuario.perfil == Perfil.mecanico
+                ? null
+                : const BotaoDeAvisos(),
             conta: _MenuDaConta(
               descricao: '${usuario.nome} · ${usuario.perfil.rotulo}',
               aoSair: () => ref.read(sessaoProvider.notifier).sair(),

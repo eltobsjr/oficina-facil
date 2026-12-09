@@ -230,22 +230,22 @@ _Primeira metade do ciclo da OS_
 
 ### [[010 - Autorizar desconto]] (UC10)
 
-- [ ] **010 — Autorizar desconto**
-  - [ ] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
-  - [ ] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
-  - [ ] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
-  - [ ] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
-  - [ ] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
-  - [ ] App: telas: telas do Mapa de telas e providers Riverpod
-  - [ ] Testes do app: domínio e widget cobrindo os CAs
-  - [ ] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
-  - [ ] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
+- [x] **010 — Autorizar desconto**
+  - [x] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
+  - [x] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
+  - [x] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
+  - [x] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
+  - [x] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
+  - [x] App: telas: telas do Mapa de telas e providers Riverpod
+  - [x] Testes do app: domínio e widget cobrindo os CAs
+  - [x] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
+  - [x] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
 
 ## F6 — Aprovação e execução
 
 _Cliente decide, mecânico executa e lança peças_
 
-- [ ] **Fase F6 concluída**
+- [x] **Fase F6 concluída**
 
 ### [[011 - Registrar aprovação do cliente]] (UC11)
 

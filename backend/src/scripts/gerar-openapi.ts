@@ -4,6 +4,7 @@
 
 import { writeFileSync } from 'node:fs';
 // Importar os módulos registra os paths no registry.
+import '../modules/avisos/index.js';
 import '../modules/clientes/index.js';
 import '../modules/os/index.js';
 import '../modules/pecas/index.js';

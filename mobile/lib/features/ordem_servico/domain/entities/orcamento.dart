@@ -37,11 +37,42 @@ class ItemDoOrcamento {
   );
 }
 
+enum StatusDaAutorizacao {
+  pendente,
+  aprovada,
+  recusada;
+
+  static StatusDaAutorizacao fromApi(String valor) => switch (valor) {
+    'PENDENTE' => pendente,
+    'APROVADA' => aprovada,
+    'RECUSADA' => recusada,
+    _ => throw FormatException('Status de autorização desconhecido: $valor'),
+  };
+}
+
+/// Pedido de desconto ao gerente, como vem junto do orçamento.
+class AutorizacaoDeDesconto {
+  const AutorizacaoDeDesconto({
+    required this.status,
+    required this.descontoSolicitadoCentavos,
+    this.descontoAutorizadoCentavos,
+  });
+
+  final StatusDaAutorizacao status;
+  final int descontoSolicitadoCentavos;
+  final int? descontoAutorizadoCentavos;
+}
+
 class Orcamento {
-  const Orcamento({required this.itens, this.descontoCentavos = 0});
+  const Orcamento({
+    required this.itens,
+    this.descontoCentavos = 0,
+    this.autorizacao,
+  });
 
   final List<ItemDoOrcamento> itens;
   final int descontoCentavos;
+  final AutorizacaoDeDesconto? autorizacao;
 
   int get subtotalCentavos =>
       itens.fold(0, (soma, i) => soma + i.quantidade * i.valorUnitarioCentavos);
@@ -50,4 +81,19 @@ class Orcamento {
 
   /// Acima de 10% (estritamente) precisa do gerente. A API é quem decide.
   bool get exigeAutorizacao => descontoCentavos * 100 > subtotalCentavos * 10;
+
+  /// O pedido deste orçamento salvo, se ainda vale para os valores de [editado]. A recusa
+  /// continua valendo enquanto o subtotal for o mesmo.
+  AutorizacaoDeDesconto? autorizacaoPara(Orcamento editado) {
+    final pedido = autorizacao;
+    if (pedido == null || editado.subtotalCentavos != subtotalCentavos) {
+      return null;
+    }
+    final desconto = switch (pedido.status) {
+      StatusDaAutorizacao.recusada => editado.descontoCentavos,
+      StatusDaAutorizacao.aprovada => pedido.descontoAutorizadoCentavos,
+      StatusDaAutorizacao.pendente => pedido.descontoSolicitadoCentavos,
+    };
+    return desconto == editado.descontoCentavos ? pedido : null;
+  }
 }

@@ -10,7 +10,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import dotenv from 'dotenv';
 import pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { criarRepositorioPrisma as criarRepoClientes } from '../../src/modules/clientes/repository.js';
 import { criarRepositorioPrisma as criarRepoOs } from '../../src/modules/os/repository.js';
@@ -21,6 +21,9 @@ dotenv.config({ quiet: true });
 
 const urlApi = process.env['TEST_DATABASE_URL'];
 const urlDireta = process.env['TEST_DIRECT_URL'];
+
+// O banco fica em outra região: cada caso faz dezenas de idas e vindas.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe.skipIf(!urlApi || !urlDireta)(
   'repositórios de clientes e veículos (projeto de teste)',
@@ -94,6 +97,11 @@ describe.skipIf(!urlApi || !urlDireta)(
 
     afterAll(async () => {
       if (osCriadas.length > 0) {
+        await direto.query('DELETE FROM avisos WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query(
+          'DELETE FROM autorizacoes_desconto WHERE orcamento_id IN (SELECT id FROM orcamentos WHERE os_id = ANY($1))',
+          [osCriadas],
+        );
         await direto.query(
           'DELETE FROM itens_orcamento WHERE orcamento_id IN (SELECT id FROM orcamentos WHERE os_id = ANY($1))',
           [osCriadas],
@@ -218,12 +226,30 @@ describe.skipIf(!urlApi || !urlDireta)(
       const salvo = await servico.orcar(os.id, dados, 'ATENDENTE');
       expect(salvo.orcamento?.itens).toHaveLength(1);
 
+      const subtotal = salvo.orcamento!.subtotalCentavos;
+      await servico.orcar(
+        os.id,
+        { ...dados, descontoCentavos: Math.floor(subtotal / 2) },
+        'ATENDENTE',
+      );
+      await servico.solicitarDesconto(os.id, { id: usuarioId, perfil: 'ATENDENTE' });
+      const { itens } = await servico.listarSolicitacoes({ pagina: 1, limite: 100 });
+      const pedido = itens.find((s) => s.osId === os.id)!;
+      expect(pedido.decidivel).toBe(true);
+      const decidido = await servico.decidirDesconto(pedido.id, usuarioId, { aprovar: true });
+      expect(decidido.status).toBe('APROVADA');
+      const avisos = await direto.query<{ tipo: string }>(
+        'SELECT tipo FROM avisos WHERE os_id = $1',
+        [os.id],
+      );
+      expect(avisos.rows.map((r) => r.tipo)).toContain('DESCONTO_DECIDIDO');
+
       const confirmado = await servico.confirmarOrcamento(os.id, {
         id: usuarioId,
         perfil: 'ATENDENTE',
       });
       expect(confirmado.status).toBe('AGUARDANDO_APROVACAO');
-    }, 30_000);
+    });
 
     it('documento e placa são únicos no banco', async () => {
       const c = await novoCliente(1);
