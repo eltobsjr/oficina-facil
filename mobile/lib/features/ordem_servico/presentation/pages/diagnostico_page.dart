@@ -12,6 +12,7 @@ import '../../../../core/widgets/estado_de_formulario.dart';
 import '../../../../core/widgets/tela_com_sub_barra.dart';
 import '../../domain/entities/ordem_servico.dart';
 import '../providers/os_providers.dart';
+import '../widgets/itens_editaveis.dart';
 
 /// T16: o mecânico registra o diagnóstico ou guarda o rascunho.
 class DiagnosticoPage extends ConsumerWidget {
@@ -46,6 +47,8 @@ class _FormularioState extends ConsumerState<_Formulario>
   final _chave = GlobalKey<FormState>();
   late final _texto = TextEditingController(text: widget.os.diagnostico ?? '');
 
+  late var _itens = [...widget.os.itensDoDiagnostico];
+
   @override
   void dispose() {
     _texto.dispose();
@@ -57,7 +60,12 @@ class _FormularioState extends ConsumerState<_Formulario>
     final repo = ref.read(osRepositoryProvider);
     final id = widget.os.id;
     final ok = await executar(() async {
-      await repo.diagnosticar(id, _texto.text.trim(), rascunho: rascunho);
+      await repo.diagnosticar(
+        id,
+        _texto.text.trim(),
+        itens: _itens,
+        rascunho: rascunho,
+      );
     });
     if (!ok || !mounted) return;
     ref.invalidate(osDetalheProvider(id));
@@ -88,10 +96,16 @@ class _FormularioState extends ConsumerState<_Formulario>
               maxLength: 4000,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
-                hintText: 'Defeito, serviços e peças necessários',
+                hintText: 'Descreva o defeito encontrado',
               ),
               validator: Validadores.obrigatorio('Descreva o diagnóstico'),
             ),
+          ),
+          const Text('Serviços e peças necessários (opcional)'),
+          ItensEditaveis(
+            itens: _itens,
+            enabled: !salvando,
+            aoMudar: (itens) => setState(() => _itens = itens),
           ),
         ],
         erroGeral: erroGeral,

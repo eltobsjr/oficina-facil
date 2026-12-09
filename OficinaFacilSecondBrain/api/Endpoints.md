@@ -39,7 +39,7 @@ Contrato resumido por caso de uso. O contrato completo e sempre atual é o OpenA
 | [[004 - Gerir peças]] | UC04 | GET | `/pecas/:id` | Almoxarife | Detalha |
 | [[004 - Gerir peças]] | UC04 | PATCH | `/pecas/:id` | Almoxarife | Altera (sem tocar o saldo) |
 | [[004 - Gerir peças]] | UC04 | POST | `/pecas/:id/inativar` | Almoxarife | Inativa |
-| [[005 - Gerir serviços]] | UC05 | GET | `/servicos` | Atendente, Gerente | Lista (ativos para orçamento) |
+| [[005 - Gerir serviços]] | UC05 | GET | `/servicos` | Atendente, Mecânico, Gerente | Lista (ativos para diagnóstico e orçamento) |
 | [[005 - Gerir serviços]] | UC05 | POST | `/servicos` | Gerente | Cadastra |
 | [[005 - Gerir serviços]] | UC05 | PATCH | `/servicos/:id` | Gerente | Altera |
 | [[005 - Gerir serviços]] | UC05 | POST | `/servicos/:id/inativar` | Gerente | Inativa |

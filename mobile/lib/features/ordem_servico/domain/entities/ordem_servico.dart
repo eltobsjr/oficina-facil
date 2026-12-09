@@ -15,6 +15,7 @@ class OrdemServico {
     required this.modelo,
     this.queixa,
     this.diagnostico,
+    this.itensDoDiagnostico = const [],
     this.orcamento,
     this.diagnosticoFinalizado = false,
     this.quilometragemEntrada,
@@ -32,6 +33,7 @@ class OrdemServico {
   final String modelo;
   final String? queixa;
   final String? diagnostico;
+  final List<ItemDoOrcamento> itensDoDiagnostico;
   final Orcamento? orcamento;
   final bool diagnosticoFinalizado;
   final int? quilometragemEntrada;

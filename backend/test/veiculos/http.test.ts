@@ -209,6 +209,14 @@ describe('bloqueios e reativação', () => {
     veiculos.comOsAtiva.clear();
   });
 
+  it('CA10: não inativa veículo com OS ativa', async () => {
+    veiculos.comOsAtiva.add(alvo.id);
+    const r = await chamar(`/veiculos/${alvo.id}/inativar`, {});
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'veiculo_com_os_ativa']);
+    expect(veiculos.dados.get(alvo.id)?.ativo).toBe(true);
+    veiculos.comOsAtiva.clear();
+  });
+
   it('CA07: não cadastra nem transfere para cliente inativo', async () => {
     veiculos.clientesInativos.add(outroDono.id);
     const transferir = await chamar(`/veiculos/${alvo.id}/transferir`, {

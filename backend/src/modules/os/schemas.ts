@@ -25,10 +25,17 @@ const ItemSchema = z.object({
   quantidade: z.number().int().positive().max(9999),
 });
 
+const ItemComPrecoSchema = ItemSchema.extend({
+  descricao: z.string(),
+  valorUnitarioCentavos: z.number().int(),
+});
+
+const semRepetidos = (l: { tipo: string; id: string }[]) =>
+  new Set(l.map((i) => `${i.tipo}:${i.id}`)).size === l.length;
+const itemRepetido = { message: 'Item repetido: ajuste a quantidade' };
+
 const OrcamentoSchema = z.object({
-  itens: z.array(
-    ItemSchema.extend({ descricao: z.string(), valorUnitarioCentavos: z.number().int() }),
-  ),
+  itens: z.array(ItemComPrecoSchema),
   subtotalCentavos: z.number().int(),
   descontoCentavos: z.number().int(),
   totalCentavos: z.number().int(),
@@ -51,7 +58,9 @@ export const OsSchema = z
     ...resumo,
     queixa: z.string(),
     quilometragemEntrada: z.number().int(),
-    diagnostico: z.object({ texto: z.string(), finalizado: z.boolean() }).nullable(),
+    diagnostico: z
+      .object({ texto: z.string(), finalizado: z.boolean(), itens: z.array(ItemComPrecoSchema) })
+      .nullable(),
     orcamento: OrcamentoSchema.nullable(),
     cliente: z.object({
       id: UuidSchema,
@@ -80,7 +89,10 @@ export const AbrirOsSchema = z
   .openapi('AbrirOrdemServico');
 
 export const DiagnosticoSchema = z
-  .object({ texto: z.string().trim().min(1, 'Descreva o diagnóstico').max(4000) })
+  .object({
+    texto: z.string().trim().min(1, 'Descreva o diagnóstico').max(4000),
+    itens: z.array(ItemSchema).max(100).refine(semRepetidos, itemRepetido).optional(),
+  })
   .openapi('Diagnostico');
 
 export const MontarOrcamentoSchema = z
@@ -89,9 +101,7 @@ export const MontarOrcamentoSchema = z
       .array(ItemSchema)
       .min(1, 'Inclua ao menos um serviço ou peça')
       .max(100)
-      .refine((l) => new Set(l.map((i) => `${i.tipo}:${i.id}`)).size === l.length, {
-        message: 'Item repetido: ajuste a quantidade',
-      }),
+      .refine(semRepetidos, itemRepetido),
     descontoCentavos: z.number().int().nonnegative(),
   })
   .openapi('MontarOrcamento');

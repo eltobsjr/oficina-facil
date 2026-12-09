@@ -54,7 +54,7 @@ describe('permissões', () => {
     },
   );
 
-  it.each(['mecanico', 'almoxarife'])('%s não lista serviços: 403', async (quem) => {
+  it.each(['almoxarife'])('%s não lista serviços: 403', async (quem) => {
     const r = await api.requisitar('GET', '/servicos', { token: await api.token(quem) });
     expect(r.status).toBe(403);
   });

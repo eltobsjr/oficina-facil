@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oficina_facil/core/widgets/cartao_de_lista.dart';
 import 'package:oficina_facil/features/clientes/presentation/providers/clientes_providers.dart';
+import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/status_ordem_servico.dart';
 import 'package:oficina_facil/features/pecas/presentation/providers/pecas_providers.dart';
@@ -148,7 +149,12 @@ void main() {
     await abrirApp(
       tester,
       autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioMecanico),
-      overrides: [osRepositoryProvider.overrideWithValue(os)],
+      overrides: [
+        osRepositoryProvider.overrideWithValue(os),
+        pecasRepositoryProvider.overrideWithValue(
+          PecasFalso([peca('p1', descricao: 'Pastilha')]),
+        ),
+      ],
     );
     await tester.tap(find.widgetWithText(CartaoDeLista, 'OS'));
     await tester.pumpAndSettle();
@@ -176,8 +182,18 @@ void main() {
     expect(os.diagnosticos.single, ('o1', 'Ver freios', true));
   });
 
-  Future<OsFalso> abrirOrcamento(WidgetTester tester, {int saldo = 10}) async {
-    final os = OsFalso([ordem('o1', status: StatusOrdemServico.diagnosticada)]);
+  Future<OsFalso> abrirOrcamento(
+    WidgetTester tester, {
+    int saldo = 10,
+    List<ItemDoOrcamento> indicados = const [],
+  }) async {
+    final os = OsFalso([
+      ordem(
+        'o1',
+        status: StatusOrdemServico.diagnosticada,
+        itensDoDiagnostico: indicados,
+      ),
+    ]);
     await abrirApp(
       tester,
       autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioAtendente),
@@ -242,5 +258,32 @@ void main() {
 
     expect(find.textContaining('Saldo insuficiente'), findsOneWidget);
     expect(find.textContaining('exige autorização'), findsOneWidget);
+  });
+
+  testWidgets('008 CA05: envia os itens indicados', (tester) async {
+    final os = await abrirDiagnostico(tester);
+    await tester.enterText(campoDeTexto('Diagnóstico'), 'Freios');
+    await adicionar(tester, 'peça', 'Pastilha');
+    await tocarBotao<FilledButton>(tester, 'Registrar diagnóstico');
+    expect(os.itensDiagnosticados.single.single.id, 'p1');
+  });
+
+  testWidgets('008 CA05: leva os itens do diagnóstico ao orçamento', (
+    tester,
+  ) async {
+    await abrirOrcamento(
+      tester,
+      indicados: const [
+        ItemDoOrcamento(
+          tipo: TipoDeItem.peca,
+          id: 'p1',
+          descricao: 'Pastilha',
+          quantidade: 2,
+          valorUnitarioCentavos: 5000,
+        ),
+      ],
+    );
+    await tocarBotao<OutlinedButton>(tester, 'Usar itens do diagnóstico');
+    expect(find.text('Subtotal: R\$ 100,00'), findsOneWidget);
   });
 }

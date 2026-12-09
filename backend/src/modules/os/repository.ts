@@ -21,7 +21,7 @@ export interface OsRegistro {
   abertaEm: Date;
   cliente: { id: string; nome: string; documento: string; telefone: string };
   veiculo: { id: string; placa: string; marca: string; modelo: string };
-  diagnostico?: { texto: string; finalizado: boolean } | null;
+  diagnostico?: { texto: string; finalizado: boolean; itens: ItemDoOrcamento[] } | null;
   orcamento?: Orcamento | null;
 }
 
@@ -45,10 +45,11 @@ export interface GravacaoDeDiagnostico {
   /** `false` guarda o rascunho e a OS continua `ABERTA`. */
   finalizar: boolean;
   agora: Date;
+  itens: ItemPedido[];
 }
 
 /** Regra do serviço sobre o estado lido com a OS travada. */
-export type ValidacaoDeEstado = (estado: StatusOs | null) => void;
+export type ValidacaoDeEstado = (estado: StatusOs | null, catalogo: ItemDoCatalogo[]) => void;
 
 export interface AberturaDeOs {
   clienteId: string;
@@ -105,7 +106,7 @@ export interface RepositorioOs {
 const COM_CLIENTE_E_VEICULO = {
   cliente: { select: { id: true, nome: true, documento: true, telefone: true } },
   veiculo: { select: { id: true, placa: true, marca: true, modelo: true } },
-  diagnostico: { select: { texto: true, finalizado: true } },
+  diagnostico: { include: { itens: { include: { servico: true, peca: true } } } },
   orcamento: { include: { itens: { orderBy: [{ tipo: 'asc' }, { descricao: 'asc' }] } } },
 } satisfies Prisma.OrdemServicoInclude;
 
@@ -127,8 +128,43 @@ function paraOrcamento(o: LinhaDeOs['orcamento']): Orcamento | null {
   };
 }
 
+/** Os itens do diagnóstico não têm preço próprio: mostram o do catálogo hoje. */
+function paraDiagnostico(d: LinhaDeOs['diagnostico']): OsRegistro['diagnostico'] {
+  if (!d) return null;
+  return {
+    texto: d.texto,
+    finalizado: d.finalizado,
+    itens: d.itens
+      .map((i) => ({
+        tipo: i.tipo,
+        id: (i.servicoId ?? i.pecaId)!,
+        descricao: (i.servico ?? i.peca)!.descricao,
+        quantidade: i.quantidade,
+        valorUnitarioCentavos: i.servico?.valorCentavos ?? i.peca!.precoCentavos,
+      }))
+      .sort((a, b) => a.descricao.localeCompare(b.descricao, 'pt-BR')),
+  };
+}
+
 function paraRegistro(linha: LinhaDeOs): OsRegistro {
-  return { ...linha, orcamento: paraOrcamento(linha.orcamento) };
+  return {
+    ...linha,
+    diagnostico: paraDiagnostico(linha.diagnostico),
+    orcamento: paraOrcamento(linha.orcamento),
+  };
+}
+
+async function lerCatalogo(
+  tx: Prisma.TransactionClient,
+  pedidos: ItemPedido[],
+): Promise<ItemDoCatalogo[]> {
+  const ids = (tipo: string) => pedidos.filter((p) => p.tipo === tipo).map((p) => p.id);
+  const servicos = await tx.servico.findMany({ where: { id: { in: ids('SERVICO') } } });
+  const pecas = await tx.peca.findMany({ where: { id: { in: ids('PECA') } } });
+  return [
+    ...servicos.map((s) => ({ ...s, tipo: 'SERVICO' as const })),
+    ...pecas.map((p) => ({ ...p, tipo: 'PECA' as const, valorCentavos: p.precoCentavos })),
+  ];
 }
 
 async function lerOs(tx: Prisma.TransactionClient, id: string): Promise<LinhaDeOs> {
@@ -180,12 +216,22 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
 
     diagnosticar: (g, validar) =>
       cliente().$transaction(async (tx) => {
-        validar(await travarOs(tx, g.osId));
+        validar(await travarOs(tx, g.osId), await lerCatalogo(tx, g.itens));
         const dados = { texto: g.texto, finalizado: g.finalizar, mecanicoId: g.mecanicoId };
-        await tx.diagnostico.upsert({
+        const diagnostico = await tx.diagnostico.upsert({
           where: { osId: g.osId },
           create: { ...dados, osId: g.osId },
           update: dados,
+        });
+        await tx.itemDiagnostico.deleteMany({ where: { diagnosticoId: diagnostico.id } });
+        await tx.itemDiagnostico.createMany({
+          data: g.itens.map((i) => ({
+            diagnosticoId: diagnostico.id,
+            tipo: i.tipo,
+            servicoId: i.tipo === 'SERVICO' ? i.id : null,
+            pecaId: i.tipo === 'PECA' ? i.id : null,
+            quantidade: i.quantidade,
+          })),
         });
         if (g.finalizar) {
           await tx.ordemServico.update({
@@ -209,20 +255,10 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
       cliente().$transaction(async (tx) => {
         const estado = await travarOs(tx, osId);
         const atual = estado ? paraOrcamento((await lerOs(tx, osId)).orcamento) : null;
-        const ids = (tipo: string) => pedidos.filter((p) => p.tipo === tipo).map((p) => p.id);
-        const servicos = await tx.servico.findMany({ where: { id: { in: ids('SERVICO') } } });
-        const pecas = await tx.peca.findMany({ where: { id: { in: ids('PECA') } } });
         const { itens, ...totais } = montar({
           estado,
           anteriores: atual?.itens ?? [],
-          catalogo: [
-            ...servicos.map((s) => ({ ...s, tipo: 'SERVICO' as const })),
-            ...pecas.map((p) => ({
-              ...p,
-              tipo: 'PECA' as const,
-              valorCentavos: p.precoCentavos,
-            })),
-          ],
+          catalogo: await lerCatalogo(tx, pedidos),
         });
         const orcamento = await tx.orcamento.upsert({
           where: { osId },

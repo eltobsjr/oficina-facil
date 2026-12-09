@@ -135,7 +135,16 @@ export function criarServicoVeiculos({ repo, buscarCliente }: DependenciasVeicul
     async inativar(id: string): Promise<VeiculoResposta> {
       const atual = await obter(id);
       if (!atual.ativo) return paraResposta(atual);
-      return paraResposta(await repo.inativar(id));
+      return paraResposta(
+        await repo.inativar(id, (comOsAtiva) => {
+          if (comOsAtiva) {
+            throw new RegraDeNegocio(
+              'veiculo_com_os_ativa',
+              'Não é possível inativar: o veículo tem OS em andamento',
+            );
+          }
+        }),
+      );
     },
 
     async ativar(id: string): Promise<VeiculoResposta> {

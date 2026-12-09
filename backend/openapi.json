@@ -439,11 +439,51 @@
               },
               "finalizado": {
                 "type": "boolean"
+              },
+              "itens": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICO",
+                        "PECA"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90",
+                      "description": "Id do serviço ou da peça"
+                    },
+                    "quantidade": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9999
+                    },
+                    "descricao": {
+                      "type": "string"
+                    },
+                    "valorUnitarioCentavos": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "id",
+                    "quantidade",
+                    "descricao",
+                    "valorUnitarioCentavos"
+                  ]
+                }
               }
             },
             "required": [
               "texto",
-              "finalizado"
+              "finalizado",
+              "itens"
             ]
           },
           "orcamento": {
@@ -691,6 +731,38 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4000
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "SERVICO",
+                    "PECA"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90",
+                  "description": "Id do serviço ou da peça"
+                },
+                "quantidade": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9999
+                }
+              },
+              "required": [
+                "tipo",
+                "id",
+                "quantidade"
+              ]
+            },
+            "maxItems": 100
           }
         },
         "required": [
@@ -3749,7 +3821,7 @@
     "/servicos": {
       "get": {
         "summary": "Lista serviços",
-        "description": "Busca por código ou descrição, paginada. O atendente vê só os ativos; o gerente vê todos e pode filtrar por `ativo`.",
+        "description": "Busca por código ou descrição, paginada. Atendente e mecânico veem só os ativos; o gerente vê todos e pode filtrar por `ativo`.",
         "tags": [
           "servicos"
         ],

@@ -52,7 +52,7 @@ export interface RepositorioVeiculos {
   atualizar(id: string, dados: DadosAlteracaoVeiculo): Promise<VeiculoRegistro>;
   /** Muda só o dono do veículo; as OS já abertas guardam o cliente da época e não mudam. */
   transferir(id: string, clienteId: string, validar: Validacao): Promise<VeiculoRegistro>;
-  inativar(id: string): Promise<VeiculoRegistro>;
+  inativar(id: string, validar: (comOsAtiva: boolean) => void): Promise<VeiculoRegistro>;
   ativar(id: string): Promise<VeiculoRegistro>;
 }
 
@@ -61,6 +61,15 @@ async function travarCliente(tx: Prisma.TransactionClient, id: string): Promise<
   const linhas = await tx.$queryRaw<{ ativo: boolean }[]>`
     SELECT ativo FROM clientes WHERE id = ${id}::uuid FOR UPDATE`;
   return linhas[0]?.ativo ?? false;
+}
+
+/** Trava o veículo e diz se ele tem OS em andamento. */
+async function travarVeiculo(tx: Prisma.TransactionClient, id: string): Promise<boolean> {
+  await tx.$queryRaw`SELECT id FROM veiculos WHERE id = ${id}::uuid FOR UPDATE`;
+  const osAtivas = await tx.ordemServico.count({
+    where: { veiculoId: id, status: { notIn: ['ENTREGUE', 'CANCELADA'] } },
+  });
+  return osAtivas > 0;
 }
 
 export function criarRepositorioPrisma(cliente: () => PrismaClient): RepositorioVeiculos {
@@ -98,15 +107,15 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
     transferir: (id, clienteId, validar) =>
       cliente().$transaction(async (tx) => {
         const clienteAtivo = await travarCliente(tx, clienteId);
-        await tx.$queryRaw`SELECT id FROM veiculos WHERE id = ${id}::uuid FOR UPDATE`;
-        const osAtivas = await tx.ordemServico.count({
-          where: { veiculoId: id, status: { notIn: ['ENTREGUE', 'CANCELADA'] } },
-        });
-        validar({ clienteAtivo, veiculoComOsAtiva: osAtivas > 0 });
+        validar({ clienteAtivo, veiculoComOsAtiva: await travarVeiculo(tx, id) });
         return tx.veiculo.update({ where: { id }, data: { clienteId } });
       }),
 
-    inativar: (id) => cliente().veiculo.update({ where: { id }, data: { ativo: false } }),
+    inativar: (id, validar) =>
+      cliente().$transaction(async (tx) => {
+        validar(await travarVeiculo(tx, id));
+        return tx.veiculo.update({ where: { id }, data: { ativo: false } });
+      }),
 
     ativar: (id) => cliente().veiculo.update({ where: { id }, data: { ativo: true } }),
   };

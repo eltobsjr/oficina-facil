@@ -73,7 +73,11 @@ class OsDetalhePage extends ConsumerWidget {
                             os.diagnosticoFinalizado
                                 ? 'Diagnóstico'
                                 : 'Rascunho do diagnóstico',
-                            os.diagnostico!,
+                            [
+                              os.diagnostico!,
+                              for (final i in os.itensDoDiagnostico)
+                                '${i.quantidade} × ${i.descricao}',
+                            ].join('\n'),
                           ),
                         if (perfil == Perfil.mecanico &&
                             os.status == StatusOrdemServico.aberta)

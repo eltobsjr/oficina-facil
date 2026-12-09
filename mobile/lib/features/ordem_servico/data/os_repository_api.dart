@@ -31,6 +31,7 @@ class OsRepositoryApi implements OsRepository {
       modelo: veiculo['modelo'] as String,
       queixa: mapa['queixa'] as String?,
       diagnostico: diagnostico?['texto'] as String?,
+      itensDoDiagnostico: _itens(diagnostico?['itens'] as List?),
       diagnosticoFinalizado: diagnostico?['finalizado'] as bool? ?? false,
       quilometragemEntrada: mapa['quilometragemEntrada'] as int?,
       orcamento: orcamento == null ? null : _orcamento(orcamento),
@@ -39,17 +40,24 @@ class OsRepositoryApi implements OsRepository {
 
   static Orcamento _orcamento(Map<String, dynamic> mapa) => Orcamento(
     descontoCentavos: mapa['descontoCentavos'] as int,
-    itens: [
-      for (final item in mapa['itens'] as List)
-        ItemDoOrcamento(
-          tipo: TipoDeItem.fromApi(item['tipo'] as String),
-          id: item['id'] as String,
-          descricao: item['descricao'] as String,
-          quantidade: item['quantidade'] as int,
-          valorUnitarioCentavos: item['valorUnitarioCentavos'] as int,
-        ),
-    ],
+    itens: _itens(mapa['itens'] as List),
   );
+
+  static List<ItemDoOrcamento> _itens(List? itens) => [
+    for (final item in itens ?? const [])
+      ItemDoOrcamento(
+        tipo: TipoDeItem.fromApi(item['tipo'] as String),
+        id: item['id'] as String,
+        descricao: item['descricao'] as String,
+        quantidade: item['quantidade'] as int,
+        valorUnitarioCentavos: item['valorUnitarioCentavos'] as int,
+      ),
+  ];
+
+  static List<Map<String, Object>> _pedidos(List<ItemDoOrcamento> itens) => [
+    for (final i in itens)
+      {'tipo': i.tipo.toApi(), 'id': i.id, 'quantidade': i.quantidade},
+  ];
 
   @override
   Future<PaginaDeOs> listar({required int pagina}) async {
@@ -105,12 +113,13 @@ class OsRepositoryApi implements OsRepository {
   Future<OrdemServico> diagnosticar(
     String osId,
     String texto, {
+    List<ItemDoOrcamento> itens = const [],
     required bool rascunho,
   }) async => ordem(
     await _api.chamar(
       rascunho ? 'PUT' : 'POST',
       '/os/$osId/diagnostico${rascunho ? '/rascunho' : ''}',
-      corpo: {'texto': texto},
+      corpo: {'texto': texto, 'itens': _pedidos(itens)},
     ),
   );
 
@@ -121,10 +130,7 @@ class OsRepositoryApi implements OsRepository {
       '/os/$osId/orcamento',
       corpo: {
         'descontoCentavos': orcamento.descontoCentavos,
-        'itens': [
-          for (final i in orcamento.itens)
-            {'tipo': i.tipo.toApi(), 'id': i.id, 'quantidade': i.quantidade},
-        ],
+        'itens': _pedidos(orcamento.itens),
       },
     ),
   );

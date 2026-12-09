@@ -114,7 +114,7 @@ registrarRota(osRouter, {
     ...respostasComuns,
   },
   handler: async ({ params, body, res }) => ({
-    corpo: await servico().diagnosticar(params.id, body.texto, usuarioDe(res).id, true),
+    corpo: await servico().diagnosticar(params.id, body, usuarioDe(res).id, true),
   }),
 });
 
@@ -135,7 +135,7 @@ registrarRota(osRouter, {
     ...respostasComuns,
   },
   handler: async ({ params, body, res }) => ({
-    corpo: await servico().diagnosticar(params.id, body.texto, usuarioDe(res).id, false),
+    corpo: await servico().diagnosticar(params.id, body, usuarioDe(res).id, false),
   }),
 });
 

@@ -93,6 +93,9 @@ erDiagram
   perfis ||--o{ ordens_servico : "abre"
   ordens_servico ||--o| diagnosticos : "tem"
   ordens_servico ||--o| orcamentos : "tem"
+  diagnosticos ||--o{ itens_diagnostico : "lista"
+  servicos ||--o{ itens_diagnostico : "indicado"
+  pecas ||--o{ itens_diagnostico : "indicada"
   orcamentos ||--|{ itens_orcamento : "contém"
   orcamentos ||--o{ autorizacoes_desconto : "pode ter"
   servicos ||--o{ itens_orcamento : "compõe"
@@ -126,6 +129,14 @@ erDiagram
     boolean finalizado "false = rascunho"
     uuid mecanico_id FK
     timestamptz atualizado_em
+  }
+  itens_diagnostico {
+    uuid id PK
+    uuid diagnostico_id FK
+    tipo_item_enum tipo "SERVICO ou PECA"
+    uuid servico_id FK
+    uuid peca_id FK
+    int quantidade
   }
   orcamentos {
     uuid id PK
@@ -260,6 +271,7 @@ erDiagram
 | `movimentacoes_estoque` | Razão do estoque: toda entrada, baixa e estorno. O `saldo` em `pecas` é consequência | UC13, UC17, UC18 |
 | `ordens_servico` | A OS e seu estado atual | UC07 a UC17 |
 | `diagnosticos` | Parecer do mecânico (um por OS); `finalizado = false` é rascunho | UC08 |
+| `itens_diagnostico` | Serviços e peças que o mecânico indica, sem preço | UC08 |
 | `orcamentos` e `itens_orcamento` | Valores da OS; itens guardam o preço do momento | UC09 |
 | `autorizacoes_desconto` | Pedido e decisão de desconto acima de 10%; perde a validade se o subtotal ou o desconto mudar | UC10 |
 | `aprovacoes` | Resposta do cliente (aprova ou recusa) | UC11 |

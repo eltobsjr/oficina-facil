@@ -59,7 +59,7 @@ sequenceDiagram
 | Requisitos | RF08 |
 | Ator | Mecânico |
 | Regras de negócio | RN01 |
-| Tabelas | diagnosticos, ordens_servico, historico_transicoes |
+| Tabelas | diagnosticos, itens_diagnostico, ordens_servico, historico_transicoes |
 | Especificação | [[Casos de uso]], [[Histórias de usuário]], [[Requisitos]], [[Modelo de dados]] |
 
 ## Critérios de aceitação
@@ -70,6 +70,7 @@ sequenceDiagram
 | CA02 | OS fora de `ABERTA` não aceita diagnóstico e mostra o estado atual | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA03 | Diagnóstico vazio é recusado | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA04 | Salvar rascunho sem mudar o estado da OS ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | Além do texto, o mecânico pode listar os serviços e peças necessários, com quantidade; o atendente pode levá-los para o orçamento | ✅ Concluído (testes automatizados e integração, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -99,6 +100,9 @@ As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
 
 ## Notas de implementação
 
+Decisões do usuário em 2026-12-08: o diagnóstico tem texto (obrigatório) e lista de itens (opcional); depois de diagnosticada, a OS sai da fila do mecânico; o preço do item do orçamento é o de quando ele entrou.
+
+- ⚠️ No orçamento ainda vazio, o botão "Usar itens do diagnóstico" copia a lista, com o preço atual do catálogo.
 - ⚠️ O rascunho só é aceito com a OS `ABERTA` e só o mecânico o vê; os outros perfis veem o diagnóstico finalizado.
-- ⚠️ Registrado o diagnóstico, a OS sai da fila do mecânico (`DIAGNOSTICADA` não está na fila).
+- Registrado o diagnóstico, a OS sai da fila do mecânico (`DIAGNOSTICADA` não está na fila).
 - As mudanças de estado passam por `backend/src/modules/os/transicoes.ts`, com a OS travada na transação.

@@ -171,8 +171,8 @@ describe.skipIf(!urlApi || !urlDireta)(
       const os = await abrirOs(c.id, v.id, 2000);
       const servico = criarServicoOs({ repo: ordens, agora: () => new Date() });
       const r = await Promise.allSettled([
-        servico.diagnosticar(os.id, 'Um', usuarioId, true),
-        servico.diagnosticar(os.id, 'Dois', usuarioId, true),
+        servico.diagnosticar(os.id, { texto: 'Um' }, usuarioId, true),
+        servico.diagnosticar(os.id, { texto: 'Dois' }, usuarioId, true),
       ]);
       expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
       const historico = await direto.query(
@@ -194,7 +194,6 @@ describe.skipIf(!urlApi || !urlDireta)(
       const v = await novoVeiculo(c.id, `SSS${sufixo.slice(0, 4)}`);
       const os = await abrirOs(c.id, v.id, 2000);
       const servico = criarServicoOs({ repo: ordens, agora: () => new Date() });
-      await servico.diagnosticar(os.id, 'Revisar', usuarioId, true);
 
       const catalogo = await direto.query<{ id: string }>(
         'SELECT id FROM servicos WHERE ativo LIMIT 1',
@@ -203,6 +202,18 @@ describe.skipIf(!urlApi || !urlDireta)(
         itens: [{ tipo: 'SERVICO' as const, id: catalogo.rows[0]!.id, quantidade: 2 }],
         descontoCentavos: 0,
       };
+      const diagnosticada = await servico.diagnosticar(
+        os.id,
+        { texto: 'Revisar', itens: dados.itens },
+        usuarioId,
+        true,
+      );
+      expect(diagnosticada.diagnostico?.itens).toHaveLength(1);
+      await expect(
+        veiculos.inativar(v.id, (comOsAtiva) => {
+          if (comOsAtiva) throw new Error('com OS ativa');
+        }),
+      ).rejects.toThrow('com OS ativa');
       await servico.orcar(os.id, dados, 'ATENDENTE');
       const salvo = await servico.orcar(os.id, dados, 'ATENDENTE');
       expect(salvo.orcamento?.itens).toHaveLength(1);

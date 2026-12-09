@@ -242,7 +242,8 @@ export class VeiculosEmMemoria implements RepositorioVeiculos {
     return this.mudar(id, { clienteId });
   }
 
-  async inativar(id: string) {
+  async inativar(id: string, validar: (comOsAtiva: boolean) => void) {
+    validar(this.comOsAtiva.has(id));
     return this.mudar(id, { ativo: false });
   }
 
@@ -439,11 +440,18 @@ export class OsEmMemoria implements RepositorioOs {
 
   async diagnosticar(g: GravacaoDeDiagnostico, validar: ValidacaoDeEstado) {
     const atual = this.dados.get(g.osId);
-    validar(atual?.status ?? null);
+    validar(atual?.status ?? null, this.catalogo);
     const nova: OsRegistro = {
       ...atual!,
       status: g.finalizar ? 'DIAGNOSTICADA' : atual!.status,
-      diagnostico: { texto: g.texto, finalizado: g.finalizar },
+      diagnostico: {
+        texto: g.texto,
+        finalizado: g.finalizar,
+        itens: g.itens.map((i) => {
+          const c = this.catalogo.find((x) => x.tipo === i.tipo && x.id === i.id)!;
+          return { ...i, descricao: c.descricao, valorUnitarioCentavos: c.valorCentavos };
+        }),
+      },
     };
     this.dados.set(nova.id, nova);
     if (g.finalizar) {

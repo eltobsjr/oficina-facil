@@ -68,13 +68,20 @@ export interface DependenciasOs {
 }
 
 export function criarServicoOs({ repo, agora }: DependenciasOs) {
-  async function diagnosticar(osId: string, texto: string, mecanicoId: string, finalizar: boolean) {
+  async function diagnosticar(
+    osId: string,
+    { texto, itens = [] }: { texto: string; itens?: ItemPedido[] },
+    mecanicoId: string,
+    finalizar: boolean,
+  ) {
     const os = await repo.diagnosticar(
-      { osId, texto, mecanicoId, finalizar, agora: agora() },
-      (estado) => {
+      { osId, texto, itens, mecanicoId, finalizar, agora: agora() },
+      (estado, catalogo) => {
         if (!estado) throw new NaoEncontrado('Ordem de serviço');
         // O rascunho vale nas mesmas condições do registro final.
         exigirTransicao(estado, 'DIAGNOSTICADA');
+        // Item indicado precisa existir e estar ativo, como no orçamento.
+        montarOrcamento(itens, 0, [], catalogo);
       },
     );
     return paraDetalhe(os, 'MECANICO');

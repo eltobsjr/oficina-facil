@@ -13,7 +13,7 @@ import '../../../../core/widgets/tela_com_sub_barra.dart';
 import '../../domain/entities/orcamento.dart';
 import '../../domain/entities/ordem_servico.dart';
 import '../providers/os_providers.dart';
-import '../widgets/seletor_de_item.dart';
+import '../widgets/itens_editaveis.dart';
 
 /// T17: o atendente monta o orçamento e o confirma.
 class OrcamentoPage extends ConsumerWidget {
@@ -51,9 +51,6 @@ class _FormularioState extends ConsumerState<_Formulario>
     text: formatarCentavos(widget.os.orcamento?.descontoCentavos ?? 0),
   );
 
-  /// Saldo das peças escolhidas nesta tela, para avisar sem impedir (a peça pode ser comprada).
-  final _saldos = <String, int>{};
-
   Orcamento get _orcamento => Orcamento(
     itens: _itens,
     descontoCentavos: centavosDoTexto(_desconto.text) ?? 0,
@@ -65,51 +62,9 @@ class _FormularioState extends ConsumerState<_Formulario>
     super.dispose();
   }
 
-  Future<void> _adicionar(TipoDeItem tipo) async {
-    final opcao = await showDialog<OpcaoDeItem>(
-      context: context,
-      builder: (contexto) => AlertDialog(
-        title: Text(
-          tipo == TipoDeItem.servico ? 'Adicionar serviço' : 'Adicionar peça',
-        ),
-        content: SizedBox(
-          width: 480,
-          child: SeletorDeItem(
-            tipo: tipo,
-            aoSelecionar: (o) => Navigator.of(contexto).pop(o),
-          ),
-        ),
-        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        actions: [
-          OutlinedButton(
-            onPressed: () => Navigator.of(contexto).pop(),
-            child: const Text('Cancelar'),
-          ),
-        ],
-      ),
-    );
-    if (opcao == null || !mounted) return;
-    setState(() {
-      erroGeral = null;
-      final saldo = opcao.saldo;
-      if (saldo != null) _saldos[opcao.item.id] = saldo;
-      final i = _itens.indexWhere(
-        (x) => x.tipo == opcao.item.tipo && x.id == opcao.item.id,
-      );
-      if (i < 0) {
-        _itens = [..._itens, opcao.item];
-      } else {
-        _itens[i] = _itens[i].comQuantidade(_itens[i].quantidade + 1);
-      }
-    });
-  }
-
-  void _mudarQuantidade(int indice, int quantidade) => setState(() {
-    if (quantidade < 1) {
-      _itens = [..._itens]..removeAt(indice);
-    } else {
-      _itens[indice] = _itens[indice].comQuantidade(quantidade);
-    }
+  void _definirItens(List<ItemDoOrcamento> itens) => setState(() {
+    erroGeral = null;
+    _itens = itens;
   });
 
   Future<void> _gravar({required bool confirmar}) async {
@@ -145,19 +100,17 @@ class _FormularioState extends ConsumerState<_Formulario>
         chave: _chave,
         campos: [
           Text('Diagnóstico: ${os.diagnostico ?? ''}'),
-          for (final (indice, item) in _itens.indexed)
-            _LinhaDeItem(
-              item: item,
-              saldo: _saldos[item.id],
-              aoMudar: salvando ? null : (q) => _mudarQuantidade(indice, q),
+          if (_itens.isEmpty && os.itensDoDiagnostico.isNotEmpty)
+            OutlinedButton(
+              onPressed: salvando
+                  ? null
+                  : () => _definirItens([...os.itensDoDiagnostico]),
+              child: const Text('Usar itens do diagnóstico'),
             ),
-          OutlinedButton(
-            onPressed: salvando ? null : () => _adicionar(TipoDeItem.servico),
-            child: const Text('Adicionar serviço'),
-          ),
-          OutlinedButton(
-            onPressed: salvando ? null : () => _adicionar(TipoDeItem.peca),
-            child: const Text('Adicionar peça'),
+          ItensEditaveis(
+            itens: _itens,
+            enabled: !salvando,
+            aoMudar: _definirItens,
           ),
           ListenableBuilder(
             listenable: _desconto,
@@ -206,55 +159,6 @@ class _FormularioState extends ConsumerState<_Formulario>
           ),
         ],
       ),
-    );
-  }
-}
-
-class _LinhaDeItem extends StatelessWidget {
-  const _LinhaDeItem({required this.item, this.saldo, this.aoMudar});
-
-  final ItemDoOrcamento item;
-  final int? saldo;
-  final ValueChanged<int>? aoMudar;
-
-  @override
-  Widget build(BuildContext context) {
-    final textos = Theme.of(context).textTheme;
-    final mudar = aoMudar;
-    final emEstoque = saldo;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(item.descricao, style: textos.titleSmall),
-              Text(
-                '${item.quantidade} × '
-                '${formatarReais(item.valorUnitarioCentavos)}',
-                style: textos.bodySmall,
-              ),
-              if (emEstoque != null && emEstoque < item.quantidade)
-                Text(
-                  'Saldo insuficiente ($emEstoque em estoque).',
-                  style: textos.bodySmall,
-                ),
-            ],
-          ),
-        ),
-        IconButton(
-          tooltip: 'Diminuir ${item.descricao}',
-          onPressed: mudar == null ? null : () => mudar(item.quantidade - 1),
-          icon: Icon(
-            item.quantidade == 1 ? Icons.delete_outline : Icons.remove,
-          ),
-        ),
-        IconButton(
-          tooltip: 'Aumentar ${item.descricao}',
-          onPressed: mudar == null ? null : () => mudar(item.quantidade + 1),
-          icon: const Icon(Icons.add),
-        ),
-      ],
     );
   }
 }

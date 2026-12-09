@@ -193,6 +193,25 @@ describe('diagnóstico (008)', () => {
     expect(doAtendente.corpo).toMatchObject({ diagnostico: null });
   });
 
+  it('CA05: guarda os itens indicados e recusa item inexistente', async () => {
+    const id = '5b1e9c3a-2f4d-4e8a-9c1b-7a6d0e2f4b93';
+    ordens.catalogo = [
+      { tipo: 'PECA', id, descricao: 'Pastilha', valorCentavos: 5000, ativo: true },
+    ];
+    const { corpo } = await abrir();
+    const itens = [{ tipo: 'PECA', id, quantidade: 2 }];
+    const invalido = await chamar('mecanico', 'POST', caminho(corpo.id), {
+      ...texto,
+      itens: [{ ...itens[0], tipo: 'SERVICO' }],
+    });
+    expect(invalido.status).toBe(404);
+    const r = await chamar('mecanico', 'POST', caminho(corpo.id), { ...texto, itens });
+    expect(r.corpo).toMatchObject({
+      diagnostico: { itens: [{ ...itens[0], descricao: 'Pastilha' }] },
+    });
+    ordens.catalogo = [];
+  });
+
   it.each(['atendente', 'gerente', 'almoxarife'])('%s não diagnostica', async (quem) => {
     const { corpo } = await abrir();
     expect((await chamar(quem, 'POST', caminho(corpo.id), texto)).status).toBe(403);

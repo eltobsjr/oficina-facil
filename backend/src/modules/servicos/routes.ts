@@ -41,10 +41,10 @@ registrarRota(servicosRouter, {
   caminho: '/servicos',
   resumo: 'Lista serviços',
   descricao:
-    'Busca por código ou descrição, paginada. O atendente vê só os ativos; o gerente vê todos e pode filtrar por `ativo`.',
+    'Busca por código ou descrição, paginada. Atendente e mecânico veem só os ativos; o gerente vê todos e pode filtrar por `ativo`.',
   tags: ['servicos'],
   seguranca: 'bearer',
-  middlewares: [autenticar, exigirPerfis('ATENDENTE', 'GERENTE')],
+  middlewares: [autenticar, exigirPerfis('ATENDENTE', 'MECANICO', 'GERENTE')],
   query: ListaServicosQuerySchema,
   respostas: { 200: { descricao: 'Serviços', schema: ListaServicosSchema }, ...respostasComuns },
   handler: async ({ query, res }) => {

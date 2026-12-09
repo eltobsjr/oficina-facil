@@ -14,6 +14,7 @@ abstract interface class OsRepository {
   Future<OrdemServico> diagnosticar(
     String osId,
     String texto, {
+    List<ItemDoOrcamento> itens,
     required bool rascunho,
   });
 

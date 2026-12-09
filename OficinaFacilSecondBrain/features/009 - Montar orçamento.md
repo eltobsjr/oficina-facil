@@ -103,7 +103,7 @@ As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
 
 Valores em centavos (inteiro). "Acima de 10%" é estritamente maior: `desconto*100 > subtotal*10`. Desconto vale para o orçamento inteiro e não pode passar do subtotal.
 
-- ⚠️ O preço do item é fixado quando ele entra no orçamento; regravar mantém esse valor.
+- O preço do item é fixado quando ele entra no orçamento; regravar mantém esse valor.
 - ⚠️ Serviço ou peça inativa não entra como item novo; o que já estava no orçamento permanece.
 - ⚠️ "Confirmar orçamento" grava e confirma. Se a confirmação for recusada, o rascunho fica salvo.
 - Limitação (CA05): o aviso de saldo aparece para a peça adicionada na tela, não para as de um rascunho reaberto.

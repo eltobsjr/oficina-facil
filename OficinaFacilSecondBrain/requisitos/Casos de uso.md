@@ -73,7 +73,7 @@ O glossário completo (OS ativa, fila do mecânico, razão do estoque, "não dev
 | UC18 | Dar entrada no estoque ⚠️ | | | ✔ | |
 | UC19 | Ver faturamento ⚠️ | | | | ✔ |
 
-**Leituras auxiliares** (não são casos de uso, mas decorrem deles): o Atendente lista serviços e peças ao montar o orçamento (UC09); o Mecânico lista peças ao lançar peças usadas (UC13); o Almoxarife lista peças (UC04). Todo perfil lê os próprios avisos. Fora isso vale a RN09.
+**Leituras auxiliares** (não são casos de uso, mas decorrem deles): o Atendente lista serviços e peças ao montar o orçamento (UC09); o Mecânico lista serviços e peças ao diagnosticar (UC08); o Mecânico lista peças ao lançar peças usadas (UC13); o Almoxarife lista peças (UC04). Todo perfil lê os próprios avisos. Fora isso vale a RN09.
 
 ## 3. Diagrama geral
 

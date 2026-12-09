@@ -74,6 +74,7 @@ sequenceDiagram
 | CA07 | Cadastrar veículo ou transferir para cliente inativo é recusado (409) | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA08 | Reativar um veículo inativo (`POST /veiculos/:id/ativar`) | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA09 | A edição do veículo abre em `/clientes/:id/veiculos/:veiculoId` | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA10 | Inativar veículo com OS ativa é recusado (409) | ✅ Concluído (testes automatizados e integração, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

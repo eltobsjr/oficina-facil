@@ -8,10 +8,12 @@ OrdemServico ordem(
   int numero = 7,
   String? documento,
   StatusOrdemServico status = StatusOrdemServico.aberta,
+  List<ItemDoOrcamento> itensDoDiagnostico = const [],
 }) => OrdemServico(
   id: id,
   numero: numero,
   status: status,
+  itensDoDiagnostico: itensDoDiagnostico,
   abertaEm: DateTime.utc(2026, 12, 8, 12),
   clienteNome: 'Ana Lima',
   clienteDocumento: documento,
@@ -29,6 +31,7 @@ class OsFalso implements OsRepository {
   final List<OrdemServico> ordens;
   final aberturas = <DadosDaAbertura>[];
   final diagnosticos = <(String, String, bool)>[];
+  final itensDiagnosticados = <List<ItemDoOrcamento>>[];
   final orcamentos = <Orcamento>[];
   final confirmados = <String>[];
   Object? falharNaProxima;
@@ -58,9 +61,11 @@ class OsFalso implements OsRepository {
   Future<OrdemServico> diagnosticar(
     String osId,
     String texto, {
+    List<ItemDoOrcamento> itens = const [],
     required bool rascunho,
   }) async {
     diagnosticos.add((osId, texto, rascunho));
+    itensDiagnosticados.add(itens);
     return detalhar(osId);
   }
 
