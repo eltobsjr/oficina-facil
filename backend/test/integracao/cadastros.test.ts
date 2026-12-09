@@ -254,21 +254,29 @@ describe.skipIf(!urlApi || !urlDireta)(
 
       const atendente = { id: usuarioId, perfil: 'ATENDENTE' as const };
       await servico.revisarOrcamento(os.id, atendente);
-      await servico.confirmarOrcamento(os.id, atendente);
+      const respondivel = await servico.confirmarOrcamento(os.id, atendente);
       await servico.responderOrcamento(
         os.id,
-        { resultado: 'APROVADA', canal: 'BALCAO' },
+        {
+          resultado: 'APROVADA',
+          canal: 'BALCAO',
+          totalCentavos: respondivel.orcamento!.totalCentavos,
+        },
         atendente,
       );
       await servico.iniciarExecucao(os.id, usuarioId);
       await servico.anotar(os.id, 'Desmontado', usuarioId);
       const pedido2 = await servico.pedirComplemento(os.id, { texto: 'Extra', itens: dados.itens });
       const complemento = pedido2.complementos[0]!;
-      await servico.revisarComplemento(os.id, complemento.id, dados, 'ATENDENTE');
+      const revisado = await servico.revisarComplemento(os.id, complemento.id, dados, 'ATENDENTE');
       const respondida = await servico.responderComplemento(
         os.id,
         complemento.id,
-        { resultado: 'APROVADA', canal: 'TELEFONE' },
+        {
+          resultado: 'APROVADA',
+          canal: 'TELEFONE',
+          totalCentavos: revisado.complementos[0]!.totalCentavos,
+        },
         atendente,
       );
       expect(respondida.status).toBe('EM_EXECUCAO');

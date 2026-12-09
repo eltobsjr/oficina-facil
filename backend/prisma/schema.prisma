@@ -335,6 +335,7 @@ model Orcamento {
   os           OrdemServico          @relation(fields: [osId], references: [id])
   itens        ItemOrcamento[]
   autorizacoes AutorizacaoDesconto[]
+  aprovacoes   Aprovacao[]
 
   @@unique([osId, numero])
   @@map("orcamentos")
@@ -382,8 +383,9 @@ model AutorizacaoDesconto {
 }
 
 model Aprovacao {
-  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  osId      String             @map("os_id") @db.Uuid
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  osId        String             @map("os_id") @db.Uuid
+  orcamentoId String             @map("orcamento_id") @db.Uuid
   resultado ResultadoAprovacao
   canal     CanalAprovacao
   motivo    String?
@@ -391,7 +393,8 @@ model Aprovacao {
   criadoEm  DateTime           @default(now()) @map("criado_em") @db.Timestamptz()
 
   os      OrdemServico  @relation(fields: [osId], references: [id])
-  usuario PerfilUsuario @relation(fields: [usuarioId], references: [usuarioId])
+  usuario   PerfilUsuario @relation(fields: [usuarioId], references: [usuarioId])
+  orcamento Orcamento     @relation(fields: [orcamentoId], references: [id])
 
   @@index([osId])
   @@map("aprovacoes")

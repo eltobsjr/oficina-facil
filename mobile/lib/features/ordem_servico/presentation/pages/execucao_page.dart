@@ -62,8 +62,9 @@ class _FormularioState extends ConsumerState<_Formulario>
   /// Executa [acao], recarrega a OS e avisa com [mensagem].
   Future<bool> _fazer(Future<void> Function() acao, String mensagem) async {
     final ok = await executar(acao);
-    if (!ok || !mounted) return false;
+    if (!mounted) return false;
     ref.invalidate(osDetalheProvider(widget.os.id));
+    if (!ok) return false;
     ref.invalidate(osListaProvider);
     mostrar(mensagem);
     return true;

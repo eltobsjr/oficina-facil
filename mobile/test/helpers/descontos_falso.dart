@@ -2,17 +2,19 @@ import 'package:oficina_facil/features/descontos/domain/entities/solicitacao_de_
 import 'package:oficina_facil/features/descontos/domain/repositories/descontos_repository.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 
-SolicitacaoDeDesconto solicitacao(String id) => SolicitacaoDeDesconto(
-  id: id,
-  osId: 'o1',
-  osNumero: 7,
-  atendenteNome: 'Ana Atendente',
-  status: StatusDaAutorizacao.pendente,
-  subtotalCentavos: 10000,
-  descontoSolicitadoCentavos: 2000,
-  decidivel: true,
-  criadoEm: DateTime.utc(2026, 12, 8, 12),
-);
+SolicitacaoDeDesconto solicitacao(String id, {int complementoNumero = 0}) =>
+    SolicitacaoDeDesconto(
+      id: id,
+      osId: 'o1',
+      osNumero: 7,
+      complementoNumero: complementoNumero,
+      atendenteNome: 'Ana Atendente',
+      status: StatusDaAutorizacao.pendente,
+      subtotalCentavos: 10000,
+      descontoSolicitadoCentavos: 2000,
+      decidivel: true,
+      criadoEm: DateTime.utc(2026, 12, 8, 12),
+    );
 
 class DescontosFalso implements DescontosRepository {
   DescontosFalso([this.pedidos = const []]);

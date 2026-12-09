@@ -87,6 +87,7 @@ export interface SolicitacaoRegistro extends Solicitacao {
   osId: string;
   osNumero: number;
   atendenteNome: string;
+  complementoNumero: number;
   criadoEm: Date;
   orcamento: Orcamento;
   /** O orçamento do pedido ainda pode mudar (OS e complemento no estado certo). */
@@ -96,6 +97,7 @@ export interface SolicitacaoRegistro extends Solicitacao {
 export interface RespostaDoCliente {
   resultado: 'APROVADA' | 'RECUSADA';
   canal: 'BALCAO' | 'TELEFONE';
+  totalCentavos: number;
   motivo?: string | undefined;
 }
 
@@ -149,7 +151,7 @@ export interface RepositorioOs {
     resposta: RespostaDoCliente,
     usuarioId: string,
     agora: Date,
-    validar: (estado: StatusOs | null) => void,
+    validar: (estado: StatusOs | null, totalCentavos: number | null) => void,
   ): Promise<OsRegistro>;
   /** Reabre o orçamento: a OS volta a `DIAGNOSTICADA`. */
   revisarOrcamento(
@@ -255,6 +257,19 @@ function paraOrcamento(o: LinhaDeOrcamento | null): Orcamento | null {
   };
 }
 
+async function registrarResposta(
+  tx: Prisma.TransactionClient,
+  osId: string,
+  orcamentoId: string,
+  { resultado, canal, motivo }: RespostaDoCliente,
+  usuarioId: string,
+  criadoEm: Date,
+) {
+  await tx.aprovacao.create({
+    data: { osId, orcamentoId, resultado, canal, motivo: motivo ?? null, usuarioId, criadoEm },
+  });
+}
+
 const COM_ORCAMENTO_E_OS = {
   orcamento: { include: { itens: true, os: true } },
   atendente: { select: { nome: true } },
@@ -272,6 +287,7 @@ function paraSolicitacao(
         ? a.orcamento.os.status === 'DIAGNOSTICADA'
         : a.orcamento.situacao === 'PEDIDO' && a.orcamento.os.status === 'EM_EXECUCAO',
     atendenteNome: a.atendente.nome,
+    complementoNumero: a.orcamento.numero,
     orcamento: paraOrcamento(a.orcamento)!,
   };
 }
@@ -564,10 +580,12 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
 
     responderOrcamento: (osId, resposta, usuarioId, agora, validar) =>
       cliente().$transaction(async (tx) => {
-        validar(await travarOs(tx, osId));
-        await tx.aprovacao.create({
-          data: { osId, ...resposta, motivo: resposta.motivo ?? null, usuarioId, criadoEm: agora },
+        const estado = await travarOs(tx, osId);
+        const principal = await tx.orcamento.findUnique({
+          where: { osId_numero: { osId, numero: 0 } },
         });
+        validar(estado, principal?.totalCentavos ?? null);
+        await registrarResposta(tx, osId, principal!.id, resposta, usuarioId, agora);
         const para = resposta.resultado === 'APROVADA' ? 'APROVADA' : 'CANCELADA';
         await mudarEstado(tx, osId, 'AGUARDANDO_APROVACAO', para, usuarioId, agora);
         return paraRegistro(await lerOs(tx, osId));
@@ -656,9 +674,7 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
             confirmadoEm: aprovado ? agora : null,
           },
         });
-        await tx.aprovacao.create({
-          data: { osId, ...resposta, motivo: resposta.motivo ?? null, usuarioId, criadoEm: agora },
-        });
+        await registrarResposta(tx, osId, complementoId, resposta, usuarioId, agora);
         return paraRegistro(await lerOs(tx, osId));
       }),
 

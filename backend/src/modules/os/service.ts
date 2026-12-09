@@ -87,12 +87,23 @@ export interface DependenciasOs {
   agora: () => Date;
 }
 
+/** Impede responder por um valor que outra pessoa já mudou. */
+function exigirTotalVisto(resposta: RespostaDoCliente, atual: number | null) {
+  if (resposta.totalCentavos !== atual) {
+    throw new RegraDeNegocio(
+      'orcamento_alterado',
+      'O orçamento mudou. Confira o novo total com o cliente.',
+    );
+  }
+}
+
 function paraSolicitacaoResposta(s: SolicitacaoRegistro) {
   return {
     id: s.id,
     osId: s.osId,
     osNumero: s.osNumero,
     atendenteNome: s.atendenteNome,
+    complementoNumero: s.complementoNumero,
     status: s.status as 'PENDENTE' | 'APROVADA' | 'RECUSADA',
     subtotalCentavos: s.subtotalCentavosRef,
     descontoSolicitadoCentavos: s.descontoSolicitadoCentavos,
@@ -198,6 +209,7 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
         ({ estado, complemento, autorizacoes }) => {
           exigirExecucao(estado);
           const pendente = exigirPendente(complemento);
+          exigirTotalVisto(resposta, pendente.totalCentavos);
           // Só a aprovação precisa do desconto autorizado: recusar sempre pode.
           if (resposta.resultado === 'APROVADA') validarConfirmacao(pendente, autorizacoes);
         },
@@ -222,10 +234,17 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
       resposta: RespostaDoCliente,
       usuario: { id: string; perfil: Papel },
     ) {
-      const os = await repo.responderOrcamento(osId, resposta, usuario.id, agora(), (estado) => {
-        if (!estado) throw new NaoEncontrado('Ordem de serviço');
-        exigirEstado(estado, 'AGUARDANDO_APROVACAO');
-      });
+      const os = await repo.responderOrcamento(
+        osId,
+        resposta,
+        usuario.id,
+        agora(),
+        (estado, totalCentavos) => {
+          if (!estado) throw new NaoEncontrado('Ordem de serviço');
+          exigirEstado(estado, 'AGUARDANDO_APROVACAO');
+          exigirTotalVisto(resposta, totalCentavos);
+        },
+      );
       return paraDetalhe(os, usuario.perfil);
     },
 

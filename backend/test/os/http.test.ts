@@ -382,6 +382,7 @@ describe('autorização de desconto (010)', () => {
 
 describe('resposta do cliente (011)', () => {
   const servicoId = '7f0c2f4e-1d2a-4a53-9a55-0d6f1c2b3a41';
+  const total = 10000;
   const orcamento = {
     itens: [{ tipo: 'SERVICO', id: servicoId, quantidade: 1 }],
     descontoCentavos: 0,
@@ -403,13 +404,15 @@ describe('resposta do cliente (011)', () => {
     return corpo.id;
   }
   const responder = (id: string, corpo: object, quem = 'atendente') =>
-    chamar(quem, 'POST', `/os/${id}/aprovacao`, corpo);
+    chamar(quem, 'POST', `/os/${id}/aprovacao`, { totalCentavos: total, ...corpo });
 
   it('CA01: aprovação leva a APROVADA com a forma de contato', async () => {
     const id = await aguardando();
     const r = await responder(id, { resultado: 'APROVADA', canal: 'TELEFONE' });
     expect([r.status, r.corpo.status]).toEqual([200, 'APROVADA']);
-    expect(ordens.respostas).toEqual([{ resultado: 'APROVADA', canal: 'TELEFONE' }]);
+    expect(ordens.respostas).toEqual([
+      { resultado: 'APROVADA', canal: 'TELEFONE', totalCentavos: total },
+    ]);
   });
 
   it('CA02: recusa exige motivo e cancela', async () => {
@@ -425,6 +428,12 @@ describe('resposta do cliente (011)', () => {
     expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'estado_invalido']);
     const d = await chamar('mecanico', 'POST', `/os/${id}/diagnostico`, { texto: 'Outro' });
     expect(d.status).toBe(409);
+  });
+
+  it('CA06: não aprova um total que já mudou', async () => {
+    const id = await aguardando();
+    const r = await responder(id, { resultado: 'APROVADA', canal: 'BALCAO', totalCentavos: 1 });
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'orcamento_alterado']);
   });
 
   it('CA05: a revisão reabre o orçamento', async () => {
@@ -464,6 +473,7 @@ describe('execução e complemento (012)', () => {
     await chamar('atendente', 'POST', `/os/${id}/aprovacao`, {
       resultado: 'APROVADA',
       canal: 'BALCAO',
+      totalCentavos: 10000,
     });
     return id;
   }
@@ -507,7 +517,12 @@ describe('execução e complemento (012)', () => {
     const base = `/os/${id}/complementos/${complemento!.id}`;
     await chamar('atendente', 'PUT', base, { itens, descontoCentavos: 5000 });
     const responder = (resultado: string, motivo?: string) =>
-      chamar('atendente', 'POST', `${base}/resposta`, { resultado, canal: 'BALCAO', motivo });
+      chamar('atendente', 'POST', `${base}/resposta`, {
+        resultado,
+        canal: 'BALCAO',
+        motivo,
+        totalCentavos: 5000,
+      });
     expect((await responder('APROVADA')).corpo.erro.codigo).toBe('desconto_sem_autorizacao');
 
     await chamar('atendente', 'POST', `${base}/solicitacao-desconto`);
@@ -535,6 +550,7 @@ describe('execução e complemento (012)', () => {
       {
         resultado: 'APROVADA',
         canal: 'BALCAO',
+        totalCentavos: 10000,
       },
     );
     expect(r.status).toBe(403);

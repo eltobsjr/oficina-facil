@@ -134,6 +134,11 @@ class OsFalso implements OsRepository {
 
   @override
   Future<OrdemServico> iniciarExecucao(String osId) async {
+    final falha = falharNaProxima;
+    if (falha != null) {
+      falharNaProxima = null;
+      throw falha;
+    }
     iniciadas.add(osId);
     return detalhar(osId);
   }

@@ -69,6 +69,7 @@ sequenceDiagram
 | CA05 | O mecânico pede um orçamento complementar (texto e itens); a OS continua `EM_EXECUCAO` e o atendente recebe aviso | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA06 | O atendente revisa itens e desconto do complemento (acima de 10% exige o gerente) e registra se o cliente aprovou ou recusou | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA07 | Só há um complemento pendente por OS; o mecânico vê a resposta na OS | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA08 | A resposta ao complemento também confere o total mostrado e fica ligada ao orçamento respondido | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

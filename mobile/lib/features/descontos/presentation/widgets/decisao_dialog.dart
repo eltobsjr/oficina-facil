@@ -43,7 +43,7 @@ class _DecisaoDialogState extends State<DecisaoDialog> {
   Widget build(BuildContext context) {
     final pedido = widget.pedido;
     return AlertDialog(
-      title: Text('Desconto da OS ${pedido.osNumero}'),
+      title: Text('Desconto · ${pedido.alvo}'),
       scrollable: true,
       content: SizedBox(
         width: 400,

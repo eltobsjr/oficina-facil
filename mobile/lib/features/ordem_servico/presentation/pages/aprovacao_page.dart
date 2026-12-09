@@ -55,8 +55,15 @@ class _FormularioState extends ConsumerState<_Formulario>
     super.dispose();
   }
 
+  int get _total =>
+      (widget.os.complementoPendente?.orcamento ?? widget.os.orcamento)
+          ?.totalCentavos ??
+      0;
+
   Future<void> _responder({required bool aprovada}) async {
     final motivo = _motivo.text.trim();
+    final complemento = widget.os.complementoPendente;
+    final total = _total;
     if (!aprovada) {
       if (motivo.isEmpty) {
         setState(() => erroGeral = 'Informe o motivo da recusa.');
@@ -65,7 +72,7 @@ class _FormularioState extends ConsumerState<_Formulario>
       final certeza = await confirmar(
         context,
         titulo: 'Registrar recusa?',
-        mensagem: widget.os.complementoPendente == null
+        mensagem: complemento == null
             ? 'A OS será cancelada.'
             : 'Só o complemento será descartado; a OS segue em execução.',
         rotuloConfirmar: 'Registrar recusa',
@@ -78,9 +85,9 @@ class _FormularioState extends ConsumerState<_Formulario>
     final resposta = RespostaDoCliente(
       aprovada: aprovada,
       contato: _contato,
+      totalCentavos: total,
       motivo: aprovada ? null : motivo,
     );
-    final complemento = widget.os.complementoPendente;
     final ok = await executar(() async {
       if (complemento == null) {
         await repo.responderOrcamento(id, resposta);
@@ -88,8 +95,9 @@ class _FormularioState extends ConsumerState<_Formulario>
         await repo.responderComplemento(id, complemento.id, resposta);
       }
     });
-    if (!ok || !mounted) return;
+    if (!mounted) return;
     ref.invalidate(osDetalheProvider(id));
+    if (!ok) return;
     ref.invalidate(osListaProvider);
     mostrar(aprovada ? 'Aprovação registrada.' : 'Recusa registrada.');
     context.go(AppRoutes.os(id));
@@ -99,7 +107,7 @@ class _FormularioState extends ConsumerState<_Formulario>
   Widget build(BuildContext context) {
     final os = widget.os;
     final complemento = os.complementoPendente;
-    final total = (complemento?.orcamento ?? os.orcamento)?.totalCentavos ?? 0;
+    final total = _total;
     return TelaComSubBarra(
       titulo: 'Resposta da OS ${os.numero}',
       aoVoltar: () => context.go(AppRoutes.os(os.id)),

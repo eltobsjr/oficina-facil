@@ -186,6 +186,7 @@ class OsRepositoryApi implements OsRepository {
   static Map<String, Object> _resposta(RespostaDoCliente r) => {
     'resultado': r.aprovada ? 'APROVADA' : 'RECUSADA',
     'canal': r.contato.toApi(),
+    'totalCentavos': r.totalCentavos,
     'motivo': ?r.motivo,
   };
 

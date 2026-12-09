@@ -95,7 +95,6 @@ String? _destino(Aviso aviso, Perfil perfil) {
   if (perfil == Perfil.almoxarife) return AppRoutes.pecas;
   final osId = aviso.osId;
   if (osId == null) return null;
-  return aviso.tipo == TipoDeAviso.descontoDecidido
-      ? AppRoutes.orcamento(osId)
-      : AppRoutes.os(osId);
+  // O detalhe oferece só o que ainda vale no estado atual da OS.
+  return AppRoutes.os(osId);
 }

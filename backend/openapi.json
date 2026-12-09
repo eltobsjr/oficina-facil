@@ -1103,6 +1103,9 @@
           "atendenteNome": {
             "type": "string"
           },
+          "complementoNumero": {
+            "type": "integer"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -1135,6 +1138,7 @@
           "osId",
           "osNumero",
           "atendenteNome",
+          "complementoNumero",
           "status",
           "subtotalCentavos",
           "descontoSolicitadoCentavos",
@@ -1175,6 +1179,10 @@
               "TELEFONE"
             ]
           },
+          "totalCentavos": {
+            "type": "integer",
+            "minimum": 0
+          },
           "motivo": {
             "type": "string",
             "minLength": 1,
@@ -1183,7 +1191,8 @@
         },
         "required": [
           "resultado",
-          "canal"
+          "canal",
+          "totalCentavos"
         ]
       },
       "NovaObservacao": {

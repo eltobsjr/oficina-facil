@@ -398,7 +398,7 @@ export class PecasEmMemoria implements RepositorioPecas {
 }
 
 /** OS em memória, apoiada nos mesmos clientes e veículos dos outros dublês. */
-type PedidoFalso = Omit<SolicitacaoRegistro, 'orcamento' | 'aberto'> & {
+type PedidoFalso = Omit<SolicitacaoRegistro, 'orcamento' | 'aberto' | 'complementoNumero'> & {
   complementoId?: string | undefined;
 };
 
@@ -491,10 +491,11 @@ export class OsEmMemoria implements RepositorioOs {
     resposta: RespostaDoCliente,
     usuarioId: string,
     _agora: Date,
-    validar: (estado: OsRegistro['status'] | null) => void,
+    validar: (estado: OsRegistro['status'] | null, totalCentavos: number | null) => void,
   ) {
     const para = resposta.resultado === 'APROVADA' ? 'APROVADA' : 'CANCELADA';
-    const nova = this.mudar(osId, para, usuarioId, validar);
+    const total = this.dados.get(osId)?.orcamento?.totalCentavos ?? null;
+    const nova = this.mudar(osId, para, usuarioId, (estado) => validar(estado, total));
     this.respostas.push(resposta);
     return nova;
   }
@@ -519,7 +520,7 @@ export class OsEmMemoria implements RepositorioOs {
     const aberto = p.complementoId
       ? complemento?.situacao === 'PEDIDO' && os?.status === 'EM_EXECUCAO'
       : os?.status === 'DIAGNOSTICADA';
-    return { ...p, orcamento: orcamento!, aberto };
+    return { ...p, orcamento: orcamento!, aberto, complementoNumero: complemento?.numero ?? 0 };
   }
 
   async solicitarDesconto(

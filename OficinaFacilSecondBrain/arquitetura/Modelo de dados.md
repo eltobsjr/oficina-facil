@@ -101,6 +101,7 @@ erDiagram
   servicos ||--o{ itens_orcamento : "compõe"
   pecas ||--o{ itens_orcamento : "compõe"
   ordens_servico ||--o{ aprovacoes : "recebe"
+  orcamentos ||--o{ aprovacoes : "é respondido por"
   ordens_servico ||--o{ observacoes : "anota"
   ordens_servico ||--o{ historico_transicoes : "registra"
   perfis ||--o{ avisos : "recebe"
@@ -174,6 +175,7 @@ erDiagram
   aprovacoes {
     uuid id PK
     uuid os_id FK
+    uuid orcamento_id FK "orçamento respondido"
     resultado_enum resultado "APROVADA ou RECUSADA"
     canal_enum canal "BALCAO ou TELEFONE"
     text motivo

@@ -70,6 +70,7 @@ sequenceDiagram
 | CA03 | Cliente pedir ajuste e voltar ao orçamento (FORA DO MVP até a decisão D3) | ❌ Descartado (fora do MVP) |
 | CA04 | Orçamento fica imutável em `AGUARDANDO_APROVACAO`: tentativa de alterar recebe 409 | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA05 | Antes da resposta, o atendente reabre o orçamento e a OS volta a `DIAGNOSTICADA`, com histórico | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | A resposta do cliente leva o total mostrado ao atendente; se o orçamento mudou, recebe 409 e nada é registrado | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

@@ -6,6 +6,7 @@ class SolicitacaoDeDesconto {
     required this.id,
     required this.osId,
     required this.osNumero,
+    this.complementoNumero = 0,
     required this.atendenteNome,
     required this.status,
     required this.subtotalCentavos,
@@ -18,6 +19,13 @@ class SolicitacaoDeDesconto {
   final String id;
   final String osId;
   final int osNumero;
+
+  /// 0 = orçamento principal.
+  final int complementoNumero;
+
+  String get alvo => complementoNumero == 0
+      ? 'OS $osNumero'
+      : 'OS $osNumero · Complemento $complementoNumero';
   final String atendenteNome;
   final StatusDaAutorizacao status;
   final int subtotalCentavos;

@@ -124,7 +124,7 @@ class _Pedido extends StatelessWidget {
     return CartaoDeLista(
       aoTocar: aoTocar,
       titulo:
-          'OS ${pedido.osNumero} · '
+          '${pedido.alvo} · '
           '${formatarReais(pedido.descontoSolicitadoCentavos)}',
       apoio: [
         '${pedido.atendenteNome} · ${formatarDataHora(pedido.criadoEm)}',

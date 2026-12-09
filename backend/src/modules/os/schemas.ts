@@ -131,6 +131,8 @@ export const SolicitacaoSchema = z
     osId: UuidSchema,
     osNumero: z.number().int(),
     atendenteNome: z.string(),
+    /** 0 = orçamento principal; 1 em diante = complemento. */
+    complementoNumero: z.number().int(),
     status: z.enum(['PENDENTE', 'APROVADA', 'RECUSADA']),
     subtotalCentavos: z.number().int(),
     descontoSolicitadoCentavos: z.number().int(),
@@ -153,6 +155,8 @@ export const RespostaDoClienteSchema = z
   .object({
     resultado: z.enum(['APROVADA', 'RECUSADA']),
     canal: z.enum(['BALCAO', 'TELEFONE']),
+    /** Total que o atendente informou ao cliente. */
+    totalCentavos: z.number().int().min(0),
     motivo: z.string().trim().min(1).max(500).optional(),
   })
   .refine((r) => r.resultado === 'APROVADA' || r.motivo !== undefined, {

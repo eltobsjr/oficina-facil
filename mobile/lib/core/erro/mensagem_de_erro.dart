@@ -20,7 +20,17 @@ String mensagemDeErro(Object erro) {
       'desconto_acima_do_pedido' ||
       'solicitacao_ja_decidida' ||
       'solicitacao_desatualizada' ||
+      'orcamento_alterado' ||
+      'item_inativo' ||
+      'desconto_maior_que_subtotal' ||
+      'orcamento_vazio' ||
+      'valor_alto_demais' ||
+      'complemento_pendente' ||
+      'complemento_ja_respondido' ||
+      'veiculo_com_os_ativa' ||
       'placa_duplicada' => erro.mensagem,
+      // A mensagem da API traz o nome interno do estado.
+      'estado_invalido' => 'A OS mudou de estado. Confira antes de continuar.',
       'validacao' => 'Alguns dados não são válidos. Confira e tente de novo.',
       'nao_autorizado' => 'Sua sessão expirou. Entre novamente.',
       'proibido' => 'Você não tem permissão para esta ação.',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oficina_facil/core/network/api_exception.dart';
 import 'package:oficina_facil/core/widgets/cartao_de_lista.dart';
 import 'package:oficina_facil/features/clientes/presentation/providers/clientes_providers.dart';
 import 'package:oficina_facil/features/autenticacao/domain/entities/usuario_sessao.dart';
@@ -313,6 +314,7 @@ void main() {
     await tocarBotao<FilledButton>(tester, 'Cliente aprovou');
     expect(os.respostas.single.aprovada, isTrue);
     expect(os.respostas.single.contato, FormaDeContato.telefone);
+    expect(os.respostas.single.totalCentavos, 0);
   });
 
   testWidgets('011 CA02: recusa exige motivo e confirmação', (tester) async {
@@ -423,5 +425,26 @@ void main() {
     expect(os.complementosRevisados.single.totalCentavos, 5000);
     await tocarBotao<FilledButton>(tester, 'Cliente aprovou');
     expect(os.complementosRespondidos.single.$1, 'c1');
+    expect(os.complementosRespondidos.single.$2.totalCentavos, 5000);
+  });
+
+  testWidgets('ação recusada recarrega a OS e tira o botão velho', (
+    tester,
+  ) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioMecanico,
+      ordem('o1', status: StatusOrdemServico.aprovada),
+    );
+    await tocarBotao<FilledButton>(tester, 'Abrir execução');
+    os.ordens[0] = ordem('o1', status: StatusOrdemServico.emExecucao);
+    os.falharNaProxima = const ApiException(
+      status: 409,
+      codigo: 'estado_invalido',
+      mensagem: 'x',
+    );
+    await tocarBotao<FilledButton>(tester, 'Iniciar serviço');
+
+    expect(find.text('Iniciar serviço'), findsNothing);
   });
 }

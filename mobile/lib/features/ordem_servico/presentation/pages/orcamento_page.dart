@@ -11,6 +11,7 @@ import '../../../../core/widgets/corpo_de_formulario.dart';
 import '../../../../core/widgets/estado_de_formulario.dart';
 import '../../../../core/widgets/tela_com_sub_barra.dart';
 import '../../../avisos/presentation/providers/avisos_providers.dart';
+import '../../domain/entities/execucao.dart';
 import '../../domain/entities/orcamento.dart';
 import '../../domain/entities/ordem_servico.dart';
 import '../providers/os_providers.dart';
@@ -63,8 +64,9 @@ class _FormularioState extends ConsumerState<_Formulario>
   final _chave = GlobalKey<FormState>();
 
   /// Na execução, a tela edita o complemento pendente; antes, o orçamento principal.
-  late final _complemento = widget.os.complementoPendente;
-  late final _salvo = _complemento?.orcamento ?? widget.os.orcamento;
+  /// Lidos de `widget.os` a cada vez: o pedido de desconto muda sem a tela fechar.
+  Complemento? get _complemento => widget.os.complementoPendente;
+  Orcamento? get _salvo => _complemento?.orcamento ?? widget.os.orcamento;
   late var _itens = [...?_salvo?.itens];
   late final _desconto = TextEditingController(
     text: formatarCentavos(_salvo?.descontoCentavos ?? 0),
@@ -120,18 +122,20 @@ class _FormularioState extends ConsumerState<_Formulario>
     if (!_temItens()) return;
     final repo = ref.read(osRepositoryProvider);
     final id = widget.os.id;
+    final complementar = _complemento != null;
     final ok = await executar(() async {
       await _salvar();
       // O complemento não se confirma: segue para a resposta do cliente.
-      if (confirmar && _complemento == null) {
+      if (confirmar && !complementar) {
         await repo.confirmarOrcamento(id);
       }
     });
     if (!mounted) return;
     ref.invalidate(osListaProvider);
-    if (!ok) return;
+    // Também no erro: a OS pode ter mudado em outro aparelho.
     ref.invalidate(osDetalheProvider(id));
-    if (confirmar && _complemento != null) {
+    if (!ok) return;
+    if (confirmar && complementar) {
       context.go(AppRoutes.aprovacao(id));
       return;
     }
@@ -157,7 +161,7 @@ class _FormularioState extends ConsumerState<_Formulario>
           Text(
             _complemento == null
                 ? 'Diagnóstico: ${os.diagnostico ?? ''}'
-                : 'Pedido do mecânico: ${_complemento.pedido}',
+                : 'Pedido do mecânico: ${_complemento!.pedido}',
           ),
           if (_complemento == null &&
               _itens.isEmpty &&

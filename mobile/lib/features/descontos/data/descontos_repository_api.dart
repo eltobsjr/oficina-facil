@@ -13,6 +13,7 @@ class DescontosRepositoryApi implements DescontosRepository {
         id: mapa['id'] as String,
         osId: mapa['osId'] as String,
         osNumero: mapa['osNumero'] as int,
+        complementoNumero: mapa['complementoNumero'] as int,
         atendenteNome: mapa['atendenteNome'] as String,
         status: StatusDaAutorizacao.fromApi(mapa['status'] as String),
         subtotalCentavos: mapa['subtotalCentavos'] as int,

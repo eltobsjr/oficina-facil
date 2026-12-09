@@ -222,4 +222,71 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('pedido refeito com outro valor deixa a tela aguardando', (
+    tester,
+  ) async {
+    AutorizacaoDeDesconto pendente(int valor) => AutorizacaoDeDesconto(
+      status: StatusDaAutorizacao.pendente,
+      descontoSolicitadoCentavos: valor,
+    );
+    final os = _os(_salvo(pendente(2000)));
+    await _abrirOrcamento(tester, os);
+    await tester.enterText(campoDeTexto('Desconto'), '30,00');
+    await tester.pumpAndSettle();
+    os.ordens[0] = ordem(
+      'o1',
+      status: StatusOrdemServico.diagnosticada,
+      orcamento: Orcamento(
+        itens: _salvo(pendente(2000)).itens,
+        descontoCentavos: 3000,
+        autorizacao: pendente(3000),
+      ),
+    );
+    await tocarBotao<OutlinedButton>(tester, 'Pedir autorização');
+
+    expect(find.text('Pedir autorização'), findsNothing);
+  });
+
+  testWidgets('aviso de desconto decidido leva ao detalhe da OS', (
+    tester,
+  ) async {
+    await abrirApp(
+      tester,
+      autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioAtendente),
+      avisos: AvisosFalso([aviso('n1', tipo: TipoDeAviso.descontoDecidido)]),
+      overrides: [
+        osRepositoryProvider.overrideWithValue(
+          OsFalso([ordem('o1', status: StatusOrdemServico.aprovada)]),
+        ),
+      ],
+    );
+    await tester.tap(find.byTooltip('Avisos, 1 não lido'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Desconto decidido'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Salvar sem confirmar'), findsNothing);
+    expect(find.text('Confirmar orçamento'), findsNothing);
+    expect(find.textContaining('ABC1234'), findsWidgets);
+  });
+
+  testWidgets('o gerente vê que o pedido é de um complemento', (tester) async {
+    await abrirApp(
+      tester,
+      autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioGerente),
+      avisos: AvisosFalso([aviso('n1')]),
+      overrides: [
+        descontosRepositoryProvider.overrideWithValue(
+          DescontosFalso([solicitacao('s1', complementoNumero: 2)]),
+        ),
+      ],
+    );
+    await tester.tap(find.byTooltip('Avisos, 1 não lido'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Desconto aguardando decisão'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Complemento 2'), findsOneWidget);
+  });
 }
