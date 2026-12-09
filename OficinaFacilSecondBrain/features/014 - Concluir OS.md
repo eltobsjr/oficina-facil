@@ -61,12 +61,12 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Concluir leva a OS de `EM_EXECUCAO` para `CONCLUIDA` com data/hora | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA02 | O atendente recebe aviso no app de que o veículo está pronto (D10) | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA03 | OS fora de `EM_EXECUCAO` não pode ser concluída | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA04 | Com complemento aguardando resposta, a OS não conclui (409) | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA05 | Havendo peças aprovadas sem lançamento, o app mostra quais e pede confirmação, mas permite concluir | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA06 | Qualquer mecânico conclui | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA01 | Concluir leva a OS de `EM_EXECUCAO` para `CONCLUIDA` com data/hora | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA02 | O atendente recebe aviso no app de que o veículo está pronto (D10) | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA03 | OS fora de `EM_EXECUCAO` não pode ser concluída | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA04 | Com complemento aguardando resposta, a OS não conclui (409) | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA05 | Havendo peças aprovadas sem lançamento, o app mostra quais e pede confirmação, mas permite concluir | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA06 | Qualquer mecânico conclui | ✅ Concluído (testes automatizados, 2026-12-09) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

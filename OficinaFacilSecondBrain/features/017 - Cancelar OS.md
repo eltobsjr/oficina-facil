@@ -62,12 +62,12 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Em qualquer estado antes de `ENTREGUE`, cancelar leva a OS para `CANCELADA` | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA02 | Motivo é obrigatório e a ação pede confirmação | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA03 | OS `ENTREGUE` ou já `CANCELADA` não pode ser cancelada | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA04 | Só atendente e gerente cancelam (RN06) | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA05 | Peças lançadas voltam ao estoque, com opção de marcar "não devolver" e registrar o motivo (D8) | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA06 | O estorno das peças acontece na mesma transação do cancelamento | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA01 | Em qualquer estado antes de `ENTREGUE`, cancelar leva a OS para `CANCELADA` | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA02 | Motivo é obrigatório e a ação pede confirmação | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA03 | OS `ENTREGUE` ou já `CANCELADA` não pode ser cancelada | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA04 | Só atendente e gerente cancelam (RN06) | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA05 | Peças lançadas voltam ao estoque, com opção de marcar "não devolver" e registrar o motivo (D8) | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA06 | O estorno das peças acontece na mesma transação do cancelamento | ✅ Concluído (testes automatizados, 2026-12-09) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

@@ -62,13 +62,13 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Entregar com pagamentos cuja soma é igual ao total (orçamento mais complementos aprovados) leva a OS de `CONCLUIDA` para `ENTREGUE`, tudo na mesma transação | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA02 | Registra forma, valor, data/hora e quem entregou | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA03 | Soma diferente do total (a menos ou a mais) é recusada e a OS continua em `CONCLUIDA` | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA04 | OS fora de `CONCLUIDA` não pode ser entregue | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA05 | `ENTREGUE` é estado final | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA06 | Vários pagamentos (formas diferentes) na mesma entrega | ✅ Concluído (testes automatizados, 2026-12-08) |
-| CA07 | Com total zero (desconto integral), entrega sem nenhum pagamento ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA01 | Entregar com pagamentos cuja soma é igual ao total (orçamento mais complementos aprovados) leva a OS de `CONCLUIDA` para `ENTREGUE`, tudo na mesma transação | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA02 | Registra forma, valor, data/hora e quem entregou | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA03 | Soma diferente do total (a menos ou a mais) é recusada e a OS continua em `CONCLUIDA` | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA04 | OS fora de `CONCLUIDA` não pode ser entregue | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA05 | `ENTREGUE` é estado final | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA06 | Vários pagamentos (formas diferentes) na mesma entrega | ✅ Concluído (testes automatizados, 2026-12-09) |
+| CA07 | Com total zero (desconto integral), entrega sem nenhum pagamento ⚠️ | ✅ Concluído (testes automatizados, 2026-12-09) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

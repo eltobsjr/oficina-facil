@@ -187,7 +187,7 @@ _Serviços, peças e entrada no estoque_
 
 _Primeira metade do ciclo da OS_
 
-- [ ] **Fase F5 concluída**
+- [x] **Fase F5 concluída**
 
 ### [[007 - Abrir OS]] (UC07)
 
@@ -367,7 +367,7 @@ _Visão gerencial_
 
 _Android, integração, documentos e release_
 
-- [x] **Fase F9 concluída**
+- [ ] **Fase F9 concluída**
 
 ### [[020 - Acabamento e entrega final]]
 
