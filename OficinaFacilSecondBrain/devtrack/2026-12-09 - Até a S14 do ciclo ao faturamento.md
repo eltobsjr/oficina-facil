@@ -30,10 +30,17 @@ Continuação de [[2026-12-08 - F5 e F6 até a S10]].
 | Parte | Resultado |
 |---|---|
 | App: format, analyze, testes, build web e APK debug | sem problemas; 437 testes |
-| Backend: lint, format, typecheck, testes | sem problemas; 327 passando |
+| Backend: lint, format, typecheck, testes | sem problemas; 328 passando |
 | Integração no banco de desenvolvimento | 31 passando |
 | App web real | peça lançada, entrega paga, faturamento, cancelamento e busca; dados de prova apagados |
 | `scripts/smoke.sh` | 14/14 (sondagem de RLS ignorada por falta das variáveis) |
+
+## Revisão da documentação
+
+- `/faturamento` faltava no `openapi.json`: o gerador não importava o módulo (corrigido, com teste).
+- UC11/FA2 e UC12/FA1 ainda diziam "fora do MVP"; agora descrevem o que a decisão [[003 - Ajuste do orçamento e serviço extra]] definiu.
+- Status das features 002 e 003, nomes de módulos na [[Arquitetura]] e pastas do app em [[Diagramas]].
+- Diagramas de pacotes e de classes das semanas 11, 12 e 14.
 
 ## A confirmar ⚠️
 

@@ -274,7 +274,7 @@ Antes de qualquer commit, na parte alterada:
 | App (`mobile/`) | `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`, `flutter test`, `flutter build web`, `flutter build apk --debug` |
 | Backend (`backend/`) | `npm run lint && npm run format:check && npm run typecheck && npm test` e `bash scripts/smoke.sh` |
 
-Hoje: 437 testes no app e 327 no backend passando; 31 testes de integração do backend só rodam com o banco de desenvolvimento liberado (um único projeto Supabase, sem dado real).
+Hoje: 437 testes no app e 328 no backend passando; 31 testes de integração do backend só rodam com o banco de desenvolvimento liberado (um único projeto Supabase, sem dado real).
 
 ## 12. Roadmap
 
@@ -325,7 +325,7 @@ Toda a documentação fica no vault `OficinaFacilSecondBrain/`, **versionado nes
 | [Roadmap](OficinaFacilSecondBrain/Roadmap.md) | As 15 semanas, os marcos e os riscos |
 | [CHECKLIST](OficinaFacilSecondBrain/CHECKLIST.md) | Lista mestra do que construir |
 | [Features](OficinaFacilSecondBrain/features/) | Uma especificação por feature, com critérios e diagrama |
-| [Decisões](OficinaFacilSecondBrain/decisions/00%20-%20%C3%8Dndice%20de%20decis%C3%B5es.md) | 14 decisões, uma por arquivo, com o estado de cada uma |
+| [Decisões](OficinaFacilSecondBrain/decisions/00%20-%20%C3%8Dndice%20de%20decis%C3%B5es.md) | 16 decisões, uma por arquivo, com o estado de cada uma |
 | [Devtrack](OficinaFacilSecondBrain/devtrack/) | Um registro por sessão de trabalho |
 | [Artefatos](OficinaFacilSecondBrain/artefatos/00%20-%20%C3%8Dndice%20de%20artefatos.md) | Design das telas, design system e slides |
 | [Convenções](OficinaFacilSecondBrain/Conven%C3%A7%C3%B5es.md) | Onde cada coisa vive no vault |

@@ -60,4 +60,4 @@ O Trello é uma **vista** do vault; em caso de divergência, vale o vault.
 - 2026-12-01 (Edge Function de ping): criado o cartão "Publicar a Edge Function que mantém o Render acordado" em Impedimentos, bloqueado pelo login da CLI do Supabase, que é do usuário (decisão [[016 - Edge Function para manter a API acordada]]).
 
 - 2026-12-08 (S6 a S10): cartões 007 a 012, marco M3, a folga S9 e as decisões da S3 e 003 movidos para Concluído e marcados como feitos; critérios das seis histórias e cartão-guia atualizados. A lista do sprint segue com o nome da S6 (renomear é manual) e o `trello-quadro.json` não foi regerado.
-- 2026-12-09 (S11 a S14): cartões das features 013 a 017 e 019 e o marco M4 movidos para Concluído e marcados como feitos. Descrições, checklists e cartão-guia não foram alterados.
+- 2026-12-09 (S11 a S14): cartões das features 013 a 017 e 019 e o marco M4 movidos para Concluído e marcados como feitos. Descrições dos seis cartões e cartão-guia atualizados; os checklists "Tarefas" seguem desmarcados.

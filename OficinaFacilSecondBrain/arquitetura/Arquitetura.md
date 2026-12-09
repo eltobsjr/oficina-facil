@@ -60,7 +60,8 @@ backend/
 │       ├── veiculos/          # UC03
 │       ├── servicos/          # UC05
 │       ├── pecas/             # UC04, UC18 e a movimentação de estoque
-│       ├── ordens/            # UC07 a UC17: OS, diagnóstico, orçamento, aprovação, execução, pagamento, histórico
+│       ├── os/                # UC07 a UC17: OS, diagnóstico, orçamento, aprovação, execução, pagamento, histórico
+│       ├── avisos/            # avisos entre perfis (decisão 010)
 │       └── faturamento/       # UC19
 ├── prisma/                    # schema e migrations (RLS, gatilhos e índices extras vão dentro delas)
 ├── scripts/smoke.sh           # fluxo ponta a ponta
@@ -80,7 +81,7 @@ flowchart LR
 
 - `routes.ts`: valida a entrada com Zod, checa o perfil e chama o serviço.
 - `service.ts`: aplica as regras (RN01 a RN09) e abre a transação.
-- **Transação entre módulos:** o módulo `pecas` exporta no `index.ts` as funções `baixar(tx, ...)` e `estornar(tx, ...)`, que recebem o cliente de transação do Prisma. O módulo `ordens` abre a transação e as chama, sem importar nada do interior de `pecas`.
+- **Transação entre módulos:** o módulo `pecas` exporta no `index.ts` as funções `baixarSaldo(tx, ...)` e `estornarSaldo(tx, ...)`, que recebem o cliente de transação do Prisma. O módulo `os` abre a transação e as chama, sem importar nada do interior de `pecas`.
 - `repository.ts`: único lugar que fala com o Prisma.
 
 ### Pacotes

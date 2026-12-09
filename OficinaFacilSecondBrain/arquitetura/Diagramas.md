@@ -46,10 +46,17 @@ flowchart TB
 flowchart LR
   mobile --> lib & test & android & web & assets
   lib --> main.dart & app.dart & core & features
-  core --> theme & router
-  features --> inicio & ordem_servico
-  inicio --> hp[presentation/pages e widgets]
-  ordem_servico --> od[domain/entities]
+  features --> autenticacao
+  features --> avisos
+  features --> clientes
+  features --> descontos
+  features --> faturamento
+  features --> inicio
+  features --> ordem_servico
+  features --> pecas
+  features --> servicos
+  features --> usuarios
+  features --> veiculos
 ```
 
 Novas features seguem `mobile/lib/features/<nome>/{domain,data,presentation}`. O `data` existe em toda feature que chama a API.

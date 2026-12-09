@@ -443,6 +443,114 @@
           }
         }
       },
+      "Faturamento": {
+        "type": "object",
+        "properties": {
+          "totalCentavos": {
+            "type": "integer"
+          },
+          "quantidade": {
+            "type": "integer"
+          },
+          "ticketMedioCentavos": {
+            "type": "integer"
+          },
+          "porForma": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nome": {
+                  "type": "string"
+                },
+                "totalCentavos": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "nome",
+                "totalCentavos"
+              ]
+            }
+          },
+          "porMecanico": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nome": {
+                  "type": "string"
+                },
+                "totalCentavos": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "nome",
+                "totalCentavos"
+              ]
+            }
+          },
+          "porServico": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nome": {
+                  "type": "string"
+                },
+                "totalCentavos": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "nome",
+                "totalCentavos"
+              ]
+            }
+          },
+          "ordens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "numero": {
+                  "type": "integer"
+                },
+                "clienteNome": {
+                  "type": "string"
+                },
+                "totalCentavos": {
+                  "type": "integer"
+                },
+                "entregueEm": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "numero",
+                "clienteNome",
+                "totalCentavos",
+                "entregueEm"
+              ]
+            }
+          }
+        },
+        "required": [
+          "totalCentavos",
+          "quantidade",
+          "ticketMedioCentavos",
+          "porForma",
+          "porMecanico",
+          "porServico",
+          "ordens"
+        ]
+      },
       "ListaPecas": {
         "type": "object",
         "properties": {
@@ -3347,6 +3455,86 @@
           },
           "422": {
             "description": "Identificador inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/faturamento": {
+      "get": {
+        "summary": "Faturamento do período",
+        "tags": [
+          "faturamento"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-09"
+            },
+            "required": true,
+            "name": "de",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-09"
+            },
+            "required": true,
+            "name": "ate",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Total e detalhamento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Faturamento"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Período inválido",
             "content": {
               "application/json": {
                 "schema": {

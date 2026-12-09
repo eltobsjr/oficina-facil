@@ -499,7 +499,7 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 4. O sistema muda a OS para `APROVADA`.
 
 **FA1 — Cliente recusa.** O atendente registra a recusa e o motivo; o sistema muda a OS para `CANCELADA` (RN04).
-**FA2 — Cliente pede ajuste.** ⚠️ **Fora do MVP** (decisão D3 aberta): o diagrama de estados atual não prevê a volta ao UC09. No MVP o cliente só aprova ou recusa.
+**FA2 — Cliente pede ajuste.** Antes da resposta, o atendente reabre o orçamento: a OS volta para `DIAGNOSTICADA` e o orçamento é apresentado de novo (decisão 003).
 
 **FE1 — Orçamento alterado depois de apresentado.** O sistema obriga nova apresentação.
 
@@ -523,7 +523,7 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 4. Conforme usa peças, registra o consumo (**UC13**).
 5. O mecânico anota observações do andamento.
 
-**FA1 — Serviço extra descoberto.** O mecânico registra uma observação. ⚠️ O fluxo de novo orçamento está **fora do MVP** (decisão D3 aberta).
+**FA1 — Serviço extra descoberto.** O mecânico pede um orçamento complementar (texto e itens). O atendente revisa, aplica a regra de desconto e registra a resposta do cliente. A OS continua em `EM_EXECUCAO`; recusado, só o complemento é descartado, e a OS não conclui com complemento pendente (decisão 003).
 
 **FE1 — OS não aprovada.** O sistema impede o início (RN03).
 

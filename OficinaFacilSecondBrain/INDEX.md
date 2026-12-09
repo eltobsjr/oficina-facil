@@ -1,6 +1,6 @@
 ---
 tipo: indice
-gerado: 2026-12-08
+gerado: 2026-12-09
 gerado-por: scripts/build_index.py
 ---
 
@@ -20,9 +20,11 @@ gerado-por: scripts/build_index.py
 - [[Roadmap]]
 - [[quadro]]
 
-## Devtracks (9)
+## Devtracks (11)
 `devtrack/`
 
+- [[devtrack/2026-12-09 - Até a S14 do ciclo ao faturamento]] — 2026-12-09 — Até a S14: peças, fim do ciclo, consulta e faturamento · devtrack · 2026-12-09
+- [[devtrack/2026-12-08 - F5 e F6 até a S10]] — 2026-12-08 — Até a S10: desconto, aprovação, execução e revisão · devtrack · 2026-12-08
 - [[devtrack/2026-12-08 - F5 abrir OS]] — 2026-12-08 — F5: abrir OS (007) e regras de cadastro inativo · devtrack · 2026-12-08
 - [[devtrack/2026-12-01 - F4 catálogos e estoque]] — 2026-12-01 — F4: serviços, peças e entrada no estoque (marco M2) · devtrack · 2026-12-01
 - [[devtrack/2026-11-10 - Slides, artefatos, deploy no Render e APK]] · devtrack · 2026-11-10
@@ -39,13 +41,13 @@ gerado-por: scripts/build_index.py
 - [[decisions/00 - Índice de decisões]] · decisao · 2026-10-30
 - [[decisions/001 - Persistência no Supabase Postgres via backend]] · decisao · 2026-10-30 · aceita
 - [[decisions/002 - Autenticação pelo Supabase Auth]] · decisao · 2026-10-30 · aceita
-- [[decisions/003 - Ajuste do orçamento e serviço extra]] · decisao · 2026-10-30 · aberta
+- [[decisions/003 - Ajuste do orçamento e serviço extra]] · decisao · 2026-10-30 · aceita
 - [[decisions/004 - Conferência com o enunciado oficial]] · decisao · 2026-10-30 · aceita
 - [[decisions/005 - Recorte de entrega]] · decisao · 2026-10-30 · aberta
 - [[decisions/006 - Backend em Node e TypeScript]] · decisao · 2026-10-30 · aceita
-- [[decisions/007 - Autorização de desconto assíncrona pelo gerente]] · decisao · 2026-10-30 · proposta
-- [[decisions/008 - Estoque no cancelamento da OS]] · decisao · 2026-10-30 · proposta
-- [[decisions/009 - Regras de pagamento]] · decisao · 2026-10-30 · proposta
+- [[decisions/007 - Autorização de desconto assíncrona pelo gerente]] · decisao · 2026-10-30 · aceita
+- [[decisions/008 - Estoque no cancelamento da OS]] · decisao · 2026-10-30 · aceita
+- [[decisions/009 - Regras de pagamento]] · decisao · 2026-10-30 · aceita
 - [[decisions/010 - Avisos dentro do app]] · decisao · 2026-10-30 · proposta
 - [[decisions/011 - Diagramas em Mermaid e UML formal]] · decisao · 2026-10-30 · aberta
 - [[decisions/012 - Estrutura do repositório]] · decisao · 2026-10-30 · aceita
@@ -59,24 +61,24 @@ gerado-por: scripts/build_index.py
 
 - [[features/000 - Fundação técnica]] · feature · 2026-10-30 · em andamento
 - [[features/001 - Autenticar]] · feature · 2026-10-30 · em andamento
-- [[features/002 - Gerir clientes]] · feature · 2026-10-30 · planejada
-- [[features/003 - Gerir veículos]] · feature · 2026-10-30 · planejada
+- [[features/002 - Gerir clientes]] · feature · 2026-10-30 · concluida
+- [[features/003 - Gerir veículos]] · feature · 2026-10-30 · concluida
 - [[features/004 - Gerir peças]] · feature · 2026-10-30 · concluída
 - [[features/005 - Gerir serviços]] · feature · 2026-10-30 · concluída
 - [[features/006 - Gerir usuários]] · feature · 2026-10-30 · em andamento
 - [[features/007 - Abrir OS]] · feature · 2026-10-30 · concluida
 - [[features/008 - Registrar diagnóstico]] · feature · 2026-10-30 · concluida
 - [[features/009 - Montar orçamento]] · feature · 2026-10-30 · concluida
-- [[features/010 - Autorizar desconto]] · feature · 2026-10-30 · planejada
-- [[features/011 - Registrar aprovação do cliente]] · feature · 2026-10-30 · planejada
-- [[features/012 - Executar serviço]] · feature · 2026-10-30 · planejada
-- [[features/013 - Registrar peças usadas]] · feature · 2026-10-30 · planejada
-- [[features/014 - Concluir OS]] · feature · 2026-10-30 · planejada
-- [[features/015 - Entregar e registrar pagamento]] · feature · 2026-10-30 · planejada
-- [[features/016 - Consultar OS]] · feature · 2026-10-30 · planejada
-- [[features/017 - Cancelar OS]] · feature · 2026-10-30 · planejada
+- [[features/010 - Autorizar desconto]] · feature · 2026-10-30 · concluida
+- [[features/011 - Registrar aprovação do cliente]] · feature · 2026-10-30 · concluida
+- [[features/012 - Executar serviço]] · feature · 2026-10-30 · concluida
+- [[features/013 - Registrar peças usadas]] · feature · 2026-10-30 · concluida
+- [[features/014 - Concluir OS]] · feature · 2026-10-30 · concluida
+- [[features/015 - Entregar e registrar pagamento]] · feature · 2026-10-30 · concluida
+- [[features/016 - Consultar OS]] · feature · 2026-10-30 · concluida
+- [[features/017 - Cancelar OS]] · feature · 2026-10-30 · concluida
 - [[features/018 - Dar entrada no estoque]] · feature · 2026-10-30 · concluída
-- [[features/019 - Ver faturamento]] · feature · 2026-10-30 · planejada
+- [[features/019 - Ver faturamento]] · feature · 2026-10-30 · concluida
 - [[features/020 - Acabamento e entrega final]] · feature · 2026-10-30 · planejada
 
 ## Commits (5)
@@ -126,11 +128,23 @@ gerado-por: scripts/build_index.py
 - [[auditorias/2026-10-30 - Auditoria externa neutra]] — Auditoria externa neutra (2026-10-30) · auditoria · 2026-10-30
 - [[auditorias/2026-10-30 - Revisão Opus]] — Revisão Opus de tudo (2026-10-30) · revisão · 2026-10-30
 
-## diagramas — Diagramas (21)
+## diagramas — Diagramas (36)
 `diagramas/`
 
 - [[diagramas/00 - Índice de diagramas]] — Diagramas por semana · nota · 2026-11-10
 - [[diagramas/S1/Pacotes]] — S1 · Diagrama de pacotes do sistema · nota · 2026-11-10
+- [[diagramas/S10/Classes]] — S10 · Diagrama de classes da resposta e da execução · nota · 2026-12-08
+- [[diagramas/S10/Pacotes]] — S10 · Diagrama de pacotes da aprovação e da execução · nota · 2026-12-08
+- [[diagramas/S10/Sequência aprovação e complemento]] — S10 · Sequência da aprovação ao orçamento complementar · nota · 2026-12-08
+- [[diagramas/S11/Classes]] — S11 · Diagrama de classes das peças usadas · nota · 2026-12-09
+- [[diagramas/S11/Pacotes]] — S11 · Diagrama de pacotes das peças usadas · nota · 2026-12-09
+- [[diagramas/S11/Sequência peças usadas]] — S11 · Lançamento de peça · nota · 2026-12-09
+- [[diagramas/S12/Classes]] — S12 · Diagrama de classes do pagamento · nota · 2026-12-09
+- [[diagramas/S12/Pacotes]] — S12 · Diagrama de pacotes do fim do ciclo · nota · 2026-12-09
+- [[diagramas/S12/Sequência concluir, entregar e cancelar]] — S12 · Fim do ciclo da OS · nota · 2026-12-09
+- [[diagramas/S14/Classes]] — S14 · Diagrama de classes do faturamento · nota · 2026-12-09
+- [[diagramas/S14/Pacotes]] — S14 · Diagrama de pacotes da consulta e do faturamento · nota · 2026-12-09
+- [[diagramas/S14/Sequência consulta e faturamento]] — S14 · Consulta e faturamento · nota · 2026-12-09
 - [[diagramas/S2/Atividades login]] — S2 · Diagrama de atividades do login · nota · 2026-11-10
 - [[diagramas/S2/Classes]] — S2 · Diagrama de classes de sessão e usuários · nota · 2026-11-10
 - [[diagramas/S2/Pacotes]] — S2 · Diagrama de pacotes do app · nota · 2026-11-10
@@ -150,6 +164,9 @@ gerado-por: scripts/build_index.py
 - [[diagramas/S7/Classes]] — S7 · Diagrama de classes do orçamento · nota · 2026-12-08
 - [[diagramas/S7/Pacotes]] — S7 · Diagrama de pacotes do diagnóstico e orçamento · nota · 2026-12-08
 - [[diagramas/S7/Sequência diagnóstico e orçamento]] — S7 · Sequência do diagnóstico ao orçamento confirmado · nota · 2026-12-08
+- [[diagramas/S8/Classes]] — S8 · Diagrama de classes do desconto e dos avisos · nota · 2026-12-08
+- [[diagramas/S8/Pacotes]] — S8 · Diagrama de pacotes do desconto e dos avisos · nota · 2026-12-08
+- [[diagramas/S8/Sequência autorização de desconto]] — S8 · Sequência da autorização de desconto · nota · 2026-12-08
 
 ## identidade-visual — kit do logo (1)
 `identidade-visual/`
