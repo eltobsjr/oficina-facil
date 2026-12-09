@@ -65,8 +65,8 @@ gerado-por: scripts/build_index.py
 - [[features/005 - Gerir serviços]] · feature · 2026-10-30 · concluída
 - [[features/006 - Gerir usuários]] · feature · 2026-10-30 · em andamento
 - [[features/007 - Abrir OS]] · feature · 2026-10-30 · concluida
-- [[features/008 - Registrar diagnóstico]] · feature · 2026-10-30 · planejada
-- [[features/009 - Montar orçamento]] · feature · 2026-10-30 · planejada
+- [[features/008 - Registrar diagnóstico]] · feature · 2026-10-30 · concluida
+- [[features/009 - Montar orçamento]] · feature · 2026-10-30 · concluida
 - [[features/010 - Autorizar desconto]] · feature · 2026-10-30 · planejada
 - [[features/011 - Registrar aprovação do cliente]] · feature · 2026-10-30 · planejada
 - [[features/012 - Executar serviço]] · feature · 2026-10-30 · planejada
@@ -126,7 +126,7 @@ gerado-por: scripts/build_index.py
 - [[auditorias/2026-10-30 - Auditoria externa neutra]] — Auditoria externa neutra (2026-10-30) · auditoria · 2026-10-30
 - [[auditorias/2026-10-30 - Revisão Opus]] — Revisão Opus de tudo (2026-10-30) · revisão · 2026-10-30
 
-## diagramas — Diagramas (18)
+## diagramas — Diagramas (21)
 `diagramas/`
 
 - [[diagramas/00 - Índice de diagramas]] — Diagramas por semana · nota · 2026-11-10
@@ -147,6 +147,9 @@ gerado-por: scripts/build_index.py
 - [[diagramas/S6/Classes]] — S6 · Diagrama de classes da ordem de serviço · nota · 2026-12-08
 - [[diagramas/S6/Pacotes]] — S6 · Diagrama de pacotes da abertura de OS · nota · 2026-12-08
 - [[diagramas/S6/Sequência abrir OS]] — S6 · Diagrama de sequência de abrir OS · nota · 2026-12-08
+- [[diagramas/S7/Classes]] — S7 · Diagrama de classes do orçamento · nota · 2026-12-08
+- [[diagramas/S7/Pacotes]] — S7 · Diagrama de pacotes do diagnóstico e orçamento · nota · 2026-12-08
+- [[diagramas/S7/Sequência diagnóstico e orçamento]] — S7 · Sequência do diagnóstico ao orçamento confirmado · nota · 2026-12-08
 
 ## identidade-visual — kit do logo (1)
 `identidade-visual/`

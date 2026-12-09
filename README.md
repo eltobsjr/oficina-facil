@@ -84,7 +84,7 @@ demonstração; o restante do ciclo da OS vem nas próximas fases.
 ## 2. Estado atual
 
 A análise e o planejamento estão prontos, e as fases **F1 a F4** (fundação, acesso, clientes e veículos,
-catálogos e estoque) **estão concluídas**. Na **F5**, a abertura de OS está pronta e o diagnóstico é o próximo. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
+catálogos e estoque) **estão concluídas**. Na **F5**, abertura, diagnóstico e orçamento estão prontos e a autorização de desconto é a próxima. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
 
 | Área | Situação |
 |---|---|

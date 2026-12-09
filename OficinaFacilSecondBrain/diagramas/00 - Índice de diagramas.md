@@ -16,5 +16,6 @@ O diagrama de implementação (onde cada parte roda) foi retirado: não está no
 | S3 | Clientes e veículos | [[diagramas/S3/Pacotes]] | [[diagramas/S3/Classes]] | [[diagramas/S3/Sequência clientes]], [[diagramas/S3/Sequência veículos]] | n/a |
 | S5 | Serviços, peças e entrada no estoque (cobre também o que o plano previa para a S4) | [[diagramas/S5/Pacotes]] | [[diagramas/S5/Classes]] | [[diagramas/S5/Sequência serviços]], [[diagramas/S5/Sequência entrada no estoque]] | n/a |
 | S6 | Abrir OS, bloqueios e reativação de cadastros | [[diagramas/S6/Pacotes]] | [[diagramas/S6/Classes]] | [[diagramas/S6/Sequência abrir OS]] | n/a |
+| S7 | Diagnóstico e orçamento | [[diagramas/S7/Pacotes]] | [[diagramas/S7/Classes]] | [[diagramas/S7/Sequência diagnóstico e orçamento]] | n/a |
 
-As semanas S7 a S15 ganham a pasta quando começarem (a S4 não teve pasta: o trabalho dela foi feito junto com o da S5). Camadas e pastas do app: [[Diagramas]] em `arquitetura/`.
+As semanas S8 a S15 ganham a pasta quando começarem (a S4 não teve pasta: o trabalho dela foi feito junto com o da S5). Camadas e pastas do app: [[Diagramas]] em `arquitetura/`.
