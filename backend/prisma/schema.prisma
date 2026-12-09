@@ -71,6 +71,14 @@ enum ResultadoAprovacao {
   @@map("resultado_enum")
 }
 
+enum SituacaoComplemento {
+  PEDIDO
+  APROVADO
+  RECUSADO
+
+  @@map("situacao_complemento_enum")
+}
+
 enum StatusDesconto {
   PENDENTE
   APROVADA
@@ -264,7 +272,7 @@ model OrdemServico {
   entreguePor PerfilUsuario? @relation("OsEntreguePor", fields: [entreguePorId], references: [usuarioId])
 
   diagnostico   Diagnostico?
-  orcamento     Orcamento?
+  orcamentos    Orcamento[]
   aprovacoes    Aprovacao[]
   observacoes   Observacao[]
   pecasUsadas   PecaUsada[]
@@ -314,7 +322,11 @@ model ItemDiagnostico {
 
 model Orcamento {
   id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  osId             String    @unique @map("os_id") @db.Uuid
+  osId             String    @map("os_id") @db.Uuid
+  /// 0 = principal; 1 em diante = complemento.
+  numero           Int       @default(0)
+  situacao         SituacaoComplemento?
+  pedido           String?
   subtotalCentavos Int       @map("subtotal_centavos")
   descontoCentavos Int       @default(0) @map("desconto_centavos")
   totalCentavos    Int       @map("total_centavos")
@@ -324,6 +336,7 @@ model Orcamento {
   itens        ItemOrcamento[]
   autorizacoes AutorizacaoDesconto[]
 
+  @@unique([osId, numero])
   @@map("orcamentos")
 }
 

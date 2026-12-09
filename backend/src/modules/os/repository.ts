@@ -6,6 +6,7 @@ import { prisma, type Prisma, type PrismaClient, type StatusOs } from '../../sha
 import { deslocamento, type Paginacao } from '../../shared/paginacao.js';
 import type {
   Autorizacao,
+  Complemento,
   ItemDoCatalogo,
   ItemDoOrcamento,
   ItemPedido,
@@ -27,6 +28,8 @@ export interface OsRegistro {
   veiculo: { id: string; placa: string; marca: string; modelo: string };
   diagnostico?: { texto: string; finalizado: boolean; itens: ItemDoOrcamento[] } | null;
   orcamento?: Orcamento | null;
+  complementos?: Complemento[];
+  observacoes?: { texto: string; autorNome: string; criadoEm: Date }[];
 }
 
 /** O que o orçamento precisa saber, lido com a OS travada. */
@@ -86,7 +89,8 @@ export interface SolicitacaoRegistro extends Solicitacao {
   atendenteNome: string;
   criadoEm: Date;
   orcamento: Orcamento;
-  estado: StatusOs;
+  /** O orçamento do pedido ainda pode mudar (OS e complemento no estado certo). */
+  aberto: boolean;
 }
 
 export interface RespostaDoCliente {
@@ -95,7 +99,50 @@ export interface RespostaDoCliente {
   motivo?: string | undefined;
 }
 
+/** O que o complemento precisa saber, lido com a OS travada. */
+export interface SituacaoDoComplemento {
+  estado: StatusOs | null;
+  complemento: Complemento | null;
+  catalogo: ItemDoCatalogo[];
+  autorizacoes: Autorizacao[];
+}
+
 export interface RepositorioOs {
+  anotar(
+    osId: string,
+    texto: string,
+    usuarioId: string,
+    agora: Date,
+    validar: (estado: StatusOs | null) => void,
+  ): Promise<OsRegistro>;
+  iniciarExecucao(
+    osId: string,
+    usuarioId: string,
+    agora: Date,
+    validar: (estado: StatusOs | null) => void,
+  ): Promise<OsRegistro>;
+  /** Cria o complemento `PEDIDO` e avisa os atendentes. */
+  pedirComplemento(
+    osId: string,
+    pedido: { texto: string; itens: ItemPedido[] },
+    montar: (
+      situacao: Pick<SituacaoDoComplemento, 'estado' | 'catalogo'> & { temPendente: boolean },
+    ) => Orcamento,
+  ): Promise<OsRegistro>;
+  revisarComplemento(
+    osId: string,
+    complementoId: string,
+    pedidos: ItemPedido[],
+    montar: (situacao: SituacaoDoComplemento) => Orcamento,
+  ): Promise<OsRegistro>;
+  responderComplemento(
+    osId: string,
+    complementoId: string,
+    resposta: RespostaDoCliente,
+    usuarioId: string,
+    agora: Date,
+    validar: (situacao: SituacaoDoComplemento) => void,
+  ): Promise<OsRegistro>;
   /** Registra a resposta e leva a OS a `APROVADA` ou `CANCELADA`, com histórico. */
   responderOrcamento(
     osId: string,
@@ -115,7 +162,10 @@ export interface RepositorioOs {
   solicitarDesconto(
     osId: string,
     atendenteId: string,
-    validar: (situacao: SituacaoDaConfirmacao & { pedidos: Solicitacao[] }) => void,
+    validar: (
+      situacao: SituacaoDaConfirmacao & { pedidos: Solicitacao[]; pendente: boolean },
+    ) => void,
+    complementoId?: string,
   ): Promise<OsRegistro>;
   listarSolicitacoes(
     paginacao: Paginacao,
@@ -158,12 +208,14 @@ const COM_CLIENTE_E_VEICULO = {
   cliente: { select: { id: true, nome: true, documento: true, telefone: true } },
   veiculo: { select: { id: true, placa: true, marca: true, modelo: true } },
   diagnostico: { include: { itens: { include: { servico: true, peca: true } } } },
-  orcamento: {
+  orcamentos: {
+    orderBy: { numero: 'asc' },
     include: {
       itens: { orderBy: [{ tipo: 'asc' }, { descricao: 'asc' }] },
       autorizacoes: { orderBy: { criadoEm: 'desc' } },
     },
   },
+  observacoes: { orderBy: { criadoEm: 'asc' }, include: { usuario: { select: { nome: true } } } },
 } satisfies Prisma.OrdemServicoInclude;
 
 type LinhaDeOs = Prisma.OrdemServicoGetPayload<{ include: typeof COM_CLIENTE_E_VEICULO }>;
@@ -172,8 +224,8 @@ type LinhaDeOrcamento = {
   subtotalCentavos: number;
   descontoCentavos: number;
   totalCentavos: number;
-  itens: NonNullable<LinhaDeOs['orcamento']>['itens'];
-  autorizacoes?: NonNullable<LinhaDeOs['orcamento']>['autorizacoes'];
+  itens: LinhaDeOs['orcamentos'][number]['itens'];
+  autorizacoes?: LinhaDeOs['orcamentos'][number]['autorizacoes'];
 };
 
 function paraOrcamento(o: LinhaDeOrcamento | null): Orcamento | null {
@@ -215,7 +267,10 @@ function paraSolicitacao(
     ...a,
     osId: a.orcamento.osId,
     osNumero: a.orcamento.os.numero,
-    estado: a.orcamento.os.status,
+    aberto:
+      a.orcamento.numero === 0
+        ? a.orcamento.os.status === 'DIAGNOSTICADA'
+        : a.orcamento.situacao === 'PEDIDO' && a.orcamento.os.status === 'EM_EXECUCAO',
     atendenteNome: a.atendente.nome,
     orcamento: paraOrcamento(a.orcamento)!,
   };
@@ -243,8 +298,66 @@ function paraRegistro(linha: LinhaDeOs): OsRegistro {
   return {
     ...linha,
     diagnostico: paraDiagnostico(linha.diagnostico),
-    orcamento: paraOrcamento(linha.orcamento),
+    orcamento: paraOrcamento(principal(linha)),
+    complementos: linha.orcamentos.filter((o) => o.numero > 0).map((o) => paraComplemento(o)!),
+    observacoes: linha.observacoes.map((o) => ({
+      texto: o.texto,
+      autorNome: o.usuario.nome,
+      criadoEm: o.criadoEm,
+    })),
   };
+}
+
+function principal(linha: LinhaDeOs) {
+  return linha.orcamentos.find((o) => o.numero === 0) ?? null;
+}
+
+function paraComplemento(o: LinhaDeOs['orcamentos'][number] | null): Complemento | null {
+  if (!o) return null;
+  return {
+    ...paraOrcamento(o)!,
+    id: o.id,
+    numero: o.numero,
+    situacao: o.situacao!,
+    pedido: o.pedido ?? '',
+  };
+}
+
+const COM_ITENS = {
+  itens: true,
+  autorizacoes: { orderBy: { criadoEm: 'desc' } },
+} satisfies Prisma.OrcamentoInclude;
+
+async function lerComplemento(
+  tx: Prisma.TransactionClient,
+  osId: string,
+  id: string,
+): Promise<Complemento | null> {
+  return paraComplemento(
+    await tx.orcamento.findFirst({
+      where: { id, osId, numero: { gt: 0 } },
+      include: COM_ITENS,
+    }),
+  );
+}
+
+async function gravarItens(
+  tx: Prisma.TransactionClient,
+  orcamentoId: string,
+  itens: ItemDoOrcamento[],
+): Promise<void> {
+  await tx.itemOrcamento.deleteMany({ where: { orcamentoId } });
+  await tx.itemOrcamento.createMany({
+    data: itens.map((i) => ({
+      orcamentoId,
+      tipo: i.tipo,
+      servicoId: i.tipo === 'SERVICO' ? i.id : null,
+      pecaId: i.tipo === 'PECA' ? i.id : null,
+      descricao: i.descricao,
+      quantidade: i.quantidade,
+      valorUnitarioCentavos: i.valorUnitarioCentavos,
+    })),
+  });
 }
 
 async function lerCatalogo(
@@ -352,42 +465,34 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
     orcar: (osId, pedidos, montar) =>
       cliente().$transaction(async (tx) => {
         const estado = await travarOs(tx, osId);
-        const atual = estado ? paraOrcamento((await lerOs(tx, osId)).orcamento) : null;
+        const atual = estado ? paraOrcamento(principal(await lerOs(tx, osId))) : null;
         const { itens, ...totais } = montar({
           estado,
           anteriores: atual?.itens ?? [],
           catalogo: await lerCatalogo(tx, pedidos),
         });
         const orcamento = await tx.orcamento.upsert({
-          where: { osId },
+          where: { osId_numero: { osId, numero: 0 } },
           create: { osId, ...totais },
           update: totais,
         });
-        await tx.itemOrcamento.deleteMany({ where: { orcamentoId: orcamento.id } });
-        await tx.itemOrcamento.createMany({
-          data: itens.map((i) => ({
-            orcamentoId: orcamento.id,
-            tipo: i.tipo,
-            servicoId: i.tipo === 'SERVICO' ? i.id : null,
-            pecaId: i.tipo === 'PECA' ? i.id : null,
-            descricao: i.descricao,
-            quantidade: i.quantidade,
-            valorUnitarioCentavos: i.valorUnitarioCentavos,
-          })),
-        });
+        await gravarItens(tx, orcamento.id, itens);
         return paraRegistro(await lerOs(tx, osId));
       }),
 
-    solicitarDesconto: (osId, atendenteId, validar) =>
+    solicitarDesconto: (osId, atendenteId, validar, complementoId) =>
       cliente().$transaction(async (tx) => {
         const estado = await travarOs(tx, osId);
-        const linha = await tx.orcamento.findUnique({
-          where: { osId },
+        const linha = await tx.orcamento.findFirst({
+          where: complementoId
+            ? { id: complementoId, osId, numero: { gt: 0 } }
+            : { osId, numero: 0 },
           include: { itens: true, autorizacoes: true },
         });
         const orcamento = paraOrcamento(linha);
         const pedidos = linha?.autorizacoes ?? [];
-        validar({ estado, orcamento, autorizacoes: pedidos, pedidos });
+        const pendente = linha?.situacao === 'PEDIDO';
+        validar({ estado, orcamento, autorizacoes: pedidos, pedidos, pendente });
         await tx.autorizacaoDesconto.create({
           data: {
             orcamentoId: linha!.id,
@@ -471,8 +576,89 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
     revisarOrcamento: (osId, usuarioId, agora, validar) =>
       cliente().$transaction(async (tx) => {
         validar(await travarOs(tx, osId));
-        await tx.orcamento.update({ where: { osId }, data: { confirmadoEm: null } });
+        await tx.orcamento.update({
+          where: { osId_numero: { osId, numero: 0 } },
+          data: { confirmadoEm: null },
+        });
         await mudarEstado(tx, osId, 'AGUARDANDO_APROVACAO', 'DIAGNOSTICADA', usuarioId, agora);
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    anotar: (osId, texto, usuarioId, agora, validar) =>
+      cliente().$transaction(async (tx) => {
+        validar(await travarOs(tx, osId));
+        await tx.observacao.create({ data: { osId, texto, usuarioId, criadoEm: agora } });
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    iniciarExecucao: (osId, usuarioId, agora, validar) =>
+      cliente().$transaction(async (tx) => {
+        validar(await travarOs(tx, osId));
+        await mudarEstado(tx, osId, 'APROVADA', 'EM_EXECUCAO', usuarioId, agora, {
+          mecanicoId: usuarioId,
+        });
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    pedirComplemento: (osId, pedido, montar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        const anteriores = await tx.orcamento.findMany({ where: { osId } });
+        const { itens, ...totais } = montar({
+          estado,
+          catalogo: await lerCatalogo(tx, pedido.itens),
+          temPendente: anteriores.some((o) => o.situacao === 'PEDIDO'),
+        });
+        const novo = await tx.orcamento.create({
+          data: {
+            osId,
+            ...totais,
+            numero: Math.max(0, ...anteriores.map((o) => o.numero)) + 1,
+            situacao: 'PEDIDO',
+            pedido: pedido.texto,
+          },
+        });
+        await gravarItens(tx, novo.id, itens);
+        await criarAvisos(tx, { tipo: 'COMPLEMENTO_PEDIDO', osId }, { perfil: 'ATENDENTE' });
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    revisarComplemento: (osId, complementoId, pedidos, montar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        const { itens, ...totais } = montar({
+          estado,
+          complemento: await lerComplemento(tx, osId, complementoId),
+          catalogo: await lerCatalogo(tx, pedidos),
+          autorizacoes: [],
+        });
+        await tx.orcamento.update({ where: { id: complementoId }, data: totais });
+        await gravarItens(tx, complementoId, itens);
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    responderComplemento: (osId, complementoId, resposta, usuarioId, agora, validar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        validar({
+          estado,
+          complemento: await lerComplemento(tx, osId, complementoId),
+          catalogo: [],
+          autorizacoes: await tx.autorizacaoDesconto.findMany({
+            where: { orcamentoId: complementoId },
+          }),
+        });
+        const aprovado = resposta.resultado === 'APROVADA';
+        await tx.orcamento.update({
+          where: { id: complementoId },
+          data: {
+            situacao: aprovado ? 'APROVADO' : 'RECUSADO',
+            confirmadoEm: aprovado ? agora : null,
+          },
+        });
+        await tx.aprovacao.create({
+          data: { osId, ...resposta, motivo: resposta.motivo ?? null, usuarioId, criadoEm: agora },
+        });
         return paraRegistro(await lerOs(tx, osId));
       }),
 
@@ -480,7 +666,7 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
       cliente().$transaction(async (tx) => {
         const estado = await travarOs(tx, osId);
         const orcamento = await tx.orcamento.findUnique({
-          where: { osId },
+          where: { osId_numero: { osId, numero: 0 } },
           include: { itens: true, autorizacoes: true },
         });
         validar({
@@ -488,7 +674,10 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
           orcamento: paraOrcamento(orcamento),
           autorizacoes: orcamento?.autorizacoes ?? [],
         });
-        await tx.orcamento.update({ where: { osId }, data: { confirmadoEm: agora } });
+        await tx.orcamento.update({
+          where: { osId_numero: { osId, numero: 0 } },
+          data: { confirmadoEm: agora },
+        });
         await mudarEstado(tx, osId, 'DIAGNOSTICADA', 'AGUARDANDO_APROVACAO', usuarioId, agora);
         return paraRegistro(await lerOs(tx, osId));
       }),

@@ -9,6 +9,7 @@ import type { Papel, StatusOs } from '../../shared/db/prisma.js';
 import { NaoEncontrado, RegraDeNegocio } from '../../shared/errors/app-error.js';
 import { paginaDe, type Paginacao } from '../../shared/paginacao.js';
 import {
+  exigirPendente,
   montarOrcamento,
   solicitacaoVale,
   validarConfirmacao,
@@ -16,7 +17,6 @@ import {
   validarSolicitacao,
   type Decisao,
   type ItemPedido,
-  type Solicitacao,
 } from './orcamento.js';
 import type {
   OsRegistro,
@@ -50,6 +50,11 @@ function paraDetalhe(os: OsRegistro, perfil: Papel) {
         ? os.diagnostico
         : null,
     orcamento: os.orcamento ?? null,
+    complementos: os.complementos ?? [],
+    observacoes: (os.observacoes ?? []).map((o) => ({
+      ...o,
+      criadoEm: o.criadoEm.toISOString(),
+    })),
     quilometragemEntrada: os.quilometragemEntrada,
     cliente:
       perfil === 'MECANICO' ? { id: os.cliente.id, nome: os.cliente.nome } : { ...os.cliente },
@@ -93,8 +98,7 @@ function paraSolicitacaoResposta(s: SolicitacaoRegistro) {
     descontoSolicitadoCentavos: s.descontoSolicitadoCentavos,
     descontoAutorizadoCentavos: s.descontoAutorizadoCentavos,
     /** Pedido pendente que o gerente ainda pode decidir. */
-    decidivel:
-      s.status === 'PENDENTE' && s.estado === 'DIAGNOSTICADA' && solicitacaoVale(s, s.orcamento),
+    decidivel: s.status === 'PENDENTE' && s.aberto && solicitacaoVale(s, s.orcamento),
     criadoEm: s.criadoEm.toISOString(),
   };
 }
@@ -125,8 +129,81 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
     exigirEstado(estado, 'DIAGNOSTICADA');
   }
 
+  function exigirExecucao(estado: StatusOs | null) {
+    if (!estado) throw new NaoEncontrado('Ordem de serviço');
+    exigirEstado(estado, 'EM_EXECUCAO');
+  }
+
   return {
     diagnosticar,
+
+    async iniciarExecucao(osId: string, mecanicoId: string) {
+      const os = await repo.iniciarExecucao(osId, mecanicoId, agora(), (estado) => {
+        if (!estado) throw new NaoEncontrado('Ordem de serviço');
+        exigirEstado(estado, 'APROVADA');
+      });
+      return paraDetalhe(os, 'MECANICO');
+    },
+
+    async anotar(osId: string, texto: string, mecanicoId: string) {
+      const os = await repo.anotar(osId, texto, mecanicoId, agora(), exigirExecucao);
+      return paraDetalhe(os, 'MECANICO');
+    },
+
+    async pedirComplemento(osId: string, pedido: { texto: string; itens: ItemPedido[] }) {
+      const os = await repo.pedirComplemento(osId, pedido, ({ estado, catalogo, temPendente }) => {
+        exigirExecucao(estado);
+        if (temPendente) {
+          throw new RegraDeNegocio(
+            'complemento_pendente',
+            'Já há um orçamento complementar aguardando resposta',
+          );
+        }
+        return montarOrcamento(pedido.itens, 0, [], catalogo);
+      });
+      return paraDetalhe(os, 'MECANICO');
+    },
+
+    async revisarComplemento(
+      osId: string,
+      complementoId: string,
+      dados: { itens: ItemPedido[]; descontoCentavos: number },
+      perfil: Papel,
+    ) {
+      const os = await repo.revisarComplemento(
+        osId,
+        complementoId,
+        dados.itens,
+        ({ estado, complemento, catalogo }) => {
+          exigirExecucao(estado);
+          const { itens } = exigirPendente(complemento);
+          return montarOrcamento(dados.itens, dados.descontoCentavos, itens, catalogo);
+        },
+      );
+      return paraDetalhe(os, perfil);
+    },
+
+    async responderComplemento(
+      osId: string,
+      complementoId: string,
+      resposta: RespostaDoCliente,
+      usuario: { id: string; perfil: Papel },
+    ) {
+      const os = await repo.responderComplemento(
+        osId,
+        complementoId,
+        resposta,
+        usuario.id,
+        agora(),
+        ({ estado, complemento, autorizacoes }) => {
+          exigirExecucao(estado);
+          const pendente = exigirPendente(complemento);
+          // Só a aprovação precisa do desconto autorizado: recusar sempre pode.
+          if (resposta.resultado === 'APROVADA') validarConfirmacao(pendente, autorizacoes);
+        },
+      );
+      return paraDetalhe(os, usuario.perfil);
+    },
 
     async orcar(
       osId: string,
@@ -160,14 +237,24 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
       return paraDetalhe(os, usuario.perfil);
     },
 
-    async solicitarDesconto(osId: string, usuario: { id: string; perfil: Papel }) {
+    async solicitarDesconto(
+      osId: string,
+      usuario: { id: string; perfil: Papel },
+      complementoId?: string,
+    ) {
       const os = await repo.solicitarDesconto(
         osId,
         usuario.id,
-        ({ estado, orcamento, pedidos }) => {
-          exigirDiagnosticada(estado);
-          validarSolicitacao(orcamento, pedidos as Solicitacao[]);
+        ({ estado, orcamento, pedidos, pendente }) => {
+          if (complementoId) {
+            exigirExecucao(estado);
+            if (!pendente) throw new NaoEncontrado('Orçamento complementar pendente');
+          } else {
+            exigirDiagnosticada(estado);
+          }
+          validarSolicitacao(orcamento, pedidos);
         },
+        complementoId,
       );
       return paraDetalhe(os, usuario.perfil);
     },
@@ -180,7 +267,9 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
     async decidirDesconto(id: string, gerenteId: string, decisao: Decisao) {
       const decidida = await repo.decidirDesconto(id, gerenteId, agora(), (pedido) => {
         if (!pedido) throw new NaoEncontrado('Pedido de desconto');
-        exigirDiagnosticada(pedido.estado);
+        if (!pedido.aberto) {
+          throw new RegraDeNegocio('estado_invalido', 'Este orçamento já não pode ser alterado');
+        }
         return validarDecisao(decisao, pedido, pedido.orcamento);
       });
       return paraSolicitacaoResposta(decidida);

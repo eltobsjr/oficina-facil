@@ -92,7 +92,7 @@ erDiagram
   veiculos ||--o{ ordens_servico : "entra em"
   perfis ||--o{ ordens_servico : "abre"
   ordens_servico ||--o| diagnosticos : "tem"
-  ordens_servico ||--o| orcamentos : "tem"
+  ordens_servico ||--o{ orcamentos : "principal e complementos"
   diagnosticos ||--o{ itens_diagnostico : "lista"
   servicos ||--o{ itens_diagnostico : "indicado"
   pecas ||--o{ itens_diagnostico : "indicada"
@@ -139,6 +139,9 @@ erDiagram
     int quantidade
   }
   orcamentos {
+    int numero "0 = principal; 1 em diante = complemento"
+    situacao_complemento_enum situacao "só no complemento"
+    text pedido "o que o mecânico encontrou"
     uuid id PK
     uuid os_id FK, UK
     int subtotal_centavos
@@ -255,7 +258,8 @@ erDiagram
 | `status_desconto_enum` | `PENDENTE`, `APROVADA`, `RECUSADA` |
 | `canal_enum` | `BALCAO`, `TELEFONE` |
 | `forma_enum` | `DINHEIRO`, `CARTAO`, `PIX` |
-| `aviso_enum` | `OS_CONCLUIDA`, `SALDO_INSUFICIENTE`, `DESCONTO_PENDENTE`, `DESCONTO_DECIDIDO` (**entra numa migration da F5**; o banco de desenvolvimento ainda tem os três primeiros) |
+| `aviso_enum` | `OS_CONCLUIDA`, `SALDO_INSUFICIENTE`, `DESCONTO_PENDENTE`, `DESCONTO_DECIDIDO`, `COMPLEMENTO_PEDIDO`
+| `situacao_complemento_enum` | `PEDIDO`, `APROVADO`, `RECUSADO` | |
 
 **Mapeamento do estado da OS.** No banco e na API o estado é `AGUARDANDO_APROVACAO` (igual às notas). No Dart, o enum `StatusOrdemServico` usa `aguardandoAprovacao`. A conversão é explícita, num único lugar (`fromApi`/`toApi`), e tem teste.
 
@@ -291,7 +295,7 @@ erDiagram
 | Desconto coerente | `CHECK (desconto_centavos >= 0 AND desconto_centavos <= subtotal_centavos)` em `orcamentos` |
 | Preços e valores positivos; quantidades positivas | `CHECK (... > 0)` |
 | Movimentação, histórico e pagamentos só de inserção | Gatilho que rejeita `UPDATE` e `DELETE` (dentro da migration) |
-| Um diagnóstico e um orçamento por OS | `UNIQUE (os_id)` |
+| Um diagnóstico por OS; um orçamento principal e um complemento pendente | `UNIQUE (os_id)` no diagnóstico, `UNIQUE (os_id, numero)` e índice parcial em `PEDIDO` |
 | Consultas de OS, faturamento e estoque | Índices em `ordens_servico(status)`, `(veiculo_id)`, `(cliente_id)`, `(aberta_em)`, `(entregue_em)`; `pagamentos(os_id)`; `historico_transicoes(os_id)`; `pecas_usadas(os_id)`; `movimentacoes_estoque(peca_id, criado_em)` |
 | `perfis.usuario_id` aponta para `auth.users` | FK escrita em SQL na migration (o Prisma não gerencia o schema `auth`) |
 

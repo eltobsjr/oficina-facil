@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oficina_facil/core/widgets/cartao_de_lista.dart';
 import 'package:oficina_facil/features/clientes/presentation/providers/clientes_providers.dart';
+import 'package:oficina_facil/features/autenticacao/domain/entities/usuario_sessao.dart';
+import 'package:oficina_facil/features/ordem_servico/domain/entities/execucao.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/resposta_do_cliente.dart';
@@ -329,5 +331,97 @@ void main() {
     final os = await abrirAguardando(tester);
     await tocarBotao<OutlinedButton>(tester, 'Revisar orçamento');
     expect(os.revisados, ['o1']);
+  });
+
+  Future<OsFalso> abrirOsEm(
+    WidgetTester tester,
+    UsuarioSessao usuario,
+    OrdemServico alvo,
+  ) async {
+    final os = OsFalso([alvo]);
+    await abrirApp(
+      tester,
+      autenticacao: AutenticacaoFalsa(sessaoInicial: usuario),
+      overrides: [
+        osRepositoryProvider.overrideWithValue(os),
+        pecasRepositoryProvider.overrideWithValue(
+          PecasFalso([peca('p1', descricao: 'Pastilha')]),
+        ),
+      ],
+    );
+    await tester.tap(find.widgetWithText(CartaoDeLista, 'OS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OS 7 · ABC1234'));
+    await tester.pumpAndSettle();
+    return os;
+  }
+
+  testWidgets('012 CA01: inicia o serviço aprovado', (tester) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioMecanico,
+      ordem('o1', status: StatusOrdemServico.aprovada),
+    );
+    await tocarBotao<FilledButton>(tester, 'Abrir execução');
+    await tocarBotao<FilledButton>(tester, 'Iniciar serviço');
+    expect(os.iniciadas, ['o1']);
+  });
+
+  testWidgets('012 CA03 e CA05: anota e pede complemento', (tester) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioMecanico,
+      ordem('o1', status: StatusOrdemServico.emExecucao),
+    );
+    await tocarBotao<FilledButton>(tester, 'Abrir execução');
+    await tester.enterText(
+      campoDeTexto('Observação do andamento'),
+      'Desmontado',
+    );
+    await tocarBotao<OutlinedButton>(tester, 'Anotar');
+    expect(os.anotacoes, ['Desmontado']);
+
+    await tester.enterText(campoDeTexto('O que foi encontrado'), 'Disco');
+    await adicionar(tester, 'peça', 'Pastilha');
+    await tocarBotao<OutlinedButton>(tester, 'Pedir orçamento complementar');
+    expect(os.complementosPedidos.single.$1, 'Disco');
+  });
+
+  testWidgets('012 CA06: o atendente revisa e registra a resposta', (
+    tester,
+  ) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioAtendente,
+      ordem(
+        'o1',
+        status: StatusOrdemServico.emExecucao,
+        complementos: const [
+          Complemento(
+            id: 'c1',
+            numero: 1,
+            situacao: SituacaoDoComplemento.pedido,
+            pedido: 'Disco empenado',
+            orcamento: Orcamento(
+              itens: [
+                ItemDoOrcamento(
+                  tipo: TipoDeItem.peca,
+                  id: 'p1',
+                  descricao: 'Pastilha',
+                  quantidade: 1,
+                  valorUnitarioCentavos: 5000,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    await tocarBotao<FilledButton>(tester, 'Revisar complemento');
+    expect(find.text('Pedido do mecânico: Disco empenado'), findsOneWidget);
+    await tocarBotao<FilledButton>(tester, 'Salvar e registrar resposta');
+    expect(os.complementosRevisados.single.totalCentavos, 5000);
+    await tocarBotao<FilledButton>(tester, 'Cliente aprovou');
+    expect(os.complementosRespondidos.single.$1, 'c1');
   });
 }

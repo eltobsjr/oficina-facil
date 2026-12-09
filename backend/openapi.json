@@ -652,6 +652,143 @@
               "totalCentavos"
             ]
           },
+          "complementos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "itens": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "SERVICO",
+                          "PECA"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90",
+                        "description": "Id do serviço ou da peça"
+                      },
+                      "quantidade": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9999
+                      },
+                      "descricao": {
+                        "type": "string"
+                      },
+                      "valorUnitarioCentavos": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "id",
+                      "quantidade",
+                      "descricao",
+                      "valorUnitarioCentavos"
+                    ]
+                  }
+                },
+                "subtotalCentavos": {
+                  "type": "integer"
+                },
+                "descontoCentavos": {
+                  "type": "integer"
+                },
+                "totalCentavos": {
+                  "type": "integer"
+                },
+                "autorizacao": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDENTE",
+                        "APROVADA",
+                        "RECUSADA"
+                      ]
+                    },
+                    "descontoSolicitadoCentavos": {
+                      "type": "integer"
+                    },
+                    "descontoAutorizadoCentavos": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "descontoSolicitadoCentavos",
+                    "descontoAutorizadoCentavos"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+                },
+                "numero": {
+                  "type": "integer"
+                },
+                "situacao": {
+                  "type": "string",
+                  "enum": [
+                    "PEDIDO",
+                    "APROVADO",
+                    "RECUSADO"
+                  ]
+                },
+                "pedido": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "itens",
+                "subtotalCentavos",
+                "descontoCentavos",
+                "totalCentavos",
+                "id",
+                "numero",
+                "situacao",
+                "pedido"
+              ]
+            }
+          },
+          "observacoes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "texto": {
+                  "type": "string"
+                },
+                "autorNome": {
+                  "type": "string"
+                },
+                "criadoEm": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "texto",
+                "autorNome",
+                "criadoEm"
+              ]
+            }
+          },
           "cliente": {
             "type": "object",
             "properties": {
@@ -688,6 +825,8 @@
           "quilometragemEntrada",
           "diagnostico",
           "orcamento",
+          "complementos",
+          "observacoes",
           "cliente"
         ]
       },
@@ -1045,6 +1184,66 @@
         "required": [
           "resultado",
           "canal"
+        ]
+      },
+      "NovaObservacao": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "texto"
+        ]
+      },
+      "PedirComplemento": {
+        "type": "object",
+        "properties": {
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "SERVICO",
+                    "PECA"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90",
+                  "description": "Id do serviço ou da peça"
+                },
+                "quantidade": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9999
+                }
+              },
+              "required": [
+                "tipo",
+                "id",
+                "quantidade"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "texto",
+          "itens"
         ]
       },
       "ListaPecas": {
@@ -3964,6 +4163,616 @@
           },
           "409": {
             "description": "A OS não está aguardando aprovação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/execucao": {
+      "post": {
+        "summary": "Inicia a execução",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O estado não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/observacoes": {
+      "post": {
+        "summary": "Anota o andamento",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaObservacao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O estado não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/complementos": {
+      "post": {
+        "summary": "Pede um orçamento complementar",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedirComplemento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O estado não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/complementos/{complementoId}": {
+      "put": {
+        "summary": "Revisa itens e desconto do complemento",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "complementoId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MontarOrcamento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O estado não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/complementos/{complementoId}/solicitacao-desconto": {
+      "post": {
+        "summary": "Pede autorização de desconto do complemento",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "complementoId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O estado não permite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/complementos/{complementoId}/resposta": {
+      "post": {
+        "summary": "Registra a resposta do cliente ao complemento",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "complementoId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespostaDoCliente"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O estado não permite",
             "content": {
               "application/json": {
                 "schema": {

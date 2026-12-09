@@ -65,7 +65,9 @@ class _FormularioState extends ConsumerState<_Formulario>
       final certeza = await confirmar(
         context,
         titulo: 'Registrar recusa?',
-        mensagem: 'A OS será cancelada.',
+        mensagem: widget.os.complementoPendente == null
+            ? 'A OS será cancelada.'
+            : 'Só o complemento será descartado; a OS segue em execução.',
         rotuloConfirmar: 'Registrar recusa',
         destrutivo: true,
       );
@@ -73,15 +75,18 @@ class _FormularioState extends ConsumerState<_Formulario>
     }
     final repo = ref.read(osRepositoryProvider);
     final id = widget.os.id;
+    final resposta = RespostaDoCliente(
+      aprovada: aprovada,
+      contato: _contato,
+      motivo: aprovada ? null : motivo,
+    );
+    final complemento = widget.os.complementoPendente;
     final ok = await executar(() async {
-      await repo.responderOrcamento(
-        id,
-        RespostaDoCliente(
-          aprovada: aprovada,
-          contato: _contato,
-          motivo: aprovada ? null : motivo,
-        ),
-      );
+      if (complemento == null) {
+        await repo.responderOrcamento(id, resposta);
+      } else {
+        await repo.responderComplemento(id, complemento.id, resposta);
+      }
     });
     if (!ok || !mounted) return;
     ref.invalidate(osDetalheProvider(id));
@@ -93,7 +98,8 @@ class _FormularioState extends ConsumerState<_Formulario>
   @override
   Widget build(BuildContext context) {
     final os = widget.os;
-    final total = os.orcamento?.totalCentavos ?? 0;
+    final complemento = os.complementoPendente;
+    final total = (complemento?.orcamento ?? os.orcamento)?.totalCentavos ?? 0;
     return TelaComSubBarra(
       titulo: 'Resposta da OS ${os.numero}',
       aoVoltar: () => context.go(AppRoutes.os(os.id)),
@@ -102,7 +108,9 @@ class _FormularioState extends ConsumerState<_Formulario>
         chave: _chave,
         campos: [
           Text(
-            'Total: ${formatarReais(total)}',
+            complemento == null
+                ? 'Total: ${formatarReais(total)}'
+                : 'Total do complemento: ${formatarReais(total)}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           CampoRotulado(

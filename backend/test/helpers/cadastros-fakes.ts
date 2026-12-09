@@ -44,6 +44,7 @@ import type {
   RepositorioOs,
   RespostaDoCliente,
   SolicitacaoRegistro,
+  SituacaoDoComplemento,
   SituacaoDaConfirmacao,
   SituacaoDoOrcamento,
   ValidacaoDeAbertura,
@@ -397,12 +398,16 @@ export class PecasEmMemoria implements RepositorioPecas {
 }
 
 /** OS em memória, apoiada nos mesmos clientes e veículos dos outros dublês. */
+type PedidoFalso = Omit<SolicitacaoRegistro, 'orcamento' | 'aberto'> & {
+  complementoId?: string | undefined;
+};
+
 export class OsEmMemoria implements RepositorioOs {
   readonly dados = new Map<string, OsRegistro>();
   readonly transicoes: { osId: string; para: string; usuarioId: string }[] = [];
   catalogo: ItemDoCatalogo[] = [];
   autorizacoes: Autorizacao[] = [];
-  pedidos: SolicitacaoRegistro[] = [];
+  pedidos: PedidoFalso[] = [];
   readonly avisos: string[] = [];
 
   constructor(
@@ -503,18 +508,41 @@ export class OsEmMemoria implements RepositorioOs {
     return this.mudar(osId, 'DIAGNOSTICADA', usuarioId, validar);
   }
 
+  private alvo(osId: string, complementoId?: string) {
+    const os = this.dados.get(osId);
+    const complemento = os?.complementos?.find((c) => c.id === complementoId) ?? null;
+    return { os, complemento, orcamento: complementoId ? complemento : (os?.orcamento ?? null) };
+  }
+
+  private registro(p: PedidoFalso): SolicitacaoRegistro {
+    const { os, complemento, orcamento } = this.alvo(p.osId, p.complementoId);
+    const aberto = p.complementoId
+      ? complemento?.situacao === 'PEDIDO' && os?.status === 'EM_EXECUCAO'
+      : os?.status === 'DIAGNOSTICADA';
+    return { ...p, orcamento: orcamento!, aberto };
+  }
+
   async solicitarDesconto(
     osId: string,
     _atendenteId: string,
-    validar: (s: SituacaoDaConfirmacao & { pedidos: Solicitacao[] }) => void,
+    validar: (s: SituacaoDaConfirmacao & { pedidos: Solicitacao[]; pendente: boolean }) => void,
+    complementoId?: string,
   ) {
-    const os = this.dados.get(osId);
-    const orcamento = os?.orcamento ?? null;
-    const doOs = this.pedidos.filter((p) => p.osId === osId);
-    validar({ estado: os?.status ?? null, orcamento, autorizacoes: doOs, pedidos: doOs });
+    const { os, complemento, orcamento } = this.alvo(osId, complementoId);
+    const pedidos = this.pedidos.filter(
+      (p) => p.osId === osId && p.complementoId === complementoId,
+    );
+    validar({
+      estado: os?.status ?? null,
+      orcamento,
+      autorizacoes: pedidos,
+      pedidos,
+      pendente: complemento?.situacao === 'PEDIDO',
+    });
     this.pedidos.push({
       id: randomUUID(),
       osId,
+      complementoId,
       osNumero: os!.numero,
       atendenteNome: 'Atendente',
       status: 'PENDENTE',
@@ -522,18 +550,13 @@ export class OsEmMemoria implements RepositorioOs {
       descontoSolicitadoCentavos: orcamento!.descontoCentavos,
       descontoAutorizadoCentavos: null,
       criadoEm: new Date(),
-      orcamento: orcamento!,
-      estado: os!.status,
     });
     this.avisos.push('DESCONTO_PENDENTE');
     return os!;
   }
 
   async listarSolicitacoes() {
-    const itens = this.pedidos.map((p) => ({
-      ...p,
-      orcamento: this.dados.get(p.osId)!.orcamento!,
-    }));
+    const itens = this.pedidos.map((p) => this.registro(p));
     return { itens, total: itens.length };
   }
 
@@ -544,25 +567,107 @@ export class OsEmMemoria implements RepositorioOs {
     decidir: (p: SolicitacaoRegistro | null) => number | null,
   ) {
     const pedido = this.pedidos.find((p) => p.id === id);
-    const os = pedido && this.dados.get(pedido.osId);
-    const atual = pedido && { ...pedido, orcamento: os!.orcamento!, estado: os!.status };
-    const autorizado = decidir(atual ?? null);
+    const autorizado = decidir(pedido ? this.registro(pedido) : null);
     pedido!.status = autorizado === null ? 'RECUSADA' : 'APROVADA';
     pedido!.descontoAutorizadoCentavos = autorizado;
     if (autorizado !== null) {
-      const o = os!.orcamento!;
-      this.dados.set(os!.id, {
-        ...os!,
-        orcamento: {
-          ...o,
-          descontoCentavos: autorizado,
-          totalCentavos: o.subtotalCentavos - autorizado,
-        },
-      });
+      const { orcamento } = this.alvo(pedido!.osId, pedido!.complementoId);
+      orcamento!.descontoCentavos = autorizado;
+      orcamento!.totalCentavos = orcamento!.subtotalCentavos - autorizado;
     }
     this.autorizacoes = this.pedidos;
     this.avisos.push('DESCONTO_DECIDIDO');
-    return { ...pedido!, orcamento: this.dados.get(os!.id)!.orcamento!, estado: os!.status };
+    return this.registro(pedido!);
+  }
+
+  async iniciarExecucao(
+    osId: string,
+    usuarioId: string,
+    _agora: Date,
+    validar: (estado: OsRegistro['status'] | null) => void,
+  ) {
+    return this.mudar(osId, 'EM_EXECUCAO', usuarioId, validar);
+  }
+
+  async anotar(
+    osId: string,
+    texto: string,
+    _usuarioId: string,
+    agora: Date,
+    validar: (estado: OsRegistro['status'] | null) => void,
+  ) {
+    const os = this.dados.get(osId);
+    validar(os?.status ?? null);
+    const observacao = { texto, autorNome: 'Mecânico', criadoEm: agora };
+    const nova = { ...os!, observacoes: [...(os!.observacoes ?? []), observacao] };
+    this.dados.set(osId, nova);
+    return nova;
+  }
+
+  async pedirComplemento(
+    osId: string,
+    pedido: { texto: string; itens: ItemPedido[] },
+    montar: (s: {
+      estado: OsRegistro['status'] | null;
+      catalogo: ItemDoCatalogo[];
+      temPendente: boolean;
+    }) => Orcamento,
+  ) {
+    const os = this.dados.get(osId);
+    const anteriores = os?.complementos ?? [];
+    const orcamento = montar({
+      estado: os?.status ?? null,
+      catalogo: this.catalogo,
+      temPendente: anteriores.some((c) => c.situacao === 'PEDIDO'),
+    });
+    const complemento = {
+      ...orcamento,
+      id: randomUUID(),
+      numero: anteriores.length + 1,
+      situacao: 'PEDIDO' as const,
+      pedido: pedido.texto,
+    };
+    const nova = { ...os!, complementos: [...anteriores, complemento] };
+    this.dados.set(osId, nova);
+    this.avisos.push('COMPLEMENTO_PEDIDO');
+    return nova;
+  }
+
+  async revisarComplemento(
+    osId: string,
+    complementoId: string,
+    _pedidos: ItemPedido[],
+    montar: (s: SituacaoDoComplemento) => Orcamento,
+  ) {
+    const { os, complemento } = this.alvo(osId, complementoId);
+    const orcamento = montar({
+      estado: os?.status ?? null,
+      complemento,
+      catalogo: this.catalogo,
+      autorizacoes: [],
+    });
+    Object.assign(complemento!, orcamento);
+    return os!;
+  }
+
+  async responderComplemento(
+    osId: string,
+    complementoId: string,
+    resposta: RespostaDoCliente,
+    _usuarioId: string,
+    _agora: Date,
+    validar: (s: SituacaoDoComplemento) => void,
+  ) {
+    const { os, complemento } = this.alvo(osId, complementoId);
+    validar({
+      estado: os?.status ?? null,
+      complemento,
+      catalogo: [],
+      autorizacoes: this.pedidos.filter((p) => p.complementoId === complementoId),
+    });
+    complemento!.situacao = resposta.resultado === 'APROVADA' ? 'APROVADO' : 'RECUSADO';
+    this.respostas.push(resposta);
+    return os!;
   }
 
   async orcar(osId: string, _pedidos: ItemPedido[], montar: (s: SituacaoDoOrcamento) => Orcamento) {

@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../domain/entities/execucao.dart';
 import '../domain/entities/orcamento.dart';
 import '../domain/entities/ordem_servico.dart';
 import '../domain/entities/resposta_do_cliente.dart';
@@ -36,6 +37,24 @@ class OsRepositoryApi implements OsRepository {
       diagnosticoFinalizado: diagnostico?['finalizado'] as bool? ?? false,
       quilometragemEntrada: mapa['quilometragemEntrada'] as int?,
       orcamento: orcamento == null ? null : _orcamento(orcamento),
+      complementos: [
+        for (final c in mapa['complementos'] as List? ?? const [])
+          Complemento(
+            id: c['id'] as String,
+            numero: c['numero'] as int,
+            situacao: SituacaoDoComplemento.fromApi(c['situacao'] as String),
+            pedido: c['pedido'] as String,
+            orcamento: _orcamento(c as Map<String, dynamic>),
+          ),
+      ],
+      observacoes: [
+        for (final o in mapa['observacoes'] as List? ?? const [])
+          Observacao(
+            texto: o['texto'] as String,
+            autorNome: o['autorNome'] as String,
+            criadoEm: DateTime.parse(o['criadoEm'] as String),
+          ),
+      ],
     );
   }
 
@@ -143,10 +162,7 @@ class OsRepositoryApi implements OsRepository {
     await _api.chamar(
       'PUT',
       '/os/$osId/orcamento',
-      corpo: {
-        'descontoCentavos': orcamento.descontoCentavos,
-        'itens': _pedidos(orcamento.itens),
-      },
+      corpo: _corpoDoOrcamento(orcamento),
     ),
   );
 
@@ -155,9 +171,17 @@ class OsRepositoryApi implements OsRepository {
       ordem(await _api.chamar('POST', '/os/$osId/orcamento/confirmar'));
 
   @override
-  Future<OrdemServico> solicitarDesconto(String osId) async => ordem(
-    await _api.chamar('POST', '/os/$osId/orcamento/solicitacao-desconto'),
-  );
+  Future<OrdemServico> solicitarDesconto(
+    String osId, {
+    String? complementoId,
+  }) async {
+    final alvo = complementoId == null
+        ? 'orcamento'
+        : 'complementos/$complementoId';
+    return ordem(
+      await _api.chamar('POST', '/os/$osId/$alvo/solicitacao-desconto'),
+    );
+  }
 
   static Map<String, Object> _resposta(RespostaDoCliente r) => {
     'resultado': r.aprovada ? 'APROVADA' : 'RECUSADA',
@@ -180,4 +204,57 @@ class OsRepositoryApi implements OsRepository {
   @override
   Future<OrdemServico> revisarOrcamento(String osId) async =>
       ordem(await _api.chamar('POST', '/os/$osId/orcamento/revisao'));
+
+  static Map<String, Object> _corpoDoOrcamento(Orcamento o) => {
+    'descontoCentavos': o.descontoCentavos,
+    'itens': _pedidos(o.itens),
+  };
+
+  @override
+  Future<OrdemServico> iniciarExecucao(String osId) async =>
+      ordem(await _api.chamar('POST', '/os/$osId/execucao'));
+
+  @override
+  Future<OrdemServico> anotar(String osId, String texto) async => ordem(
+    await _api.chamar('POST', '/os/$osId/observacoes', corpo: {'texto': texto}),
+  );
+
+  @override
+  Future<OrdemServico> pedirComplemento(
+    String osId,
+    String texto,
+    List<ItemDoOrcamento> itens,
+  ) async => ordem(
+    await _api.chamar(
+      'POST',
+      '/os/$osId/complementos',
+      corpo: {'texto': texto, 'itens': _pedidos(itens)},
+    ),
+  );
+
+  @override
+  Future<OrdemServico> revisarComplemento(
+    String osId,
+    String complementoId,
+    Orcamento orcamento,
+  ) async => ordem(
+    await _api.chamar(
+      'PUT',
+      '/os/$osId/complementos/$complementoId',
+      corpo: _corpoDoOrcamento(orcamento),
+    ),
+  );
+
+  @override
+  Future<OrdemServico> responderComplemento(
+    String osId,
+    String complementoId,
+    RespostaDoCliente resposta,
+  ) async => ordem(
+    await _api.chamar(
+      'POST',
+      '/os/$osId/complementos/$complementoId/resposta',
+      corpo: _resposta(resposta),
+    ),
+  );
 }

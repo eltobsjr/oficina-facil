@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F6
 uc: "UC12"
 us: "US13"
@@ -62,10 +62,13 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Iniciar leva a OS de `APROVADA` para `EM_EXECUCAO` e registra a data/hora de início | 🔲 Pendente |
-| CA02 | OS não aprovada não pode ser iniciada | 🔲 Pendente |
-| CA03 | O mecânico anota observações do andamento | 🔲 Pendente |
+| CA01 | Iniciar leva a OS de `APROVADA` para `EM_EXECUCAO` e registra a data/hora de início | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | OS não aprovada não pode ser iniciada | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | O mecânico anota observações do andamento | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA04 | Serviço extra descoberto vira observação (fluxo de novo orçamento FORA DO MVP até a decisão D3) | ❌ Descartado (fora do MVP) |
+| CA05 | O mecânico pede um orçamento complementar (texto e itens); a OS continua `EM_EXECUCAO` e o atendente recebe aviso | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | O atendente revisa itens e desconto do complemento (acima de 10% exige o gerente) e registra se o cliente aprovou ou recusou | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA07 | Só há um complemento pendente por OS; o mecânico vê a resposta na OS | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -75,6 +78,10 @@ Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado.
 |---|---|---|---|
 | POST | `/os/:id/execucao` | Mecânico | Inicia e leva a `EM_EXECUCAO` |
 | POST | `/os/:id/observacoes` | Mecânico | Anota andamento |
+| POST | `/os/:id/complementos` | Mecânico | Pede orçamento complementar |
+| PUT | `/os/:id/complementos/:complementoId` | Atendente | Revisa itens e desconto |
+| POST | `/os/:id/complementos/:complementoId/solicitacao-desconto` | Atendente | Pede autorização de desconto |
+| POST | `/os/:id/complementos/:complementoId/resposta` | Atendente | Registra aprovação ou recusa |
 
 Contrato completo em [[Endpoints]].
 

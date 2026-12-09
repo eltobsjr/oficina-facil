@@ -26,6 +26,7 @@ abstract final class AppRoutes {
   static const clienteNovoParaOs = '$clienteNovo?$paraOs=1';
 
   static String os(String id) => '/os/$id';
+  static String execucao(String id) => '/os/$id/execucao';
   static String aprovacao(String id) => '/os/$id/aprovacao';
   static String orcamento(String id) => '/os/$id/orcamento';
   static String diagnostico(String id) => '/os/$id/diagnostico';

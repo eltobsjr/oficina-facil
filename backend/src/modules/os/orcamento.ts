@@ -168,3 +168,21 @@ export function validarDecisao(
   }
   return valor;
 }
+
+export type Situacao = 'PEDIDO' | 'APROVADO' | 'RECUSADO';
+
+export interface Complemento extends Orcamento {
+  id: string;
+  numero: number;
+  situacao: Situacao;
+  pedido: string;
+}
+
+/** Complemento que ainda pode ser revisado e respondido. */
+export function exigirPendente(complemento: Complemento | null): Complemento {
+  if (!complemento) throw new NaoEncontrado('Orçamento complementar');
+  if (complemento.situacao !== 'PEDIDO') {
+    throw new RegraDeNegocio('complemento_ja_respondido', 'O cliente já respondeu este pedido');
+  }
+  return complemento;
+}

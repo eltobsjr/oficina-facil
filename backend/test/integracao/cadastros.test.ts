@@ -98,6 +98,8 @@ describe.skipIf(!urlApi || !urlDireta)(
     afterAll(async () => {
       if (osCriadas.length > 0) {
         await direto.query('DELETE FROM avisos WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('DELETE FROM aprovacoes WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('DELETE FROM observacoes WHERE os_id = ANY($1)', [osCriadas]);
         await direto.query(
           'DELETE FROM autorizacoes_desconto WHERE orcamento_id IN (SELECT id FROM orcamentos WHERE os_id = ANY($1))',
           [osCriadas],
@@ -249,6 +251,29 @@ describe.skipIf(!urlApi || !urlDireta)(
         perfil: 'ATENDENTE',
       });
       expect(confirmado.status).toBe('AGUARDANDO_APROVACAO');
+
+      const atendente = { id: usuarioId, perfil: 'ATENDENTE' as const };
+      await servico.revisarOrcamento(os.id, atendente);
+      await servico.confirmarOrcamento(os.id, atendente);
+      await servico.responderOrcamento(
+        os.id,
+        { resultado: 'APROVADA', canal: 'BALCAO' },
+        atendente,
+      );
+      await servico.iniciarExecucao(os.id, usuarioId);
+      await servico.anotar(os.id, 'Desmontado', usuarioId);
+      const pedido2 = await servico.pedirComplemento(os.id, { texto: 'Extra', itens: dados.itens });
+      const complemento = pedido2.complementos[0]!;
+      await servico.revisarComplemento(os.id, complemento.id, dados, 'ATENDENTE');
+      const respondida = await servico.responderComplemento(
+        os.id,
+        complemento.id,
+        { resultado: 'APROVADA', canal: 'TELEFONE' },
+        atendente,
+      );
+      expect(respondida.status).toBe('EM_EXECUCAO');
+      expect(respondida.complementos[0]?.situacao).toBe('APROVADO');
+      expect(respondida.orcamento?.itens).toHaveLength(1);
     });
 
     it('documento e placa são únicos no banco', async () => {

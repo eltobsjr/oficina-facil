@@ -63,8 +63,13 @@ Contrato resumido por caso de uso. O contrato completo e sempre atual é o OpenA
 | [[010 - Autorizar desconto]] | UC10 | GET | `/avisos` | Atendente, Almoxarife, Gerente | Avisos do próprio usuário (T24); a primeira feature a produzir avisos é esta |
 | [[010 - Autorizar desconto]] | UC10 | POST | `/avisos/:id/lido` | Atendente, Almoxarife, Gerente | Marca aviso como lido |
 | [[011 - Registrar aprovação do cliente]] | UC11 | POST | `/os/:id/aprovacao` | Atendente | Aprova (`APROVADA`) ou recusa (`CANCELADA`) |
+| [[011 - Registrar aprovação do cliente]] | UC11 | POST | `/os/:id/orcamento/revisao` | Atendente | Reabre o orçamento (`DIAGNOSTICADA`) |
 | [[012 - Executar serviço]] | UC12 | POST | `/os/:id/execucao` | Mecânico | Inicia e leva a `EM_EXECUCAO` |
 | [[012 - Executar serviço]] | UC12 | POST | `/os/:id/observacoes` | Mecânico | Anota andamento |
+| [[012 - Executar serviço]] | UC12 | POST | `/os/:id/complementos` | Mecânico | Pede orçamento complementar e avisa o atendente |
+| [[012 - Executar serviço]] | UC12 | PUT | `/os/:id/complementos/:complementoId` | Atendente | Revisa itens e desconto |
+| [[012 - Executar serviço]] | UC12 | POST | `/os/:id/complementos/:complementoId/solicitacao-desconto` | Atendente | Pede autorização de desconto |
+| [[012 - Executar serviço]] | UC12 | POST | `/os/:id/complementos/:complementoId/resposta` | Atendente | Registra aprovação ou recusa |
 | [[013 - Registrar peças usadas]] | UC13 | POST | `/os/:id/pecas-usadas` | Mecânico | Lança peça e baixa o saldo |
 | [[013 - Registrar peças usadas]] | UC13 | DELETE | `/os/:id/pecas-usadas/:pecaUsadaId` | Mecânico | Estorna lançamento |
 | [[014 - Concluir OS]] | UC14 | POST | `/os/:id/concluir` | Mecânico | Leva a `CONCLUIDA` e cria aviso para o atendente |

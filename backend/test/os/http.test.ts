@@ -440,3 +440,103 @@ describe('resposta do cliente (011)', () => {
     expect(r.status).toBe(403);
   });
 });
+
+describe('execução e complemento (012)', () => {
+  const servicoId = '7f0c2f4e-1d2a-4a53-9a55-0d6f1c2b3a41';
+  const itens = [{ tipo: 'SERVICO', id: servicoId, quantidade: 1 }];
+  type Com = { complementos: { id: string; situacao: string; totalCentavos: number }[] };
+
+  beforeEach(() => {
+    ordens.pedidos = [];
+    ordens.autorizacoes = [];
+    ordens.avisos.length = 0;
+    ordens.catalogo = [
+      { tipo: 'SERVICO', id: servicoId, descricao: 'Revisão', valorCentavos: 10000, ativo: true },
+    ];
+  });
+
+  async function aprovada() {
+    const { corpo } = await abrir();
+    const id = corpo.id;
+    await chamar('mecanico', 'POST', `/os/${id}/diagnostico`, { texto: 'Freios' });
+    await chamar('atendente', 'PUT', `/os/${id}/orcamento`, { itens, descontoCentavos: 0 });
+    await chamar('atendente', 'POST', `/os/${id}/orcamento/confirmar`);
+    await chamar('atendente', 'POST', `/os/${id}/aprovacao`, {
+      resultado: 'APROVADA',
+      canal: 'BALCAO',
+    });
+    return id;
+  }
+  const iniciar = (id: string) => chamar('mecanico', 'POST', `/os/${id}/execucao`);
+  async function pedir(id: string) {
+    const r = await chamar('mecanico', 'POST', `/os/${id}/complementos`, {
+      texto: 'Disco empenado',
+      itens,
+    });
+    return { ...r, complemento: (r.corpo as unknown as Com).complementos?.at(-1) };
+  }
+
+  it('CA01 e CA02: só a OS aprovada inicia', async () => {
+    const { corpo } = await abrir();
+    expect((await iniciar(corpo.id)).status).toBe(409);
+    ordens.dados.clear();
+    const id = await aprovada();
+    expect((await iniciar(id)).corpo.status).toBe('EM_EXECUCAO');
+  });
+
+  it('CA03: anota o andamento', async () => {
+    const id = await aprovada();
+    await iniciar(id);
+    const r = await chamar('mecanico', 'POST', `/os/${id}/observacoes`, { texto: 'Desmontado' });
+    expect(r.corpo).toMatchObject({ observacoes: [{ texto: 'Desmontado' }] });
+  });
+
+  it('CA05 e CA07: um complemento pendente por vez, com aviso', async () => {
+    const id = await aprovada();
+    await iniciar(id);
+    const primeiro = await pedir(id);
+    expect(primeiro.corpo.status).toBe('EM_EXECUCAO');
+    expect(ordens.avisos).toEqual(['COMPLEMENTO_PEDIDO']);
+    expect((await pedir(id)).corpo.erro.codigo).toBe('complemento_pendente');
+  });
+
+  it('CA06: desconto alto exige o gerente; recusar não', async () => {
+    const id = await aprovada();
+    await iniciar(id);
+    const { complemento } = await pedir(id);
+    const base = `/os/${id}/complementos/${complemento!.id}`;
+    await chamar('atendente', 'PUT', base, { itens, descontoCentavos: 5000 });
+    const responder = (resultado: string, motivo?: string) =>
+      chamar('atendente', 'POST', `${base}/resposta`, { resultado, canal: 'BALCAO', motivo });
+    expect((await responder('APROVADA')).corpo.erro.codigo).toBe('desconto_sem_autorizacao');
+
+    await chamar('atendente', 'POST', `${base}/solicitacao-desconto`);
+    const decisao = `/solicitacoes-desconto/${ordens.pedidos[0]!.id}/decisao`;
+    expect((await chamar('gerente', 'POST', decisao, { aprovar: true })).status).toBe(200);
+    const r = await responder('APROVADA');
+    expect((r.corpo as unknown as Com).complementos[0]).toMatchObject({
+      situacao: 'APROVADO',
+      totalCentavos: 5000,
+    });
+    expect((await responder('RECUSADA', 'Mudou')).corpo.erro.codigo).toBe(
+      'complemento_ja_respondido',
+    );
+  });
+
+  it('o atendente não inicia e o mecânico não responde', async () => {
+    const id = await aprovada();
+    expect((await chamar('atendente', 'POST', `/os/${id}/execucao`)).status).toBe(403);
+    await iniciar(id);
+    const { complemento } = await pedir(id);
+    const r = await chamar(
+      'mecanico',
+      'POST',
+      `/os/${id}/complementos/${complemento!.id}/resposta`,
+      {
+        resultado: 'APROVADA',
+        canal: 'BALCAO',
+      },
+    );
+    expect(r.status).toBe(403);
+  });
+});

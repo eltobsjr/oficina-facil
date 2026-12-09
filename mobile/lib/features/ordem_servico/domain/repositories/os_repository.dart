@@ -25,7 +25,8 @@ abstract interface class OsRepository {
   Future<OrdemServico> confirmarOrcamento(String osId);
 
   /// Pede ao gerente o desconto acima de 10% do orçamento já salvo.
-  Future<OrdemServico> solicitarDesconto(String osId);
+  /// Com [complementoId], o pedido é do orçamento complementar.
+  Future<OrdemServico> solicitarDesconto(String osId, {String? complementoId});
 
   Future<OrdemServico> responderOrcamento(
     String osId,
@@ -34,4 +35,26 @@ abstract interface class OsRepository {
 
   /// Reabre o orçamento antes de o cliente responder.
   Future<OrdemServico> revisarOrcamento(String osId);
+
+  Future<OrdemServico> iniciarExecucao(String osId);
+
+  Future<OrdemServico> anotar(String osId, String texto);
+
+  Future<OrdemServico> pedirComplemento(
+    String osId,
+    String texto,
+    List<ItemDoOrcamento> itens,
+  );
+
+  Future<OrdemServico> revisarComplemento(
+    String osId,
+    String complementoId,
+    Orcamento orcamento,
+  );
+
+  Future<OrdemServico> responderComplemento(
+    String osId,
+    String complementoId,
+    RespostaDoCliente resposta,
+  );
 }

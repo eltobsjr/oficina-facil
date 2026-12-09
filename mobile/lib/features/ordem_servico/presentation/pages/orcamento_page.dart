@@ -37,8 +37,14 @@ class OrcamentoPage extends ConsumerWidget {
       rotuloVoltar: 'Voltar para a OS',
       aoTentarDeNovo: () => ref.invalidate(osDetalheProvider(osId)),
       // Quando o pedido muda de situação, o formulário recomeça com o que foi gravado.
-      construir: (os) =>
-          _Formulario(key: ValueKey(os.orcamento?.autorizacao?.status), os: os),
+      construir: (os) {
+        final complemento = os.complementoPendente;
+        final orcamento = complemento?.orcamento ?? os.orcamento;
+        return _Formulario(
+          key: ValueKey((complemento?.id, orcamento?.autorizacao?.status)),
+          os: os,
+        );
+      },
     );
   }
 }
@@ -55,9 +61,13 @@ class _Formulario extends ConsumerStatefulWidget {
 class _FormularioState extends ConsumerState<_Formulario>
     with EstadoDeFormulario<_Formulario> {
   final _chave = GlobalKey<FormState>();
-  late var _itens = [...?widget.os.orcamento?.itens];
+
+  /// Na execução, a tela edita o complemento pendente; antes, o orçamento principal.
+  late final _complemento = widget.os.complementoPendente;
+  late final _salvo = _complemento?.orcamento ?? widget.os.orcamento;
+  late var _itens = [...?_salvo?.itens];
   late final _desconto = TextEditingController(
-    text: formatarCentavos(widget.os.orcamento?.descontoCentavos ?? 0),
+    text: formatarCentavos(_salvo?.descontoCentavos ?? 0),
   );
 
   Orcamento get _orcamento => Orcamento(
@@ -82,13 +92,23 @@ class _FormularioState extends ConsumerState<_Formulario>
     return false;
   }
 
+  Future<void> _salvar() async {
+    final repo = ref.read(osRepositoryProvider);
+    final complemento = _complemento;
+    if (complemento == null) {
+      await repo.orcar(widget.os.id, _orcamento);
+    } else {
+      await repo.revisarComplemento(widget.os.id, complemento.id, _orcamento);
+    }
+  }
+
   Future<void> _pedirAutorizacao() async {
     if (!_temItens()) return;
     final repo = ref.read(osRepositoryProvider);
     final id = widget.os.id;
     final ok = await executar(() async {
-      await repo.orcar(id, _orcamento);
-      await repo.solicitarDesconto(id);
+      await _salvar();
+      await repo.solicitarDesconto(id, complementoId: _complemento?.id);
     });
     if (!mounted) return;
     // O orçamento pode ter sido salvo mesmo se o pedido falhou.
@@ -101,13 +121,20 @@ class _FormularioState extends ConsumerState<_Formulario>
     final repo = ref.read(osRepositoryProvider);
     final id = widget.os.id;
     final ok = await executar(() async {
-      await repo.orcar(id, _orcamento);
-      if (confirmar) await repo.confirmarOrcamento(id);
+      await _salvar();
+      // O complemento não se confirma: segue para a resposta do cliente.
+      if (confirmar && _complemento == null) {
+        await repo.confirmarOrcamento(id);
+      }
     });
     if (!mounted) return;
     ref.invalidate(osListaProvider);
     if (!ok) return;
     ref.invalidate(osDetalheProvider(id));
+    if (confirmar && _complemento != null) {
+      context.go(AppRoutes.aprovacao(id));
+      return;
+    }
     mostrar(confirmar ? 'Orçamento confirmado.' : 'Orçamento salvo.');
     if (confirmar) context.go(AppRoutes.os(id));
   }
@@ -119,14 +146,22 @@ class _FormularioState extends ConsumerState<_Formulario>
     final orcamento = _orcamento;
 
     return TelaComSubBarra(
-      titulo: 'Orçamento da OS ${os.numero}',
+      titulo: _complemento == null
+          ? 'Orçamento da OS ${os.numero}'
+          : 'Complemento da OS ${os.numero}',
       aoVoltar: () => context.go(AppRoutes.os(os.id)),
       rotuloVoltar: 'Voltar para a OS',
       filho: CorpoDeFormulario(
         chave: _chave,
         campos: [
-          Text('Diagnóstico: ${os.diagnostico ?? ''}'),
-          if (_itens.isEmpty && os.itensDoDiagnostico.isNotEmpty)
+          Text(
+            _complemento == null
+                ? 'Diagnóstico: ${os.diagnostico ?? ''}'
+                : 'Pedido do mecânico: ${_complemento.pedido}',
+          ),
+          if (_complemento == null &&
+              _itens.isEmpty &&
+              os.itensDoDiagnostico.isNotEmpty)
             OutlinedButton(
               onPressed: salvando
                   ? null
@@ -142,7 +177,7 @@ class _FormularioState extends ConsumerState<_Formulario>
             listenable: _desconto,
             builder: (context, _) {
               final atual = _orcamento;
-              final pedido = os.orcamento?.autorizacaoPara(atual);
+              final pedido = _salvo?.autorizacaoPara(atual);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -188,7 +223,9 @@ class _FormularioState extends ConsumerState<_Formulario>
         ],
         erroGeral: erroGeral,
         botaoSalvar: BotaoComProgresso(
-          rotulo: 'Confirmar orçamento',
+          rotulo: _complemento == null
+              ? 'Confirmar orçamento'
+              : 'Salvar e registrar resposta',
           carregando: salvando,
           aoPressionar: () => _gravar(confirmar: true),
         ),

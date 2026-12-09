@@ -1,3 +1,4 @@
+import 'execucao.dart';
 import 'orcamento.dart';
 import 'status_ordem_servico.dart';
 
@@ -17,6 +18,8 @@ class OrdemServico {
     this.diagnostico,
     this.itensDoDiagnostico = const [],
     this.orcamento,
+    this.complementos = const [],
+    this.observacoes = const [],
     this.diagnosticoFinalizado = false,
     this.quilometragemEntrada,
     this.clienteDocumento,
@@ -35,6 +38,16 @@ class OrdemServico {
   final String? diagnostico;
   final List<ItemDoOrcamento> itensDoDiagnostico;
   final Orcamento? orcamento;
+  final List<Complemento> complementos;
+  final List<Observacao> observacoes;
+
+  /// O complemento que espera o cliente; há no máximo um, e só durante a execução.
+  Complemento? get complementoPendente =>
+      status != StatusOrdemServico.emExecucao
+      ? null
+      : complementos
+            .where((c) => c.situacao == SituacaoDoComplemento.pedido)
+            .firstOrNull;
   final bool diagnosticoFinalizado;
   final int? quilometragemEntrada;
   final String? clienteDocumento;

@@ -1,3 +1,4 @@
+import 'package:oficina_facil/features/ordem_servico/domain/entities/execucao.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/resposta_do_cliente.dart';
@@ -11,12 +12,14 @@ OrdemServico ordem(
   StatusOrdemServico status = StatusOrdemServico.aberta,
   List<ItemDoOrcamento> itensDoDiagnostico = const [],
   Orcamento? orcamento,
+  List<Complemento> complementos = const [],
 }) => OrdemServico(
   id: id,
   numero: numero,
   status: status,
   itensDoDiagnostico: itensDoDiagnostico,
   orcamento: orcamento,
+  complementos: complementos,
   abertaEm: DateTime.utc(2026, 12, 8, 12),
   clienteNome: 'Ana Lima',
   clienteDocumento: documento,
@@ -40,6 +43,11 @@ class OsFalso implements OsRepository {
   final descontosPedidos = <String>[];
   final respostas = <RespostaDoCliente>[];
   final revisados = <String>[];
+  final iniciadas = <String>[];
+  final anotacoes = <String>[];
+  final complementosPedidos = <(String, List<ItemDoOrcamento>)>[];
+  final complementosRevisados = <Orcamento>[];
+  final complementosRespondidos = <(String, RespostaDoCliente)>[];
   Object? falharNaProxima;
 
   @override
@@ -88,7 +96,10 @@ class OsFalso implements OsRepository {
   }
 
   @override
-  Future<OrdemServico> solicitarDesconto(String osId) async {
+  Future<OrdemServico> solicitarDesconto(
+    String osId, {
+    String? complementoId,
+  }) async {
     descontosPedidos.add(osId);
     final salvo = orcamentos.last;
     ordens[ordens.indexWhere((o) => o.id == osId)] = ordem(
@@ -118,6 +129,48 @@ class OsFalso implements OsRepository {
   @override
   Future<OrdemServico> revisarOrcamento(String osId) async {
     revisados.add(osId);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> iniciarExecucao(String osId) async {
+    iniciadas.add(osId);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> anotar(String osId, String texto) async {
+    anotacoes.add(texto);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> pedirComplemento(
+    String osId,
+    String texto,
+    List<ItemDoOrcamento> itens,
+  ) async {
+    complementosPedidos.add((texto, itens));
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> revisarComplemento(
+    String osId,
+    String complementoId,
+    Orcamento orcamento,
+  ) async {
+    complementosRevisados.add(orcamento);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> responderComplemento(
+    String osId,
+    String complementoId,
+    RespostaDoCliente resposta,
+  ) async {
+    complementosRespondidos.add((complementoId, resposta));
     return detalhar(osId);
   }
 }

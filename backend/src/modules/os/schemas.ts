@@ -1,5 +1,5 @@
 import { PaginacaoQuerySchema, paginaSchema } from '../../shared/paginacao.js';
-import { UuidSchema, z } from '../../shared/openapi/zod.js';
+import { IdParamSchema, UuidSchema, z } from '../../shared/openapi/zod.js';
 
 const StatusSchema = z.enum([
   'ABERTA',
@@ -70,6 +70,17 @@ export const OsSchema = z
       .object({ texto: z.string(), finalizado: z.boolean(), itens: z.array(ItemComPrecoSchema) })
       .nullable(),
     orcamento: OrcamentoSchema.nullable(),
+    complementos: z.array(
+      OrcamentoSchema.extend({
+        id: UuidSchema,
+        numero: z.number().int(),
+        situacao: z.enum(['PEDIDO', 'APROVADO', 'RECUSADO']),
+        pedido: z.string(),
+      }),
+    ),
+    observacoes: z.array(
+      z.object({ texto: z.string(), autorNome: z.string(), criadoEm: z.string() }),
+    ),
     cliente: z.object({
       id: UuidSchema,
       nome: z.string(),
@@ -149,3 +160,16 @@ export const RespostaDoClienteSchema = z
     path: ['motivo'],
   })
   .openapi('RespostaDoCliente');
+
+export const ObservacaoSchema = z
+  .object({ texto: z.string().trim().min(1, 'Escreva a observação').max(2000) })
+  .openapi('NovaObservacao');
+
+export const PedirComplementoSchema = z
+  .object({
+    texto: z.string().trim().min(1, 'Descreva o que foi encontrado').max(2000),
+    itens: MontarOrcamentoSchema.shape.itens,
+  })
+  .openapi('PedirComplemento');
+
+export const ComplementoParamSchema = IdParamSchema.extend({ complementoId: UuidSchema });

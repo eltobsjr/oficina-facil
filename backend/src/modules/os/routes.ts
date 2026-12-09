@@ -6,6 +6,9 @@ import { autenticar, exigirPerfis, usuarioDe } from '../usuarios/index.js';
 import { repositorioPrisma } from './repository.js';
 import {
   AbrirOsSchema,
+  ComplementoParamSchema,
+  ObservacaoSchema,
+  PedirComplementoSchema,
   DecisaoSchema,
   ListaSolicitacoesSchema,
   SolicitacaoSchema,
@@ -278,5 +281,139 @@ registrarRota(osRouter, {
   },
   handler: async ({ params, res }) => ({
     corpo: await servico().revisarOrcamento(params.id, usuarioDe(res)),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/execucao',
+  resumo: 'Inicia a execução',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'O estado não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().iniciarExecucao(params.id, usuarioDe(res).id),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/observacoes',
+  resumo: 'Anota o andamento',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: IdParamSchema,
+  body: ObservacaoSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'O estado não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().anotar(params.id, body.texto, usuarioDe(res).id),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/complementos',
+  resumo: 'Pede um orçamento complementar',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: IdParamSchema,
+  body: PedirComplementoSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'O estado não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body }) => ({
+    corpo: await servico().pedirComplemento(params.id, body),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'put',
+  caminho: '/os/:id/complementos/:complementoId',
+  resumo: 'Revisa itens e desconto do complemento',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: ComplementoParamSchema,
+  body: MontarOrcamentoSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'O estado não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().revisarComplemento(
+      params.id,
+      params.complementoId,
+      body,
+      usuarioDe(res).perfil,
+    ),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/complementos/:complementoId/solicitacao-desconto',
+  resumo: 'Pede autorização de desconto do complemento',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: ComplementoParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'O estado não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().solicitarDesconto(params.id, usuarioDe(res), params.complementoId),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/complementos/:complementoId/resposta',
+  resumo: 'Registra a resposta do cliente ao complemento',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: ComplementoParamSchema,
+  body: RespostaDoClienteSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'O estado não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().responderComplemento(
+      params.id,
+      params.complementoId,
+      body,
+      usuarioDe(res),
+    ),
   }),
 });

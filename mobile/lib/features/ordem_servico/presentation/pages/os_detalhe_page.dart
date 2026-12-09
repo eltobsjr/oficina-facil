@@ -18,6 +18,7 @@ import '../../domain/entities/orcamento.dart';
 import '../../domain/entities/ordem_servico.dart';
 import '../../domain/entities/status_ordem_servico.dart';
 import '../providers/os_providers.dart';
+import '../widgets/situacao_do_complemento_rotulo.dart';
 import '../widgets/status_rotulo.dart';
 
 /// T15: dados de uma OS. Orçamento, peças, histórico e ações chegam nas próximas features.
@@ -89,6 +90,34 @@ class OsDetalhePage extends ConsumerWidget {
                           ),
                         if (os.orcamento != null)
                           _Dado('Orçamento', _resumo(os.orcamento!)),
+                        for (final c in os.complementos)
+                          _Dado(
+                            'Complemento ${c.numero} (${c.situacao.rotulo})',
+                            '${c.pedido}\n${_resumo(c.orcamento)}',
+                          ),
+                        if (os.observacoes.isNotEmpty)
+                          _Dado(
+                            'Andamento',
+                            [
+                              for (final o in os.observacoes)
+                                '${formatarDataHora(o.criadoEm)}: ${o.texto}',
+                            ].join('\n'),
+                          ),
+                        if (perfil == Perfil.mecanico &&
+                            (os.status == StatusOrdemServico.aprovada ||
+                                os.status == StatusOrdemServico.emExecucao))
+                          FilledButton(
+                            onPressed: () =>
+                                context.go(AppRoutes.execucao(os.id)),
+                            child: const Text('Abrir execução'),
+                          ),
+                        if (perfil == Perfil.atendente &&
+                            os.complementoPendente != null)
+                          FilledButton(
+                            onPressed: () =>
+                                context.go(AppRoutes.orcamento(os.id)),
+                            child: const Text('Revisar complemento'),
+                          ),
                         if (perfil == Perfil.atendente &&
                             os.status == StatusOrdemServico.diagnosticada)
                           FilledButton(
