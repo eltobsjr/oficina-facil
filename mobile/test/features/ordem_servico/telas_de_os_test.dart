@@ -137,4 +137,37 @@ void main() {
     expect(find.text('Queixa do cliente'), findsOneWidget);
     expect(find.text('DEF5678'), findsOneWidget);
   });
+
+  Future<OsFalso> abrirDiagnostico(WidgetTester tester) async {
+    final os = OsFalso([ordem('o1')]);
+    await abrirApp(
+      tester,
+      autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioMecanico),
+      overrides: [osRepositoryProvider.overrideWithValue(os)],
+    );
+    await tester.tap(find.widgetWithText(CartaoDeLista, 'OS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OS 7 · ABC1234'));
+    await tester.pumpAndSettle();
+    await tocarBotao<FilledButton>(tester, 'Diagnosticar');
+    return os;
+  }
+
+  testWidgets('008 CA01 e CA03: exige texto e registra', (tester) async {
+    final os = await abrirDiagnostico(tester);
+    await tocarBotao<FilledButton>(tester, 'Registrar diagnóstico');
+    expect(find.text('Descreva o diagnóstico'), findsOneWidget);
+    expect(os.diagnosticos, isEmpty);
+
+    await tester.enterText(campoDeTexto('Diagnóstico'), 'Pastilhas gastas');
+    await tocarBotao<FilledButton>(tester, 'Registrar diagnóstico');
+    expect(os.diagnosticos.single, ('o1', 'Pastilhas gastas', false));
+  });
+
+  testWidgets('008 CA04: guarda o rascunho', (tester) async {
+    final os = await abrirDiagnostico(tester);
+    await tester.enterText(campoDeTexto('Diagnóstico'), 'Ver freios');
+    await tocarBotao<OutlinedButton>(tester, 'Salvar rascunho');
+    expect(os.diagnosticos.single, ('o1', 'Ver freios', true));
+  });
 }

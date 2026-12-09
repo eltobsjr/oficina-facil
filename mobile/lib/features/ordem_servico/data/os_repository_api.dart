@@ -15,6 +15,7 @@ class OsRepositoryApi implements OsRepository {
     final mapa = json as Map<String, dynamic>;
     final cliente = mapa['cliente'] as Map<String, dynamic>;
     final veiculo = mapa['veiculo'] as Map<String, dynamic>;
+    final diagnostico = mapa['diagnostico'] as Map<String, dynamic>?;
     return OrdemServico(
       id: mapa['id'] as String,
       numero: mapa['numero'] as int,
@@ -27,6 +28,8 @@ class OsRepositoryApi implements OsRepository {
       marca: veiculo['marca'] as String,
       modelo: veiculo['modelo'] as String,
       queixa: mapa['queixa'] as String?,
+      diagnostico: diagnostico?['texto'] as String?,
+      diagnosticoFinalizado: diagnostico?['finalizado'] as bool? ?? false,
       quilometragemEntrada: mapa['quilometragemEntrada'] as int?,
     );
   }
@@ -80,4 +83,17 @@ class OsRepositoryApi implements OsRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<OrdemServico> diagnosticar(
+    String osId,
+    String texto, {
+    required bool rascunho,
+  }) async => ordem(
+    await _api.chamar(
+      rascunho ? 'PUT' : 'POST',
+      '/os/$osId/diagnostico${rascunho ? '/rascunho' : ''}',
+      corpo: {'texto': texto},
+    ),
+  );
 }

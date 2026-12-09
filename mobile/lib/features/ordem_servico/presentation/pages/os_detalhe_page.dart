@@ -4,13 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/formatacao/contato.dart';
 import '../../../../core/formatacao/data_hora.dart';
+import '../../../../core/perfil.dart';
 import '../../../../core/router/redirecionamento.dart';
 import '../../../../core/widgets/campo_rotulado.dart';
 import '../../../../core/widgets/carregador_de_formulario.dart';
 import '../../../../core/widgets/largura_maxima.dart';
 import '../../../../core/widgets/tela_com_sub_barra.dart';
 import '../../../../core/widgets/tile_escuro.dart';
+import '../../../autenticacao/presentation/providers/sessao_provider.dart';
 import '../../domain/entities/ordem_servico.dart';
+import '../../domain/entities/status_ordem_servico.dart';
 import '../providers/os_providers.dart';
 import '../widgets/status_rotulo.dart';
 
@@ -23,6 +26,7 @@ class OsDetalhePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     void voltar() => context.go(AppRoutes.ordens);
+    final perfil = ref.watch(sessaoProvider).value?.perfil;
     return CarregadorDeFormulario<OrdemServico>(
       dados: ref.watch(osDetalheProvider(osId)),
       titulo: 'OS',
@@ -62,6 +66,20 @@ class OsDetalhePage extends ConsumerWidget {
                           'Quilometragem de entrada',
                           '${os.quilometragemEntrada} km',
                         ),
+                        if (os.diagnostico != null)
+                          _Dado(
+                            os.diagnosticoFinalizado
+                                ? 'Diagnóstico'
+                                : 'Rascunho do diagnóstico',
+                            os.diagnostico!,
+                          ),
+                        if (perfil == Perfil.mecanico &&
+                            os.status == StatusOrdemServico.aberta)
+                          FilledButton(
+                            onPressed: () =>
+                                context.go(AppRoutes.diagnostico(os.id)),
+                            child: const Text('Diagnosticar'),
+                          ),
                       ],
                     ),
                   ),

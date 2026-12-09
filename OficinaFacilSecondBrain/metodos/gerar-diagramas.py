@@ -40,6 +40,7 @@ PAGINAS = {
     "abrir_os_page.dart": ["T13"],
     "os_page.dart": ["T14"],
     "os_detalhe_page.dart": ["T15"],
+    "diagnostico_page.dart": ["T16"],
 }
 
 LINKS = {

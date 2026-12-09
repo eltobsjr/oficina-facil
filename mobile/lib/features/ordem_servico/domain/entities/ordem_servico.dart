@@ -13,6 +13,8 @@ class OrdemServico {
     required this.marca,
     required this.modelo,
     this.queixa,
+    this.diagnostico,
+    this.diagnosticoFinalizado = false,
     this.quilometragemEntrada,
     this.clienteDocumento,
     this.clienteTelefone,
@@ -27,6 +29,8 @@ class OrdemServico {
   final String marca;
   final String modelo;
   final String? queixa;
+  final String? diagnostico;
+  final bool diagnosticoFinalizado;
   final int? quilometragemEntrada;
   final String? clienteDocumento;
   final String? clienteTelefone;

@@ -94,6 +94,7 @@ describe.skipIf(!urlApi || !urlDireta)(
 
     afterAll(async () => {
       if (osCriadas.length > 0) {
+        await direto.query('DELETE FROM diagnosticos WHERE os_id = ANY($1)', [osCriadas]);
         // O histórico é só de inserção (gatilho); só esta sessão de limpeza o ignora.
         await direto.query('SET session_replication_role = replica');
         await direto.query('DELETE FROM historico_transicoes WHERE os_id = ANY($1)', [osCriadas]);
@@ -157,6 +158,23 @@ describe.skipIf(!urlApi || !urlDireta)(
       ]);
       const ativo = (await clientes.buscarPorId(c.id))?.ativo;
       expect(ativo).toBe(abertura.status === 'fulfilled');
+    });
+
+    it('dois diagnósticos simultâneos: só um leva a OS a DIAGNOSTICADA', async () => {
+      const c = await novoCliente(0);
+      const v = await novoVeiculo(c.id, `TTT${sufixo.slice(0, 4)}`);
+      const os = await abrirOs(c.id, v.id, 2000);
+      const servico = criarServicoOs({ repo: ordens, agora: () => new Date() });
+      const r = await Promise.allSettled([
+        servico.diagnosticar(os.id, 'Um', usuarioId, true),
+        servico.diagnosticar(os.id, 'Dois', usuarioId, true),
+      ]);
+      expect(r.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+      const historico = await direto.query(
+        "SELECT 1 FROM historico_transicoes WHERE os_id = $1 AND para = 'DIAGNOSTICADA'",
+        [os.id],
+      );
+      expect(historico.rowCount).toBe(1);
     });
 
     it('documento e placa são únicos no banco', async () => {

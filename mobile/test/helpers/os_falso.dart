@@ -23,6 +23,7 @@ class OsFalso implements OsRepository {
 
   final List<OrdemServico> ordens;
   final aberturas = <DadosDaAbertura>[];
+  final diagnosticos = <(String, String, bool)>[];
   Object? falharNaProxima;
 
   @override
@@ -44,5 +45,15 @@ class OsFalso implements OsRepository {
     final nova = ordem('os-nova', numero: 8);
     ordens.add(nova);
     return nova;
+  }
+
+  @override
+  Future<OrdemServico> diagnosticar(
+    String osId,
+    String texto, {
+    required bool rascunho,
+  }) async {
+    diagnosticos.add((osId, texto, rascunho));
+    return detalhar(osId);
   }
 }

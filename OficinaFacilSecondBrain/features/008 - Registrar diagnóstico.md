@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F5
 uc: "UC08"
 us: "US08"
@@ -66,10 +66,10 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Salvar o diagnóstico leva a OS de `ABERTA` para `DIAGNOSTICADA` e associa o mecânico | 🔲 Pendente |
-| CA02 | OS fora de `ABERTA` não aceita diagnóstico e mostra o estado atual | 🔲 Pendente |
-| CA03 | Diagnóstico vazio é recusado | 🔲 Pendente |
-| CA04 | Salvar rascunho sem mudar o estado da OS ⚠️ | 🔲 Pendente |
+| CA01 | Salvar o diagnóstico leva a OS de `ABERTA` para `DIAGNOSTICADA` e associa o mecânico | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | OS fora de `ABERTA` não aceita diagnóstico e mostra o estado atual | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | Diagnóstico vazio é recusado | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Salvar rascunho sem mudar o estado da OS ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

@@ -9,6 +9,7 @@ import type { Papel, StatusOs } from '../../shared/db/prisma.js';
 import { NaoEncontrado, RegraDeNegocio } from '../../shared/errors/app-error.js';
 import { paginaDe, type Paginacao } from '../../shared/paginacao.js';
 import type { OsRegistro, RepositorioOs, ValidacaoDeAbertura } from './repository.js';
+import { exigirTransicao } from './transicoes.js';
 
 const FILA_DO_MECANICO: StatusOs[] = ['ABERTA', 'APROVADA', 'EM_EXECUCAO'];
 
@@ -27,6 +28,11 @@ function paraDetalhe(os: OsRegistro, perfil: Papel) {
   return {
     ...paraResumo(os),
     queixa: os.queixa,
+    // O rascunho é trabalho do mecânico: os outros perfis só veem o diagnóstico finalizado.
+    diagnostico:
+      os.diagnostico && (os.diagnostico.finalizado || perfil === 'MECANICO')
+        ? os.diagnostico
+        : null,
     quilometragemEntrada: os.quilometragemEntrada,
     cliente:
       perfil === 'MECANICO' ? { id: os.cliente.id, nome: os.cliente.nome } : { ...os.cliente },
@@ -60,7 +66,21 @@ export interface DependenciasOs {
 }
 
 export function criarServicoOs({ repo, agora }: DependenciasOs) {
+  async function diagnosticar(osId: string, texto: string, mecanicoId: string, finalizar: boolean) {
+    const os = await repo.diagnosticar(
+      { osId, texto, mecanicoId, finalizar, agora: agora() },
+      (estado) => {
+        if (!estado) throw new NaoEncontrado('Ordem de serviço');
+        // O rascunho vale nas mesmas condições do registro final.
+        exigirTransicao(estado, 'DIAGNOSTICADA');
+      },
+    );
+    return paraDetalhe(os, 'MECANICO');
+  }
+
   return {
+    diagnosticar,
+
     async abrir(
       dados: {
         clienteId: string;

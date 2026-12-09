@@ -24,6 +24,12 @@ const usuarioAlmoxarife = UsuarioSessao(
   email: 'luiz@teste.local',
   perfil: Perfil.almoxarife,
 );
+const usuarioMecanico = UsuarioSessao(
+  id: 'mec',
+  nome: 'Mecânico de teste',
+  email: 'mecanico@teste.local',
+  perfil: Perfil.mecanico,
+);
 
 /// Repositório de autenticação controlável pelos testes.
 class AutenticacaoFalsa implements AutenticacaoRepository {

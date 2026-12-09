@@ -38,6 +38,8 @@ import type {
 import type {
   AberturaDeOs,
   FiltrosOs,
+  GravacaoDeDiagnostico,
+  ValidacaoDeEstado,
   OsRegistro,
   RepositorioOs,
   ValidacaoDeAbertura,
@@ -422,6 +424,21 @@ export class OsEmMemoria implements RepositorioOs {
     }
     this.veiculos.comOsAtiva.add(a.veiculoId);
     this.clientes.comOsAtiva.add(a.clienteId);
+    return nova;
+  }
+
+  async diagnosticar(g: GravacaoDeDiagnostico, validar: ValidacaoDeEstado) {
+    const atual = this.dados.get(g.osId);
+    validar(atual?.status ?? null);
+    const nova: OsRegistro = {
+      ...atual!,
+      status: g.finalizar ? 'DIAGNOSTICADA' : atual!.status,
+      diagnostico: { texto: g.texto, finalizado: g.finalizar },
+    };
+    this.dados.set(nova.id, nova);
+    if (g.finalizar) {
+      this.transicoes.push({ osId: nova.id, para: 'DIAGNOSTICADA', usuarioId: g.mecanicoId });
+    }
     return nova;
   }
 

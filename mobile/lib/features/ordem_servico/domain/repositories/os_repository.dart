@@ -8,4 +8,11 @@ abstract interface class OsRepository {
   Future<OrdemServico> detalhar(String id);
 
   Future<OrdemServico> abrir(DadosDaAbertura dados);
+
+  /// Registra o diagnóstico; com [rascunho], só guarda o texto e a OS continua aberta.
+  Future<OrdemServico> diagnosticar(
+    String osId,
+    String texto, {
+    required bool rascunho,
+  });
 }

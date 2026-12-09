@@ -3,7 +3,13 @@ import { registrarRota } from '../../shared/http/rota.js';
 import { ErroSchema, IdParamSchema } from '../../shared/openapi/zod.js';
 import { autenticar, exigirPerfis, usuarioDe } from '../usuarios/index.js';
 import { repositorioPrisma } from './repository.js';
-import { AbrirOsSchema, ListaOsQuerySchema, ListaOsSchema, OsSchema } from './schemas.js';
+import {
+  AbrirOsSchema,
+  DiagnosticoSchema,
+  ListaOsQuerySchema,
+  ListaOsSchema,
+  OsSchema,
+} from './schemas.js';
 import { criarServicoOs, type DependenciasOs } from './service.js';
 
 export const osRouter = Router();
@@ -87,5 +93,47 @@ registrarRota(osRouter, {
   },
   handler: async ({ params, res }) => ({
     corpo: await servico().detalhar(params.id, usuarioDe(res).perfil),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/diagnostico',
+  resumo: 'Registra o diagnóstico',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: IdParamSchema,
+  body: DiagnosticoSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS não encontrada', schema: ErroSchema },
+    409: { descricao: 'OS fora do estado ABERTA', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().diagnosticar(params.id, body.texto, usuarioDe(res).id, true),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'put',
+  caminho: '/os/:id/diagnostico/rascunho',
+  resumo: 'Guarda o rascunho do diagnóstico',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: IdParamSchema,
+  body: DiagnosticoSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS não encontrada', schema: ErroSchema },
+    409: { descricao: 'OS fora do estado ABERTA', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().diagnosticar(params.id, body.texto, usuarioDe(res).id, false),
   }),
 });

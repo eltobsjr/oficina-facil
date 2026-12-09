@@ -155,3 +155,46 @@ describe('consultar (CA07)', () => {
     expect((await api.requisitar('GET', '/os')).status).toBe(401);
   });
 });
+
+describe('diagnóstico (008)', () => {
+  const caminho = (id: string) => `/os/${id}/diagnostico`;
+  const texto = { texto: 'Pastilhas gastas' };
+
+  it('CA01: leva a DIAGNOSTICADA e registra o mecânico no histórico', async () => {
+    const { corpo } = await abrir();
+    const r = await chamar('mecanico', 'POST', caminho(corpo.id), texto);
+    expect([r.status, r.corpo.status]).toEqual([200, 'DIAGNOSTICADA']);
+    expect(ordens.transicoes.at(-1)).toEqual({
+      osId: corpo.id,
+      para: 'DIAGNOSTICADA',
+      usuarioId: 'mecanico',
+    });
+  });
+
+  it('CA02: fora de ABERTA devolve 409 com o estado atual', async () => {
+    const { corpo } = await abrir();
+    await chamar('mecanico', 'POST', caminho(corpo.id), texto);
+    const r = await chamar('mecanico', 'POST', caminho(corpo.id), texto);
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'estado_invalido']);
+    expect(r.corpo.erro.detalhes).toEqual({ estadoAtual: 'DIAGNOSTICADA' });
+    expect(ordens.transicoes).toHaveLength(2);
+  });
+
+  it('CA03: diagnóstico em branco devolve 422', async () => {
+    const { corpo } = await abrir();
+    expect((await chamar('mecanico', 'POST', caminho(corpo.id), { texto: ' ' })).status).toBe(422);
+  });
+
+  it('CA04: o rascunho não muda o estado e só o mecânico o vê', async () => {
+    const { corpo } = await abrir();
+    const r = await chamar('mecanico', 'PUT', `${caminho(corpo.id)}/rascunho`, texto);
+    expect([r.status, r.corpo.status]).toEqual([200, 'ABERTA']);
+    const doAtendente = await chamar('atendente', 'GET', `/os/${corpo.id}`);
+    expect(doAtendente.corpo).toMatchObject({ diagnostico: null });
+  });
+
+  it.each(['atendente', 'gerente', 'almoxarife'])('%s não diagnostica', async (quem) => {
+    const { corpo } = await abrir();
+    expect((await chamar(quem, 'POST', caminho(corpo.id), texto)).status).toBe(403);
+  });
+});

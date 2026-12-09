@@ -36,6 +36,7 @@ export const OsSchema = z
     ...resumo,
     queixa: z.string(),
     quilometragemEntrada: z.number().int(),
+    diagnostico: z.object({ texto: z.string(), finalizado: z.boolean() }).nullable(),
     cliente: z.object({
       id: UuidSchema,
       nome: z.string(),
@@ -61,3 +62,7 @@ export const AbrirOsSchema = z
       .openapi({ description: 'Quilometragem em km, inteiro' }),
   })
   .openapi('AbrirOrdemServico');
+
+export const DiagnosticoSchema = z
+  .object({ texto: z.string().trim().min(1, 'Descreva o diagnóstico').max(4000) })
+  .openapi('Diagnostico');
