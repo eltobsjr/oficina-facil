@@ -591,4 +591,17 @@ void main() {
     expect(os.filtros.last.numero, 999);
     expect(find.text('Nenhuma OS encontrada.'), findsOneWidget);
   });
+
+  testWidgets('016 CA02: a busca do mecânico não tem cliente nem período', (
+    tester,
+  ) async {
+    await abrirOsEm(tester, usuarioMecanico, ordem('o1'));
+    await tester.tap(find.byTooltip('Voltar para as OS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Placa'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Nome do cliente'), findsNothing);
+    expect(find.text('Qualquer data de abertura'), findsNothing);
+  });
 }

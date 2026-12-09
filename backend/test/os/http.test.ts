@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { vi, afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { iniciarApi, type ApiDeTeste } from '../helpers/api.js';
 import {
   ClientesEmMemoria,
@@ -742,4 +742,14 @@ describe('consulta de OS (016)', () => {
     expect(historico.status).toBe(200);
     expect((await chamar('almoxarife', 'GET', `/os/${corpo.id}/historico`)).status).toBe(403);
   });
+});
+
+it('016 CA02: o mecânico não filtra por cliente nem por período', async () => {
+  await abrir();
+  const listar = vi.spyOn(ordens, 'listar');
+  await chamar('mecanico', 'GET', '/os?cliente=ana&de=2026-12-01&ate=2026-12-09&placa=ABC');
+  expect(listar.mock.lastCall![0]).toMatchObject({ placa: 'ABC' });
+  expect(listar.mock.lastCall![0].cliente).toBeUndefined();
+  expect(listar.mock.lastCall![0].de).toBeUndefined();
+  listar.mockRestore();
 });

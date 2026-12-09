@@ -414,8 +414,12 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
     },
 
     async listar(consulta: FiltrosOs & { estado?: StatusOs | undefined }, perfil: Papel) {
-      const { estado, ...filtros } = consulta;
+      const { estado, ...pedidos } = consulta;
       const fila = perfil === 'MECANICO' ? FILA_DO_MECANICO : undefined;
+      // UC16: o mecânico não busca por cliente nem por período.
+      const filtros = fila
+        ? { ...pedidos, cliente: undefined, de: undefined, ate: undefined }
+        : pedidos;
       // O estado pedido nunca alarga a fila do mecânico.
       const estados = estado ? (fila ?? [estado]).filter((e) => e === estado) : fila;
       const { itens, total } = await repo.listar({ ...filtros, estados });

@@ -67,7 +67,7 @@ Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado.
 
 | Método | Caminho (`/api/v1`) | Perfis | O que faz |
 |---|---|---|---|
-| GET | `/faturamento` | Gerente | Total, quantidade e ticket médio no período (`de`, `ate`) |
+| GET | `/faturamento` | Gerente | Total, quantidade, ticket médio e detalhamento no período (`de`, `ate`) |
 
 Contrato completo em [[Endpoints]].
 

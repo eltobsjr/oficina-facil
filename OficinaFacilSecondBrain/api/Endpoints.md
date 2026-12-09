@@ -79,7 +79,7 @@ Contrato resumido por caso de uso. O contrato completo e sempre atual é o OpenA
 | [[017 - Cancelar OS]] | UC17 | POST | `/os/:id/cancelar` | Atendente, Gerente | Cancela com motivo e estorna as peças na mesma transação (decisão 008) |
 | [[018 - Dar entrada no estoque]] | UC18 | POST | `/pecas/:id/entradas` | Almoxarife | Entrada: quantidade, custo e nota |
 | [[018 - Dar entrada no estoque]] | UC18 | GET | `/pecas/:id/movimentacoes` | Almoxarife | Razão do estoque |
-| [[019 - Ver faturamento]] | UC19 | GET | `/faturamento` | Gerente | Total, quantidade e ticket médio no período (`de`, `ate`) |
+| [[019 - Ver faturamento]] | UC19 | GET | `/faturamento` | Gerente | Total, quantidade, ticket médio e detalhamento no período (`de`, `ate`) |
 
 Login e logout não têm endpoint: são do Supabase Auth, chamados direto pelo app.
 Avisos entre perfis (RF20): o app lê pela API (`GET /avisos`) e o Supabase Realtime só avisa que chegou um novo.

@@ -635,7 +635,7 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 3. O sistema pede confirmação.
 4. O sistema muda a OS para `CANCELADA` e registra autor e motivo.
 
-**FA1 — Peças já baixadas.** Se houver peças lançadas (UC13), o sistema devolve o saldo ao estoque, na mesma transação do cancelamento (decisão 008, proposta). O usuário pode marcar uma peça como "não devolver" (já aplicada no veículo) e informar o motivo.
+**FA1 — Peças já baixadas.** Se houver peças lançadas (UC13), o sistema devolve o saldo ao estoque, na mesma transação do cancelamento (decisão 008). O usuário pode marcar uma peça como "não devolver" (já aplicada no veículo) e informar o motivo.
 **FA2 — Cancelamento por recusa do orçamento.** Ocorre automaticamente em UC11/FA1, sem passar por este caso de uso.
 
 **FE1 — OS entregue ou já cancelada.** O sistema impede (estado terminal).
@@ -680,7 +680,7 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 2. O sistema soma, no servidor, os pagamentos das OS `ENTREGUE` cuja data de entrega está no período.
 3. O sistema exibe o total, a quantidade de OS e o ticket médio.
 
-**FA1 — Detalhar.** O gerente filtra por forma de pagamento, mecânico ou tipo de serviço e abre as OS do total. ⚠️
+**FA1 — Detalhar.** O sistema detalha o total por forma de pagamento, mecânico responsável e serviço (valor antes do desconto) e lista as OS, com acesso a cada uma.
 
 **FE1 — Período sem OS entregues.** O sistema mostra total zero.
 

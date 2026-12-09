@@ -339,7 +339,7 @@ X = {
  '016': ('RF16, RF21', [('GET', '/os', 'Atendente, Gerente, Mecânico', 'Estende a lista da 007 com filtros: numero, cliente, placa, estado, de, ate (cliente e placa vão no corpo de busca ou em parâmetro sem PII nos logs)'),
                   ('GET', '/os/:id/historico', 'Atendente, Gerente, Mecânico', 'Transições')],
          'ordens_servico, historico_transicoes'),
- '019': ('RF19', [('GET', '/faturamento', 'Gerente', 'Total, quantidade e ticket médio no período (`de`, `ate`)')], 'pagamentos, ordens_servico'),
+ '019': ('RF19', [('GET', '/faturamento', 'Gerente', 'Total, quantidade, ticket médio e detalhamento no período (`de`, `ate`)')], 'pagamentos, ordens_servico'),
  '020': ('—', [], '—'),
 }
 

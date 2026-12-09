@@ -35,6 +35,7 @@ class OsPage extends ConsumerWidget {
         child: Column(
           children: [
             BuscaDeOs(
+              daFila: perfil == Perfil.mecanico,
               inicial: ref.read(filtroDeOsProvider),
               aoBuscar: ref.read(filtroDeOsProvider.notifier).aplicar,
             ),

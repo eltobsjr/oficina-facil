@@ -19,5 +19,8 @@ O diagrama de implementação (onde cada parte roda) foi retirado: não está no
 | S7 | Diagnóstico e orçamento | [[diagramas/S7/Pacotes]] | [[diagramas/S7/Classes]] | [[diagramas/S7/Sequência diagnóstico e orçamento]] | n/a |
 | S8 | Desconto e avisos | [[diagramas/S8/Pacotes]] | [[diagramas/S8/Classes]] | [[diagramas/S8/Sequência autorização de desconto]] | n/a |
 | S10 | Aprovação do cliente, execução e complemento | [[diagramas/S10/Pacotes]] | [[diagramas/S10/Classes]] | [[diagramas/S10/Sequência aprovação e complemento]] | n/a |
+| S11 | Peças usadas | n/a | n/a | [[diagramas/S11/Sequência peças usadas]] | n/a |
+| S12 | Concluir, entregar e cancelar (cobre a S13) | n/a | n/a | [[diagramas/S12/Sequência concluir, entregar e cancelar]] | n/a |
+| S14 | Consulta e faturamento | n/a | n/a | [[diagramas/S14/Sequência consulta e faturamento]] | n/a |
 
-As semanas S11 a S15 ganham a pasta quando começarem. A S4 não teve pasta (feita junto com a S5) nem a S9 (revisão, sem feature nova). Camadas e pastas do app: [[Diagramas]] em `arquitetura/`.
+A S15 ganha a pasta quando começar. A S4 não teve pasta (feita junto com a S5) nem a S9 (revisão, sem feature nova) nem a S13 (junto com a S12). Camadas e pastas do app: [[Diagramas]] em `arquitetura/`.

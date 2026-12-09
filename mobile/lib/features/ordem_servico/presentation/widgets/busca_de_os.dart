@@ -9,7 +9,15 @@ import 'status_rotulo.dart';
 
 /// Filtros da lista de OS, recolhidos até a pessoa querer buscar.
 class BuscaDeOs extends StatefulWidget {
-  const BuscaDeOs({super.key, required this.inicial, required this.aoBuscar});
+  const BuscaDeOs({
+    super.key,
+    required this.inicial,
+    required this.aoBuscar,
+    this.daFila = false,
+  });
+
+  /// Na fila do mecânico não há busca por cliente nem por período (UC16).
+  final bool daFila;
 
   final FiltroDeOs inicial;
   final ValueChanged<FiltroDeOs> aoBuscar;
@@ -94,15 +102,16 @@ class _BuscaDeOsState extends State<BuscaDeOs> {
                     ),
                     onSubmitted: (_) => _buscar(),
                   ),
-                  TextField(
-                    controller: _cliente,
-                    maxLength: 100,
-                    decoration: const InputDecoration(
-                      labelText: 'Nome do cliente',
-                      counterText: '',
+                  if (!widget.daFila)
+                    TextField(
+                      controller: _cliente,
+                      maxLength: 100,
+                      decoration: const InputDecoration(
+                        labelText: 'Nome do cliente',
+                        counterText: '',
+                      ),
+                      onSubmitted: (_) => _buscar(),
                     ),
-                    onSubmitted: (_) => _buscar(),
-                  ),
                   TextField(
                     controller: _placa,
                     maxLength: 8,
@@ -123,11 +132,12 @@ class _BuscaDeOsState extends State<BuscaDeOs> {
                     ],
                     onChanged: (s) => _status = s,
                   ),
-                  BotaoDePeriodo(
-                    periodo: _periodo,
-                    semPeriodo: 'Qualquer data de abertura',
-                    aoEscolher: (p) => setState(() => _periodo = p),
-                  ),
+                  if (!widget.daFila)
+                    BotaoDePeriodo(
+                      periodo: _periodo,
+                      semPeriodo: 'Qualquer data de abertura',
+                      aoEscolher: (p) => setState(() => _periodo = p),
+                    ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [

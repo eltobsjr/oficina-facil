@@ -78,13 +78,13 @@ O que o sistema resolve:
 
 **Em construção:** vai funcionar em **web e Android**, com dados compartilhados entre os aparelhos (o atendente no
 navegador verá o que o mecânico atualizou no celular). Já estão prontos o login com menu por perfil, a gestão de
-usuários, clientes, veículos, serviços, peças com entrada de estoque e a OS da abertura à execução, e a API está publicada
-para demonstração (ainda sem a OS); o restante do ciclo vem nas próximas fases.
+usuários, clientes, veículos, serviços, peças com entrada de estoque, o ciclo completo da OS, a consulta e o
+faturamento. A API publicada para demonstração ainda está sem a OS.
 
 ## 2. Estado atual
 
 A análise e o planejamento estão prontos, e as fases **F1 a F4** (fundação, acesso, clientes e veículos,
-catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, e da F6 estão prontas a aprovação do cliente e a execução com orçamento complementar. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
+catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, assim como as fases F6 a F8: aprovação, execução, peças usadas, conclusão, entrega com pagamento, cancelamento, consulta e faturamento. Falta a F9, de acabamento. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
 
 | Área | Situação |
 |---|---|
@@ -92,6 +92,8 @@ catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, 
 | Fundação: app Flutter, backend Node/TypeScript, Supabase com RLS, CI | ✅ |
 | UC01 autenticar e UC06 gerir usuários | ✅ |
 | UC02 gerir clientes e UC03 gerir veículos | ✅ |
+| UC07 a UC17: ciclo da OS, da abertura à entrega ou cancelamento, e consulta | ✅ |
+| UC19 ver faturamento | ✅ |
 | Design system "OficinaFácil" aplicado às telas existentes | ✅ |
 | API publicada no Render e APK de demonstração | ✅ |
 | UC05 serviços, UC04 peças e UC18 entrada de estoque | ✅ |
@@ -272,7 +274,7 @@ Antes de qualquer commit, na parte alterada:
 | App (`mobile/`) | `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`, `flutter test`, `flutter build web`, `flutter build apk --debug` |
 | Backend (`backend/`) | `npm run lint && npm run format:check && npm run typecheck && npm test` e `bash scripts/smoke.sh` |
 
-Hoje: 351 testes no app e 179 no backend passando; 31 testes de integração do backend só rodam com o banco de desenvolvimento liberado (um único projeto Supabase, sem dado real).
+Hoje: 437 testes no app e 327 no backend passando; 31 testes de integração do backend só rodam com o banco de desenvolvimento liberado (um único projeto Supabase, sem dado real).
 
 ## 12. Roadmap
 

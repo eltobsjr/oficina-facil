@@ -7,7 +7,11 @@ data: 2026-10-30
 
 Editada à mão a cada sessão. Estado em [[CHECKLIST]]. Resumo do que já foi feito e como retomar: [[2026-10-30 - ZZ Resumo do dia e como retomar]].
 
-## Atualização de 2026-12-08, até a S10 (leia primeiro)
+## Atualização de 2026-12-09, até a S14 (leia primeiro)
+
+Veja [[2026-12-09 - Até a S14 do ciclo ao faturamento]]. **013 a 017 e 019 concluídas.** **Próximo:** [[020 - Acabamento e entrega final]]. **Usuário:** pedir o push, rotacionar as chaves, testar no Android real e confirmar a decisão 010 e os pontos ⚠️.
+
+## Atualização de 2026-12-08, até a S10
 
 Veja [[2026-12-08 - F5 e F6 até a S10]]. **010, 011 e 012 concluídas.** **Próximo:** [[013 - Registrar peças utilizadas]]. Na 014, a OS não conclui com complemento pendente; na 015, o total soma os complementos aprovados. Confirmar as decisões 008 e 009 antes da S12.
 
