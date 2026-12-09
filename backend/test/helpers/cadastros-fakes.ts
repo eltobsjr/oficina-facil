@@ -42,6 +42,7 @@ import type {
   ValidacaoDeEstado,
   OsRegistro,
   RepositorioOs,
+  RespostaDoCliente,
   SolicitacaoRegistro,
   SituacaoDaConfirmacao,
   SituacaoDoOrcamento,
@@ -462,6 +463,44 @@ export class OsEmMemoria implements RepositorioOs {
       this.transicoes.push({ osId: nova.id, para: 'DIAGNOSTICADA', usuarioId: g.mecanicoId });
     }
     return nova;
+  }
+
+  readonly respostas: RespostaDoCliente[] = [];
+
+  private mudar(
+    osId: string,
+    para: OsRegistro['status'],
+    usuarioId: string,
+    validar: (estado: OsRegistro['status'] | null) => void,
+  ) {
+    const atual = this.dados.get(osId);
+    validar(atual?.status ?? null);
+    const nova: OsRegistro = { ...atual!, status: para };
+    this.dados.set(osId, nova);
+    this.transicoes.push({ osId, para, usuarioId });
+    return nova;
+  }
+
+  async responderOrcamento(
+    osId: string,
+    resposta: RespostaDoCliente,
+    usuarioId: string,
+    _agora: Date,
+    validar: (estado: OsRegistro['status'] | null) => void,
+  ) {
+    const para = resposta.resultado === 'APROVADA' ? 'APROVADA' : 'CANCELADA';
+    const nova = this.mudar(osId, para, usuarioId, validar);
+    this.respostas.push(resposta);
+    return nova;
+  }
+
+  async revisarOrcamento(
+    osId: string,
+    usuarioId: string,
+    _agora: Date,
+    validar: (estado: OsRegistro['status'] | null) => void,
+  ) {
+    return this.mudar(osId, 'DIAGNOSTICADA', usuarioId, validar);
   }
 
   async solicitarDesconto(

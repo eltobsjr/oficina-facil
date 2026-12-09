@@ -13,6 +13,7 @@ import type {
   Solicitacao,
 } from './orcamento.js';
 import { solicitacaoVale } from './orcamento.js';
+import { transicao } from './transicoes.js';
 import { criarAvisos } from '../avisos/index.js';
 
 export interface OsRegistro {
@@ -88,7 +89,28 @@ export interface SolicitacaoRegistro extends Solicitacao {
   estado: StatusOs;
 }
 
+export interface RespostaDoCliente {
+  resultado: 'APROVADA' | 'RECUSADA';
+  canal: 'BALCAO' | 'TELEFONE';
+  motivo?: string | undefined;
+}
+
 export interface RepositorioOs {
+  /** Registra a resposta e leva a OS a `APROVADA` ou `CANCELADA`, com histórico. */
+  responderOrcamento(
+    osId: string,
+    resposta: RespostaDoCliente,
+    usuarioId: string,
+    agora: Date,
+    validar: (estado: StatusOs | null) => void,
+  ): Promise<OsRegistro>;
+  /** Reabre o orçamento: a OS volta a `DIAGNOSTICADA`. */
+  revisarOrcamento(
+    osId: string,
+    usuarioId: string,
+    agora: Date,
+    validar: (estado: StatusOs | null) => void,
+  ): Promise<OsRegistro>;
   /** Cria o pedido `PENDENTE` e avisa os gerentes. */
   solicitarDesconto(
     osId: string,
@@ -249,6 +271,21 @@ async function travarOs(tx: Prisma.TransactionClient, id: string): Promise<Statu
   return linhas[0]?.status ?? null;
 }
 
+/** Muda o estado e grava a linha do histórico, sempre juntos. */
+async function mudarEstado(
+  tx: Prisma.TransactionClient,
+  osId: string,
+  de: StatusOs,
+  para: StatusOs,
+  usuarioId: string,
+  agora: Date,
+  extra: { mecanicoId?: string } = {},
+): Promise<void> {
+  const passo = transicao(de, para);
+  await tx.ordemServico.update({ where: { id: osId }, data: { status: para, ...extra } });
+  await tx.historicoTransicao.create({ data: { osId, ...passo, usuarioId, criadoEm: agora } });
+}
+
 export function criarRepositorioPrisma(cliente: () => PrismaClient): RepositorioOs {
   return {
     abrir: (a, validar) =>
@@ -305,18 +342,8 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
           })),
         });
         if (g.finalizar) {
-          await tx.ordemServico.update({
-            where: { id: g.osId },
-            data: { status: 'DIAGNOSTICADA', mecanicoId: g.mecanicoId },
-          });
-          await tx.historicoTransicao.create({
-            data: {
-              osId: g.osId,
-              de: 'ABERTA',
-              para: 'DIAGNOSTICADA',
-              usuarioId: g.mecanicoId,
-              criadoEm: g.agora,
-            },
+          await mudarEstado(tx, g.osId, 'ABERTA', 'DIAGNOSTICADA', g.mecanicoId, g.agora, {
+            mecanicoId: g.mecanicoId,
           });
         }
         return paraRegistro(await lerOs(tx, g.osId));
@@ -430,6 +457,25 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
         );
       }),
 
+    responderOrcamento: (osId, resposta, usuarioId, agora, validar) =>
+      cliente().$transaction(async (tx) => {
+        validar(await travarOs(tx, osId));
+        await tx.aprovacao.create({
+          data: { osId, ...resposta, motivo: resposta.motivo ?? null, usuarioId, criadoEm: agora },
+        });
+        const para = resposta.resultado === 'APROVADA' ? 'APROVADA' : 'CANCELADA';
+        await mudarEstado(tx, osId, 'AGUARDANDO_APROVACAO', para, usuarioId, agora);
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    revisarOrcamento: (osId, usuarioId, agora, validar) =>
+      cliente().$transaction(async (tx) => {
+        validar(await travarOs(tx, osId));
+        await tx.orcamento.update({ where: { osId }, data: { confirmadoEm: null } });
+        await mudarEstado(tx, osId, 'AGUARDANDO_APROVACAO', 'DIAGNOSTICADA', usuarioId, agora);
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
     confirmarOrcamento: (osId, usuarioId, agora, validar) =>
       cliente().$transaction(async (tx) => {
         const estado = await travarOs(tx, osId);
@@ -443,19 +489,7 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
           autorizacoes: orcamento?.autorizacoes ?? [],
         });
         await tx.orcamento.update({ where: { osId }, data: { confirmadoEm: agora } });
-        await tx.ordemServico.update({
-          where: { id: osId },
-          data: { status: 'AGUARDANDO_APROVACAO' },
-        });
-        await tx.historicoTransicao.create({
-          data: {
-            osId,
-            de: 'DIAGNOSTICADA',
-            para: 'AGUARDANDO_APROVACAO',
-            usuarioId,
-            criadoEm: agora,
-          },
-        });
+        await mudarEstado(tx, osId, 'DIAGNOSTICADA', 'AGUARDANDO_APROVACAO', usuarioId, agora);
         return paraRegistro(await lerOs(tx, osId));
       }),
 

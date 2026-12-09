@@ -1,5 +1,6 @@
 import '../entities/orcamento.dart';
 import '../entities/ordem_servico.dart';
+import '../entities/resposta_do_cliente.dart';
 
 /// Ordens de serviço. Erros da API sobem como `ApiException`; veículo com OS em andamento sobe
 /// como `OsAtivaException`.
@@ -25,4 +26,12 @@ abstract interface class OsRepository {
 
   /// Pede ao gerente o desconto acima de 10% do orçamento já salvo.
   Future<OrdemServico> solicitarDesconto(String osId);
+
+  Future<OrdemServico> responderOrcamento(
+    String osId,
+    RespostaDoCliente resposta,
+  );
+
+  /// Reabre o orçamento antes de o cliente responder.
+  Future<OrdemServico> revisarOrcamento(String osId);
 }

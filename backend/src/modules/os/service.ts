@@ -21,10 +21,11 @@ import {
 import type {
   OsRegistro,
   RepositorioOs,
+  RespostaDoCliente,
   SolicitacaoRegistro,
   ValidacaoDeAbertura,
 } from './repository.js';
-import { exigirTransicao } from './transicoes.js';
+import { exigirEstado } from './transicoes.js';
 
 const FILA_DO_MECANICO: StatusOs[] = ['ABERTA', 'APROVADA', 'EM_EXECUCAO'];
 
@@ -110,7 +111,7 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
       (estado, catalogo) => {
         if (!estado) throw new NaoEncontrado('Ordem de serviço');
         // O rascunho vale nas mesmas condições do registro final.
-        exigirTransicao(estado, 'DIAGNOSTICADA');
+        exigirEstado(estado, 'ABERTA');
         // Item indicado precisa existir e estar ativo, como no orçamento.
         montarOrcamento(itens, 0, [], catalogo);
       },
@@ -121,7 +122,7 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
   /** O orçamento só se monta e se confirma com a OS `DIAGNOSTICADA`. */
   function exigirDiagnosticada(estado: StatusOs | null) {
     if (!estado) throw new NaoEncontrado('Ordem de serviço');
-    exigirTransicao(estado, 'AGUARDANDO_APROVACAO');
+    exigirEstado(estado, 'DIAGNOSTICADA');
   }
 
   return {
@@ -137,6 +138,26 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
         return montarOrcamento(dados.itens, dados.descontoCentavos, anteriores, catalogo);
       });
       return paraDetalhe(os, perfil);
+    },
+
+    async responderOrcamento(
+      osId: string,
+      resposta: RespostaDoCliente,
+      usuario: { id: string; perfil: Papel },
+    ) {
+      const os = await repo.responderOrcamento(osId, resposta, usuario.id, agora(), (estado) => {
+        if (!estado) throw new NaoEncontrado('Ordem de serviço');
+        exigirEstado(estado, 'AGUARDANDO_APROVACAO');
+      });
+      return paraDetalhe(os, usuario.perfil);
+    },
+
+    async revisarOrcamento(osId: string, usuario: { id: string; perfil: Papel }) {
+      const os = await repo.revisarOrcamento(osId, usuario.id, agora(), (estado) => {
+        if (!estado) throw new NaoEncontrado('Ordem de serviço');
+        exigirEstado(estado, 'AGUARDANDO_APROVACAO');
+      });
+      return paraDetalhe(os, usuario.perfil);
     },
 
     async solicitarDesconto(osId: string, usuario: { id: string; perfil: Papel }) {

@@ -379,3 +379,64 @@ describe('autorização de desconto (010)', () => {
     expect((await confirmar(id)).status).toBe(409);
   });
 });
+
+describe('resposta do cliente (011)', () => {
+  const servicoId = '7f0c2f4e-1d2a-4a53-9a55-0d6f1c2b3a41';
+  const orcamento = {
+    itens: [{ tipo: 'SERVICO', id: servicoId, quantidade: 1 }],
+    descontoCentavos: 0,
+  };
+
+  beforeEach(() => {
+    ordens.autorizacoes = [];
+    ordens.respostas.length = 0;
+    ordens.catalogo = [
+      { tipo: 'SERVICO', id: servicoId, descricao: 'Revisão', valorCentavos: 10000, ativo: true },
+    ];
+  });
+
+  async function aguardando() {
+    const { corpo } = await abrir();
+    await chamar('mecanico', 'POST', `/os/${corpo.id}/diagnostico`, { texto: 'Freios' });
+    await chamar('atendente', 'PUT', `/os/${corpo.id}/orcamento`, orcamento);
+    await chamar('atendente', 'POST', `/os/${corpo.id}/orcamento/confirmar`);
+    return corpo.id;
+  }
+  const responder = (id: string, corpo: object, quem = 'atendente') =>
+    chamar(quem, 'POST', `/os/${id}/aprovacao`, corpo);
+
+  it('CA01: aprovação leva a APROVADA com a forma de contato', async () => {
+    const id = await aguardando();
+    const r = await responder(id, { resultado: 'APROVADA', canal: 'TELEFONE' });
+    expect([r.status, r.corpo.status]).toEqual([200, 'APROVADA']);
+    expect(ordens.respostas).toEqual([{ resultado: 'APROVADA', canal: 'TELEFONE' }]);
+  });
+
+  it('CA02: recusa exige motivo e cancela', async () => {
+    const id = await aguardando();
+    expect((await responder(id, { resultado: 'RECUSADA', canal: 'BALCAO' })).status).toBe(422);
+    const r = await responder(id, { resultado: 'RECUSADA', canal: 'BALCAO', motivo: 'Caro' });
+    expect(r.corpo.status).toBe('CANCELADA');
+  });
+
+  it('CA04: aguardando aprovação, nem orçamento nem diagnóstico mudam', async () => {
+    const id = await aguardando();
+    const r = await chamar('atendente', 'PUT', `/os/${id}/orcamento`, orcamento);
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'estado_invalido']);
+    const d = await chamar('mecanico', 'POST', `/os/${id}/diagnostico`, { texto: 'Outro' });
+    expect(d.status).toBe(409);
+  });
+
+  it('CA05: a revisão reabre o orçamento', async () => {
+    const id = await aguardando();
+    const r = await chamar('atendente', 'POST', `/os/${id}/orcamento/revisao`);
+    expect(r.corpo.status).toBe('DIAGNOSTICADA');
+    expect((await chamar('atendente', 'PUT', `/os/${id}/orcamento`, orcamento)).status).toBe(200);
+  });
+
+  it.each(['mecanico', 'gerente', 'almoxarife'])('%s não registra a resposta', async (quem) => {
+    const id = await aguardando();
+    const r = await responder(id, { resultado: 'APROVADA', canal: 'BALCAO' }, quem);
+    expect(r.status).toBe(403);
+  });
+});

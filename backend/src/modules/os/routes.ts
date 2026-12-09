@@ -14,6 +14,7 @@ import {
   ListaOsSchema,
   MontarOrcamentoSchema,
   OsSchema,
+  RespostaDoClienteSchema,
 } from './schemas.js';
 import { criarServicoOs, type DependenciasOs } from './service.js';
 
@@ -236,5 +237,46 @@ registrarRota(osRouter, {
   },
   handler: async ({ params, body, res }) => ({
     corpo: await servico().decidirDesconto(params.id, usuarioDe(res).id, body),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/aprovacao',
+  resumo: 'Registra a aprovação ou a recusa do cliente',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: IdParamSchema,
+  body: RespostaDoClienteSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS não encontrada', schema: ErroSchema },
+    409: { descricao: 'A OS não está aguardando aprovação', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().responderOrcamento(params.id, body, usuarioDe(res)),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/orcamento/revisao',
+  resumo: 'Reabre o orçamento antes da resposta do cliente',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS não encontrada', schema: ErroSchema },
+    409: { descricao: 'A OS não está aguardando aprovação', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().revisarOrcamento(params.id, usuarioDe(res)),
   }),
 });

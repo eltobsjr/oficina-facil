@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F6
 uc: "UC11"
 us: "US11, US12"
@@ -65,10 +65,11 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Aprovação leva a OS de `AGUARDANDO_APROVACAO` para `APROVADA`, com data/hora e forma de contato | 🔲 Pendente |
-| CA02 | Recusa leva a OS para `CANCELADA` e registra o motivo (US12) ⚠️ | 🔲 Pendente |
+| CA01 | Aprovação leva a OS de `AGUARDANDO_APROVACAO` para `APROVADA`, com data/hora e forma de contato | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | Recusa leva a OS para `CANCELADA` e registra o motivo (US12) ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
 | CA03 | Cliente pedir ajuste e voltar ao orçamento (FORA DO MVP até a decisão D3) | ❌ Descartado (fora do MVP) |
-| CA04 | Orçamento fica imutável em `AGUARDANDO_APROVACAO`: tentativa de alterar recebe 409 | 🔲 Pendente |
+| CA04 | Orçamento fica imutável em `AGUARDANDO_APROVACAO`: tentativa de alterar recebe 409 | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | Antes da resposta, o atendente reabre o orçamento e a OS volta a `DIAGNOSTICADA`, com histórico | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -77,6 +78,7 @@ Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado.
 | Método | Caminho (`/api/v1`) | Perfis | O que faz |
 |---|---|---|---|
 | POST | `/os/:id/aprovacao` | Atendente | Aprova (`APROVADA`) ou recusa (`CANCELADA`) |
+| POST | `/os/:id/orcamento/revisao` | Atendente | Reabre o orçamento (`DIAGNOSTICADA`) |
 
 Contrato completo em [[Endpoints]].
 
@@ -96,4 +98,4 @@ As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
 
 ## Notas técnicas
 
-D3 aberta: no MVP o cliente só aprova ou recusa.
+[[003 - Ajuste do orçamento e serviço extra]]: o cliente aprova, recusa ou pede revisão. Recusa exige motivo.

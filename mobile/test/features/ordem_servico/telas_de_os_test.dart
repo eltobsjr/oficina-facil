@@ -4,6 +4,7 @@ import 'package:oficina_facil/core/widgets/cartao_de_lista.dart';
 import 'package:oficina_facil/features/clientes/presentation/providers/clientes_providers.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
+import 'package:oficina_facil/features/ordem_servico/domain/entities/resposta_do_cliente.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/status_ordem_servico.dart';
 import 'package:oficina_facil/features/pecas/presentation/providers/pecas_providers.dart';
 import 'package:oficina_facil/features/servicos/presentation/providers/servicos_providers.dart';
@@ -285,5 +286,48 @@ void main() {
     );
     await tocarBotao<OutlinedButton>(tester, 'Usar itens do diagnóstico');
     expect(find.text('Subtotal: R\$ 100,00'), findsOneWidget);
+  });
+
+  Future<OsFalso> abrirAguardando(WidgetTester tester) async {
+    final os = OsFalso([
+      ordem('o1', status: StatusOrdemServico.aguardandoAprovacao),
+    ]);
+    await abrirApp(
+      tester,
+      autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioAtendente),
+      overrides: [osRepositoryProvider.overrideWithValue(os)],
+    );
+    await tester.tap(find.widgetWithText(CartaoDeLista, 'OS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OS 7 · ABC1234'));
+    await tester.pumpAndSettle();
+    return os;
+  }
+
+  testWidgets('011 CA01: registra a aprovação por telefone', (tester) async {
+    final os = await abrirAguardando(tester);
+    await tocarBotao<FilledButton>(tester, 'Registrar resposta do cliente');
+    await tester.tap(find.text('Telefone'));
+    await tocarBotao<FilledButton>(tester, 'Cliente aprovou');
+    expect(os.respostas.single.aprovada, isTrue);
+    expect(os.respostas.single.contato, FormaDeContato.telefone);
+  });
+
+  testWidgets('011 CA02: recusa exige motivo e confirmação', (tester) async {
+    final os = await abrirAguardando(tester);
+    await tocarBotao<FilledButton>(tester, 'Registrar resposta do cliente');
+    await tocarBotao<OutlinedButton>(tester, 'Cliente recusou');
+    expect(find.text('Informe o motivo da recusa.'), findsOneWidget);
+
+    await tester.enterText(campoDeTexto('Motivo (só na recusa)'), 'Caro');
+    await tocarBotao<OutlinedButton>(tester, 'Cliente recusou');
+    await tocarBotao<FilledButton>(tester, 'Registrar recusa');
+    expect(os.respostas.single.motivo, 'Caro');
+  });
+
+  testWidgets('011 CA05: reabre o orçamento', (tester) async {
+    final os = await abrirAguardando(tester);
+    await tocarBotao<OutlinedButton>(tester, 'Revisar orçamento');
+    expect(os.revisados, ['o1']);
   });
 }

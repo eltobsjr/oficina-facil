@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/erro/mensagem_de_erro.dart';
 import '../../../../core/formatacao/contato.dart';
 import '../../../../core/formatacao/data_hora.dart';
 import '../../../../core/formatacao/dinheiro.dart';
@@ -95,6 +96,19 @@ class OsDetalhePage extends ConsumerWidget {
                                 context.go(AppRoutes.orcamento(os.id)),
                             child: const Text('Montar orçamento'),
                           ),
+                        if (perfil == Perfil.atendente &&
+                            os.status ==
+                                StatusOrdemServico.aguardandoAprovacao) ...[
+                          FilledButton(
+                            onPressed: () =>
+                                context.go(AppRoutes.aprovacao(os.id)),
+                            child: const Text('Registrar resposta do cliente'),
+                          ),
+                          OutlinedButton(
+                            onPressed: () => _revisar(context, ref, os.id),
+                            child: const Text('Revisar orçamento'),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -115,6 +129,19 @@ String _resumo(Orcamento o) => [
   'Desconto: ${formatarReais(o.descontoCentavos)}',
   'Total: ${formatarReais(o.totalCentavos)}',
 ].join('\n');
+
+Future<void> _revisar(BuildContext context, WidgetRef ref, String id) async {
+  final avisos = ScaffoldMessenger.of(context);
+  try {
+    await ref.read(osRepositoryProvider).revisarOrcamento(id);
+  } catch (erro) {
+    avisos.showSnackBar(SnackBar(content: Text(mensagemDeErro(erro))));
+    return;
+  }
+  ref.invalidate(osDetalheProvider(id));
+  ref.invalidate(osListaProvider);
+  if (context.mounted) context.go(AppRoutes.orcamento(id));
+}
 
 class _Dado extends StatelessWidget {
   const _Dado(this.rotulo, this.valor);

@@ -137,3 +137,15 @@ export const DecisaoSchema = z
     descontoAutorizadoCentavos: z.number().int().positive().optional(),
   })
   .openapi('DecisaoDeDesconto');
+
+export const RespostaDoClienteSchema = z
+  .object({
+    resultado: z.enum(['APROVADA', 'RECUSADA']),
+    canal: z.enum(['BALCAO', 'TELEFONE']),
+    motivo: z.string().trim().min(1).max(500).optional(),
+  })
+  .refine((r) => r.resultado === 'APROVADA' || r.motivo !== undefined, {
+    message: 'Informe o motivo da recusa',
+    path: ['motivo'],
+  })
+  .openapi('RespostaDoCliente');

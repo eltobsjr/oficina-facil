@@ -1,5 +1,6 @@
 import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
+import 'package:oficina_facil/features/ordem_servico/domain/entities/resposta_do_cliente.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/status_ordem_servico.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/repositories/os_repository.dart';
 
@@ -37,6 +38,8 @@ class OsFalso implements OsRepository {
   final orcamentos = <Orcamento>[];
   final confirmados = <String>[];
   final descontosPedidos = <String>[];
+  final respostas = <RespostaDoCliente>[];
+  final revisados = <String>[];
   Object? falharNaProxima;
 
   @override
@@ -100,6 +103,21 @@ class OsFalso implements OsRepository {
         ),
       ),
     );
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> responderOrcamento(
+    String osId,
+    RespostaDoCliente resposta,
+  ) async {
+    respostas.add(resposta);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> revisarOrcamento(String osId) async {
+    revisados.add(osId);
     return detalhar(osId);
   }
 }

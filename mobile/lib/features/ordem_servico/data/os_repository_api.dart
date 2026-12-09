@@ -2,6 +2,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/entities/orcamento.dart';
 import '../domain/entities/ordem_servico.dart';
+import '../domain/entities/resposta_do_cliente.dart';
 import '../domain/entities/status_ordem_servico.dart';
 import '../domain/repositories/os_repository.dart';
 
@@ -157,4 +158,26 @@ class OsRepositoryApi implements OsRepository {
   Future<OrdemServico> solicitarDesconto(String osId) async => ordem(
     await _api.chamar('POST', '/os/$osId/orcamento/solicitacao-desconto'),
   );
+
+  static Map<String, Object> _resposta(RespostaDoCliente r) => {
+    'resultado': r.aprovada ? 'APROVADA' : 'RECUSADA',
+    'canal': r.contato.toApi(),
+    'motivo': ?r.motivo,
+  };
+
+  @override
+  Future<OrdemServico> responderOrcamento(
+    String osId,
+    RespostaDoCliente resposta,
+  ) async => ordem(
+    await _api.chamar(
+      'POST',
+      '/os/$osId/aprovacao',
+      corpo: _resposta(resposta),
+    ),
+  );
+
+  @override
+  Future<OrdemServico> revisarOrcamento(String osId) async =>
+      ordem(await _api.chamar('POST', '/os/$osId/orcamento/revisao'));
 }
