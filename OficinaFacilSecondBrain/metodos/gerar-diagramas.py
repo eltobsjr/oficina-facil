@@ -37,6 +37,9 @@ PAGINAS = {
     "pecas_page.dart": ["T10"],
     "peca_form_page.dart": ["T11"],
     "entrada_estoque_page.dart": ["T12"],
+    "abrir_os_page.dart": ["T13"],
+    "os_page.dart": ["T14"],
+    "os_detalhe_page.dart": ["T15"],
 }
 
 LINKS = {

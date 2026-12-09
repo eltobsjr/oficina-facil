@@ -1,12 +1,12 @@
 ---
 tipo: indice
-gerado: 2026-11-16
+gerado: 2026-12-08
 gerado-por: scripts/build_index.py
 ---
 
 # Índice — OficinaFacil
 
-> Gerado automaticamente. **Não edite**; rode `build_index.py` (o `/devtrack` já faz isso).
+> Gerado automaticamente. **Não edite**; rode `build_index.py` (o `/cemv-devtrack` já faz isso).
 > Mapa de pastas e regras do vault: [[_secondbrain]]. Retrato atual: [[ESTADO]].
 
 ## Raiz do vault
@@ -18,10 +18,13 @@ gerado-por: scripts/build_index.py
 - [[OficinaFácil — Visão Geral]]
 - [[Plano de construção]]
 - [[Roadmap]]
+- [[quadro]]
 
-## Devtracks (7)
+## Devtracks (9)
 `devtrack/`
 
+- [[devtrack/2026-12-08 - F5 abrir OS]] — 2026-12-08 — F5: abrir OS (007) e regras de cadastro inativo · devtrack · 2026-12-08
+- [[devtrack/2026-12-01 - F4 catálogos e estoque]] — 2026-12-01 — F4: serviços, peças e entrada no estoque (marco M2) · devtrack · 2026-12-01
 - [[devtrack/2026-11-10 - Slides, artefatos, deploy no Render e APK]] · devtrack · 2026-11-10
 - [[devtrack/2026-11-10 - Diagramas por semana, prints e Trello]] — 2026-11-10 — Diagramas por semana, prints reais, README e Trello · devtrack · 2026-11-10
 - [[devtrack/2026-11-09 - Diagramas, S3 e design system]] · devtrack · 2026-11-09
@@ -30,7 +33,7 @@ gerado-por: scripts/build_index.py
 - [[devtrack/2026-10-30 - Casos de uso, histórias de usuário e PDFs]] — 2026-10-30 — Análise completa, nova stack e vault como fonte única · devtrack · 2026-10-30
 - [[devtrack/2026-10-29 - Entrega 1 Flutter, logo e tela inicial]] · devtrack · 2026-10-29
 
-## Decisões (16)
+## Decisões (17)
 `decisions/`
 
 - [[decisions/00 - Índice de decisões]] · decisao · 2026-10-30
@@ -49,6 +52,7 @@ gerado-por: scripts/build_index.py
 - [[decisions/013 - Design system da interface]] · decisao · 2026-11-09 · aceita
 - [[decisions/014 - Hospedagem da API no Render]] · decisao · 2026-11-10 · aceita
 - [[decisions/015 - Scrum e Kanban no projeto]] · decisao · 2026-11-10 · proposta
+- [[decisions/016 - Edge Function para manter a API acordada]] · decisao · 2026-12-01 · aceita
 
 ## Features (21)
 `features/`
@@ -57,10 +61,10 @@ gerado-por: scripts/build_index.py
 - [[features/001 - Autenticar]] · feature · 2026-10-30 · em andamento
 - [[features/002 - Gerir clientes]] · feature · 2026-10-30 · planejada
 - [[features/003 - Gerir veículos]] · feature · 2026-10-30 · planejada
-- [[features/004 - Gerir peças]] · feature · 2026-10-30 · planejada
-- [[features/005 - Gerir serviços]] · feature · 2026-10-30 · planejada
+- [[features/004 - Gerir peças]] · feature · 2026-10-30 · concluída
+- [[features/005 - Gerir serviços]] · feature · 2026-10-30 · concluída
 - [[features/006 - Gerir usuários]] · feature · 2026-10-30 · em andamento
-- [[features/007 - Abrir OS]] · feature · 2026-10-30 · planejada
+- [[features/007 - Abrir OS]] · feature · 2026-10-30 · concluida
 - [[features/008 - Registrar diagnóstico]] · feature · 2026-10-30 · planejada
 - [[features/009 - Montar orçamento]] · feature · 2026-10-30 · planejada
 - [[features/010 - Autorizar desconto]] · feature · 2026-10-30 · planejada
@@ -71,7 +75,7 @@ gerado-por: scripts/build_index.py
 - [[features/015 - Entregar e registrar pagamento]] · feature · 2026-10-30 · planejada
 - [[features/016 - Consultar OS]] · feature · 2026-10-30 · planejada
 - [[features/017 - Cancelar OS]] · feature · 2026-10-30 · planejada
-- [[features/018 - Dar entrada no estoque]] · feature · 2026-10-30 · planejada
+- [[features/018 - Dar entrada no estoque]] · feature · 2026-10-30 · concluída
 - [[features/019 - Ver faturamento]] · feature · 2026-10-30 · planejada
 - [[features/020 - Acabamento e entrega final]] · feature · 2026-10-30 · planejada
 
@@ -107,11 +111,12 @@ gerado-por: scripts/build_index.py
 - [[arquitetura/Fundamentação no livro de Engenharia de Software]] — Fundamentação no livro *Engenharia de Software Moderna* · nota · 2026-11-10
 - [[arquitetura/Modelo de dados]] — Modelo de dados — OficinaFácil · nota · 2026-10-30
 
-## artefatos — Artefatos de entrega: design, slides e índice (4)
+## artefatos — Artefatos de entrega: design, slides e índice (5)
 `artefatos/`
 
 - [[artefatos/00 - Índice de artefatos]] — Artefatos do projeto · nota · 2026-11-10
 - [[artefatos/Linha do tempo de slides]] · nota · 2026-11-10
+- [[artefatos/slides/f4-catalogos-e-estoque/Roteiro da apresentação F4]] · nota · 2026-12-01
 - [[artefatos/slides/semana-1-e-2/Roteiro de fala]] — Roteiro de fala: semana 1 e semana 2 · nota · 2026-11-10
 - [[artefatos/slides/telas-e-diagramas-por-semana/Roteiro da apresentação]] — Roteiro da apresentação ao professor · nota · 2026-11-10
 
@@ -121,7 +126,7 @@ gerado-por: scripts/build_index.py
 - [[auditorias/2026-10-30 - Auditoria externa neutra]] — Auditoria externa neutra (2026-10-30) · auditoria · 2026-10-30
 - [[auditorias/2026-10-30 - Revisão Opus]] — Revisão Opus de tudo (2026-10-30) · revisão · 2026-10-30
 
-## diagramas — Diagramas (11)
+## diagramas — Diagramas (18)
 `diagramas/`
 
 - [[diagramas/00 - Índice de diagramas]] — Diagramas por semana · nota · 2026-11-10
@@ -135,6 +140,13 @@ gerado-por: scripts/build_index.py
 - [[diagramas/S3/Pacotes]] — S3 · Diagrama de pacotes de clientes e veículos · nota · 2026-11-10
 - [[diagramas/S3/Sequência clientes]] — S3 · Diagrama de sequência de clientes · nota · 2026-11-10
 - [[diagramas/S3/Sequência veículos]] — S3 · Diagrama de sequência de veículos · nota · 2026-11-10
+- [[diagramas/S5/Classes]] — S5 · Diagrama de classes de peças e estoque · nota · 2026-12-01
+- [[diagramas/S5/Pacotes]] — S5 · Diagrama de pacotes de serviços, peças e estoque · nota · 2026-12-01
+- [[diagramas/S5/Sequência entrada no estoque]] — S5 · Diagrama de sequência da entrada no estoque · nota · 2026-12-01
+- [[diagramas/S5/Sequência serviços]] — S5 · Diagrama de sequência de serviços · nota · 2026-12-01
+- [[diagramas/S6/Classes]] — S6 · Diagrama de classes da ordem de serviço · nota · 2026-12-08
+- [[diagramas/S6/Pacotes]] — S6 · Diagrama de pacotes da abertura de OS · nota · 2026-12-08
+- [[diagramas/S6/Sequência abrir OS]] — S6 · Diagrama de sequência de abrir OS · nota · 2026-12-08
 
 ## identidade-visual — kit do logo (1)
 `identidade-visual/`

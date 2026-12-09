@@ -56,12 +56,15 @@ Dado / Quando / Então.
 - Quando cadastro um cliente com documento já existente, então o sistema recusa e mostra o cadastro atual.
 - Dado um cliente com OS ativa, então ele não pode ser inativado.
 - O histórico de OS é mantido ao inativar.
+- Um cliente inativo pode ser reativado.
 
 ### US03 — Gerir veículos
 **Como** atendente, **quero** cadastrar veículos vinculados a um cliente, **para** abrir OS para o carro certo.
 - Quando informo placa já cadastrada, então o sistema recusa e exibe o veículo existente.
 - Quando informo placa em formato inválido, então o sistema recusa.
 - Todo veículo pertence a um cliente.
+- Veículo com OS ativa não é transferido, e cliente inativo não recebe veículo.
+- Um veículo inativo pode ser reativado.
 
 ### US04 — Gerir peças
 **Como** almoxarife, **quero** manter o catálogo de peças com preço e estoque mínimo, **para** que orçamentos e consumo usem dados corretos.
@@ -87,7 +90,9 @@ Dado / Quando / Então.
 **Como** atendente, **quero** abrir uma OS com cliente, veículo e queixa, **para** registrar a entrada do carro.
 - Quando confirmo, então a OS nasce em `ABERTA` com número único e data/hora.
 - Dado um veículo com OS ativa, então o sistema recusa a nova abertura.
-- A queixa é obrigatória.
+- A queixa e a quilometragem de entrada são obrigatórias.
+- Cliente ou veículo inativo não abre OS.
+- Quilometragem menor que a registrada no veículo gera aviso e é aceita; maior atualiza o cadastro.
 
 ### US08 — Registrar diagnóstico
 **Como** mecânico, **quero** registrar o diagnóstico de uma OS aberta, **para** que o atendente possa orçar.

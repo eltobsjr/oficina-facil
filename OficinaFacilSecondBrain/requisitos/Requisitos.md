@@ -18,8 +18,8 @@ Um RF por caso de uso, com o mesmo número (RF01 = UC01), mais os complementares
 | RF | O sistema deve | UC | Ator |
 |---|---|---|---|
 | RF01 | Autenticar o usuário e liberar as funções do seu perfil | UC01 | Todos |
-| RF02 | Cadastrar, consultar, alterar e inativar clientes | UC02 | Atendente |
-| RF03 | Cadastrar, consultar, alterar, transferir e inativar veículos | UC03 | Atendente |
+| RF02 | Cadastrar, consultar, alterar, inativar e reativar clientes | UC02 | Atendente |
+| RF03 | Cadastrar, consultar, alterar, transferir, inativar e reativar veículos | UC03 | Atendente |
 | RF04 | Cadastrar, consultar, alterar e inativar peças | UC04 | Almoxarife |
 | RF05 | Cadastrar, consultar, alterar e inativar serviços | UC05 | Gerente |
 | RF06 | Criar usuários, definir perfil, redefinir senha e inativar | UC06 | Gerente |

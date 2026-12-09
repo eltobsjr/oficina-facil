@@ -1,24 +1,22 @@
 ---
 tipo: estado
-atualizado: 2026-11-16
-ultimo-devtrack: "2026-11-10 - Slides, artefatos, deploy no Render e APK"
-origem: rascunho gerado na migração a partir do último devtrack (o /devtrack reescreve)
+atualizado: 2026-12-08
+ultimo-devtrack: "2026-12-08 - F5 abrir OS"
 ---
 
-# Estado — OficinaFacil
+# Estado — OficinaFácil
 
 ## Agora
-Último trabalho registrado: **2026-11-10 — Slides, artefatos, deploy no Render e APK** (2026-11-10).
-Continuação de [[2026-11-09 - Diagramas, S3 e design system]] (que cobre diagramas por funcionalidade, S3, design system, refatorações, fechamento da F2 e F3 e o defeito do token vencido). Este registro cobre o que veio depois, no mesmo dia.
+F1 a F4 concluídas. Na F5, a [[007 - Abrir OS]] está pronta e commitada, provada por testes e builds, ainda não no app real.
 
 ## Próximo passo
-Rotacionar segredos (acima).
+Provar a 007 no app real com sessão e começar a [[008 - Registrar diagnóstico]].
 
 ## Bloqueios e dependências
-- (não inferido; revise)
-
-## Pendências abertas no último devtrack
-- nenhuma registrada
+- Usuário: rotacionar a senha do banco e a chave `service_role`.
+- Usuário: login da CLI do Supabase para publicar a função de ping.
+- Pendências e decisões em aberto: [[atual|Prioridades atuais]].
 
 ## Fatos voláteis
-- Este estado reflete o devtrack de 2026-11-10 (em 2026-11) — fonte: `devtrack/2026-11-10 - Slides, artefatos, deploy no Render e APK.md`
+- Commit da 007 e a rotina de ping não estão no GitHub (em 2026-12-08) — fonte: `git status`
+- A API publicada no Render ainda não tem a 007 (em 2026-12-08) — fonte: depende do push
