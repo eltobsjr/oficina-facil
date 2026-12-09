@@ -81,6 +81,26 @@ export const OsSchema = z
     observacoes: z.array(
       z.object({ texto: z.string(), autorNome: z.string(), criadoEm: z.string() }),
     ),
+    pecasAprovadas: z.array(
+      z.object({
+        pecaId: UuidSchema,
+        descricao: z.string(),
+        aprovada: z.number().int(),
+        lancada: z.number().int(),
+        valorUnitarioCentavos: z.number().int(),
+      }),
+    ),
+    pecasUsadas: z.array(
+      z.object({
+        id: UuidSchema,
+        pecaId: UuidSchema,
+        descricao: z.string(),
+        quantidade: z.number().int(),
+        valorUnitarioCentavos: z.number().int(),
+        mecanicoNome: z.string(),
+        criadoEm: z.string(),
+      }),
+    ),
     cliente: z.object({
       id: UuidSchema,
       nome: z.string(),
@@ -177,3 +197,9 @@ export const PedirComplementoSchema = z
   .openapi('PedirComplemento');
 
 export const ComplementoParamSchema = IdParamSchema.extend({ complementoId: UuidSchema });
+
+export const LancarPecaSchema = z
+  .object({ pecaId: UuidSchema, quantidade: z.number().int().positive().max(9999) })
+  .openapi('LancarPeca');
+
+export const PecaUsadaParamSchema = z.object({ id: UuidSchema, pecaUsadaId: UuidSchema });

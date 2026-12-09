@@ -16,6 +16,8 @@ import type {
 import { solicitacaoVale } from './orcamento.js';
 import { transicao } from './transicoes.js';
 import { criarAvisos } from '../avisos/index.js';
+import { baixarSaldo, estornarSaldo } from '../pecas/index.js';
+import { pecasAprovadas, type PecaAprovada, type PecaUsada } from './pecas-usadas.js';
 
 export interface OsRegistro {
   id: string;
@@ -30,6 +32,8 @@ export interface OsRegistro {
   orcamento?: Orcamento | null;
   complementos?: Complemento[];
   observacoes?: { texto: string; autorNome: string; criadoEm: Date }[];
+  pecasAprovadas?: PecaAprovada[];
+  pecasUsadas?: PecaUsada[];
 }
 
 /** O que o orçamento precisa saber, lido com a OS travada. */
@@ -110,6 +114,24 @@ export interface SituacaoDoComplemento {
 }
 
 export interface RepositorioOs {
+  /**
+   * Lança a peça e baixa o saldo na mesma transação. Sem saldo, avisa o almoxarife e devolve
+   * `null`: o aviso precisa ficar gravado.
+   */
+  lancarPeca(
+    osId: string,
+    lancamento: { pecaId: string; quantidade: number },
+    usuarioId: string,
+    agora: Date,
+    validar: (estado: StatusOs | null, aprovadas: PecaAprovada[]) => PecaAprovada,
+  ): Promise<OsRegistro | null>;
+  /** Marca o lançamento como estornado e devolve o saldo. */
+  estornarPeca(
+    osId: string,
+    pecaUsadaId: string,
+    usuarioId: string,
+    validar: (estado: StatusOs | null, lancamento: { estornada: boolean } | null) => void,
+  ): Promise<OsRegistro>;
   anotar(
     osId: string,
     texto: string,
@@ -218,6 +240,11 @@ const COM_CLIENTE_E_VEICULO = {
     },
   },
   observacoes: { orderBy: { criadoEm: 'asc' }, include: { usuario: { select: { nome: true } } } },
+  pecasUsadas: {
+    where: { estornada: false },
+    orderBy: { criadoEm: 'asc' },
+    include: { peca: { select: { descricao: true } }, mecanico: { select: { nome: true } } },
+  },
 } satisfies Prisma.OrdemServicoInclude;
 
 type LinhaDeOs = Prisma.OrdemServicoGetPayload<{ include: typeof COM_CLIENTE_E_VEICULO }>;
@@ -321,7 +348,23 @@ function paraRegistro(linha: LinhaDeOs): OsRegistro {
       autorNome: o.usuario.nome,
       criadoEm: o.criadoEm,
     })),
+    pecasAprovadas: aprovadasDe(linha),
+    pecasUsadas: linha.pecasUsadas.map((u) => ({
+      id: u.id,
+      pecaId: u.pecaId,
+      descricao: u.peca.descricao,
+      quantidade: u.quantidade,
+      valorUnitarioCentavos: u.valorUnitarioCentavos,
+      mecanicoNome: u.mecanico.nome,
+      criadoEm: u.criadoEm,
+    })),
   };
+}
+
+function aprovadasDe(linha: LinhaDeOs) {
+  const aprovados = linha.orcamentos.filter((o) => o.numero === 0 || o.situacao === 'APROVADO');
+  const itens = aprovados.flatMap((o) => paraOrcamento(o)!.itens);
+  return pecasAprovadas(itens, linha.pecasUsadas);
 }
 
 function principal(linha: LinhaDeOs) {
@@ -599,6 +642,46 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
           data: { confirmadoEm: null },
         });
         await mudarEstado(tx, osId, 'AGUARDANDO_APROVACAO', 'DIAGNOSTICADA', usuarioId, agora);
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    lancarPeca: (osId, { pecaId, quantidade }, usuarioId, agora, validar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        const aprovadas = estado ? aprovadasDe(await lerOs(tx, osId)) : [];
+        const { valorUnitarioCentavos } = validar(estado, aprovadas);
+        if (!(await baixarSaldo(tx, { pecaId, quantidade, osId, usuarioId }))) {
+          await criarAvisos(
+            tx,
+            { tipo: 'SALDO_INSUFICIENTE', osId, pecaId },
+            { perfil: 'ALMOXARIFE' },
+          );
+          return null;
+        }
+        await tx.pecaUsada.create({
+          data: {
+            osId,
+            pecaId,
+            quantidade,
+            valorUnitarioCentavos,
+            mecanicoId: usuarioId,
+            criadoEm: agora,
+          },
+        });
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    estornarPeca: (osId, pecaUsadaId, usuarioId, validar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        const lancamento = await tx.pecaUsada.findFirst({ where: { id: pecaUsadaId, osId } });
+        validar(estado, lancamento);
+        const { pecaId, quantidade } = lancamento!;
+        await tx.pecaUsada.update({
+          where: { id: pecaUsadaId },
+          data: { estornada: true, devolvida: true },
+        });
+        await estornarSaldo(tx, { pecaId, quantidade, osId, usuarioId });
         return paraRegistro(await lerOs(tx, osId));
       }),
 

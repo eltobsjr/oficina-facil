@@ -1,7 +1,7 @@
 ---
 tipo: decisao
 data: 2026-10-30
-status: proposta
+status: aceita
 ---
 
 # 008 — Estoque no cancelamento da OS
@@ -23,3 +23,5 @@ Ao cancelar, as peças lançadas voltam ao estoque. O usuário pode marcar uma p
 ## Consequências
 
 - O estorno gera movimentação `ESTORNO` no razão do estoque.
+
+Confirmada pelo usuário em 2026-12-08.

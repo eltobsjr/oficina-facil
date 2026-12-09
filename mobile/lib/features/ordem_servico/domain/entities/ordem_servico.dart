@@ -20,6 +20,8 @@ class OrdemServico {
     this.orcamento,
     this.complementos = const [],
     this.observacoes = const [],
+    this.pecasAprovadas = const [],
+    this.pecasUsadas = const [],
     this.diagnosticoFinalizado = false,
     this.quilometragemEntrada,
     this.clienteDocumento,
@@ -40,6 +42,8 @@ class OrdemServico {
   final Orcamento? orcamento;
   final List<Complemento> complementos;
   final List<Observacao> observacoes;
+  final List<PecaAprovada> pecasAprovadas;
+  final List<PecaUsada> pecasUsadas;
 
   /// O complemento que espera o cliente; há no máximo um, e só durante a execução.
   Complemento? get complementoPendente =>

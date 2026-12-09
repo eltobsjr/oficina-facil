@@ -13,6 +13,8 @@ OrdemServico ordem(
   List<ItemDoOrcamento> itensDoDiagnostico = const [],
   Orcamento? orcamento,
   List<Complemento> complementos = const [],
+  List<PecaAprovada> pecasAprovadas = const [],
+  List<PecaUsada> pecasUsadas = const [],
 }) => OrdemServico(
   id: id,
   numero: numero,
@@ -20,6 +22,8 @@ OrdemServico ordem(
   itensDoDiagnostico: itensDoDiagnostico,
   orcamento: orcamento,
   complementos: complementos,
+  pecasAprovadas: pecasAprovadas,
+  pecasUsadas: pecasUsadas,
   abertaEm: DateTime.utc(2026, 12, 8, 12),
   clienteNome: 'Ana Lima',
   clienteDocumento: documento,
@@ -48,6 +52,8 @@ class OsFalso implements OsRepository {
   final complementosPedidos = <(String, List<ItemDoOrcamento>)>[];
   final complementosRevisados = <Orcamento>[];
   final complementosRespondidos = <(String, RespostaDoCliente)>[];
+  final lancadas = <(String, int)>[];
+  final estornadas = <String>[];
   Object? falharNaProxima;
 
   @override
@@ -176,6 +182,22 @@ class OsFalso implements OsRepository {
     RespostaDoCliente resposta,
   ) async {
     complementosRespondidos.add((complementoId, resposta));
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> lancarPeca(
+    String osId,
+    String pecaId,
+    int quantidade,
+  ) async {
+    lancadas.add((pecaId, quantidade));
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> estornarPeca(String osId, String pecaUsadaId) async {
+    estornadas.add(pecaUsadaId);
     return detalhar(osId);
   }
 }

@@ -26,6 +26,7 @@ import type {
   ValidacaoDeAbertura,
 } from './repository.js';
 import { exigirEstado } from './transicoes.js';
+import { exigirAprovada } from './pecas-usadas.js';
 
 const FILA_DO_MECANICO: StatusOs[] = ['ABERTA', 'APROVADA', 'EM_EXECUCAO'];
 
@@ -54,6 +55,11 @@ function paraDetalhe(os: OsRegistro, perfil: Papel) {
     observacoes: (os.observacoes ?? []).map((o) => ({
       ...o,
       criadoEm: o.criadoEm.toISOString(),
+    })),
+    pecasAprovadas: os.pecasAprovadas ?? [],
+    pecasUsadas: (os.pecasUsadas ?? []).map((u) => ({
+      ...u,
+      criadoEm: u.criadoEm.toISOString(),
     })),
     quilometragemEntrada: os.quilometragemEntrada,
     cliente:
@@ -152,6 +158,41 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
       const os = await repo.iniciarExecucao(osId, mecanicoId, agora(), (estado) => {
         if (!estado) throw new NaoEncontrado('Ordem de serviço');
         exigirEstado(estado, 'APROVADA');
+      });
+      return paraDetalhe(os, 'MECANICO');
+    },
+
+    async lancarPeca(
+      osId: string,
+      lancamento: { pecaId: string; quantidade: number },
+      mecanicoId: string,
+    ) {
+      const os = await repo.lancarPeca(
+        osId,
+        lancamento,
+        mecanicoId,
+        agora(),
+        (estado, aprovadas) => {
+          exigirExecucao(estado);
+          return exigirAprovada(aprovadas, lancamento.pecaId, lancamento.quantidade);
+        },
+      );
+      if (!os) {
+        throw new RegraDeNegocio(
+          'saldo_insuficiente',
+          'Não há saldo desta peça. O almoxarife foi avisado.',
+        );
+      }
+      return paraDetalhe(os, 'MECANICO');
+    },
+
+    async estornarPeca(osId: string, pecaUsadaId: string, mecanicoId: string) {
+      const os = await repo.estornarPeca(osId, pecaUsadaId, mecanicoId, (estado, lancamento) => {
+        exigirExecucao(estado);
+        if (!lancamento) throw new NaoEncontrado('Lançamento');
+        if (lancamento.estornada) {
+          throw new RegraDeNegocio('lancamento_ja_estornado', 'Este lançamento já foi removido');
+        }
       });
       return paraDetalhe(os, 'MECANICO');
     },

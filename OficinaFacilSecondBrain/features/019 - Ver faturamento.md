@@ -59,7 +59,7 @@ sequenceDiagram
 | CA01 | O total soma os pagamentos de OS `ENTREGUE` no período, pela data de entrega; a agregação roda no servidor ⚠️ | 🔲 Pendente |
 | CA02 | Mostra quantidade de OS e ticket médio ⚠️ | 🔲 Pendente |
 | CA03 | Período sem OS entregues mostra total zero ⚠️ | 🔲 Pendente |
-| CA04 | Detalhar por forma de pagamento, mecânico ou serviço ⚠️ | 🔲 Pendente |
+| CA04 | Detalha por forma de pagamento, mecânico responsável e serviço (valor antes do desconto) e lista as OS do total | 🔲 Pendente |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

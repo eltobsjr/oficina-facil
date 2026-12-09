@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F6
 uc: "UC13"
 us: "US14"
@@ -66,11 +66,12 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Lançar peça vincula à OS e baixa o saldo | 🔲 Pendente |
-| CA02 | Saldo insuficiente é recusado e o almoxarife recebe aviso no app (D10) | 🔲 Pendente |
-| CA03 | Peça fora do orçamento pede confirmação ⚠️ | 🔲 Pendente |
-| CA04 | Remover peça lançada por engano devolve o saldo (estorno) ⚠️ | 🔲 Pendente |
-| CA05 | Dois lançamentos simultâneos da mesma peça nunca deixam o saldo negativo (teste de concorrência) | 🔲 Pendente |
+| CA01 | Lançar peça vincula à OS e baixa o saldo | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | Saldo insuficiente é recusado e o almoxarife recebe aviso no app (D10) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | Só é aceita peça aprovada no orçamento ou em complemento, até a quantidade aprovada; fora disso recebe 409 (decidido em 2026-12-08) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Remover peça lançada por engano devolve o saldo (estorno) ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | Dois lançamentos simultâneos da mesma peça nunca deixam o saldo negativo (teste de concorrência) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | Qualquer mecânico lança e remove, enquanto a OS está em execução; fica registrado quem fez | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

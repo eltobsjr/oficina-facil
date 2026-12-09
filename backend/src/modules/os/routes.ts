@@ -6,6 +6,8 @@ import { autenticar, exigirPerfis, usuarioDe } from '../usuarios/index.js';
 import { repositorioPrisma } from './repository.js';
 import {
   AbrirOsSchema,
+  LancarPecaSchema,
+  PecaUsadaParamSchema,
   ComplementoParamSchema,
   ObservacaoSchema,
   PedirComplementoSchema,
@@ -415,5 +417,46 @@ registrarRota(osRouter, {
       body,
       usuarioDe(res),
     ),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/pecas-usadas',
+  resumo: 'Lança peça usada e baixa o saldo',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: IdParamSchema,
+  body: LancarPecaSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS não encontrada', schema: ErroSchema },
+    409: { descricao: 'Estado, peça não aprovada ou sem saldo', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().lancarPeca(params.id, body, usuarioDe(res).id),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'delete',
+  caminho: '/os/:id/pecas-usadas/:pecaUsadaId',
+  resumo: 'Remove um lançamento e devolve o saldo',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('MECANICO')],
+  params: PecaUsadaParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    409: { descricao: 'O estado não permite', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().estornarPeca(params.id, params.pecaUsadaId, usuarioDe(res).id),
   }),
 });

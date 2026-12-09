@@ -57,4 +57,9 @@ abstract interface class OsRepository {
     String complementoId,
     RespostaDoCliente resposta,
   );
+
+  Future<OrdemServico> lancarPeca(String osId, String pecaId, int quantidade);
+
+  /// Remove o lançamento e devolve o saldo.
+  Future<OrdemServico> estornarPeca(String osId, String pecaUsadaId);
 }

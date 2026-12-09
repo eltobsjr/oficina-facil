@@ -1,3 +1,8 @@
+import {
+  pecasAprovadas,
+  type PecaAprovada,
+  type PecaUsada,
+} from '../../src/modules/os/pecas-usadas.js';
 /**
  * Dublês dos testes de clientes e veículos: repositórios em memória. Nada toca em rede nem banco.
  * Todos os dados são fictícios (R28).
@@ -403,6 +408,74 @@ type PedidoFalso = Omit<SolicitacaoRegistro, 'orcamento' | 'aberto' | 'complemen
 };
 
 export class OsEmMemoria implements RepositorioOs {
+  /** Saldo por peça; o que não estiver aqui não tem estoque. */
+  saldos = new Map<string, number>();
+
+  private comPecas(os: OsRegistro, usadas: PecaUsada[]): OsRegistro {
+    const aprovados = [os.orcamento, ...(os.complementos ?? [])].filter(
+      (o, i) => o && (i === 0 || (o as { situacao?: string }).situacao === 'APROVADO'),
+    );
+    const nova = {
+      ...os,
+      pecasUsadas: usadas,
+      pecasAprovadas: pecasAprovadas(
+        aprovados.flatMap((o) => o!.itens),
+        usadas,
+      ),
+    };
+    this.dados.set(os.id, nova);
+    return nova;
+  }
+
+  async lancarPeca(
+    osId: string,
+    { pecaId, quantidade }: { pecaId: string; quantidade: number },
+    _usuarioId: string,
+    agora: Date,
+    validar: (estado: OsRegistro['status'] | null, aprovadas: PecaAprovada[]) => PecaAprovada,
+  ) {
+    const os = this.dados.get(osId);
+    const atual = os && this.comPecas(os, os.pecasUsadas ?? []);
+    const { valorUnitarioCentavos, descricao } = validar(
+      atual?.status ?? null,
+      atual?.pecasAprovadas ?? [],
+    );
+    const saldo = this.saldos.get(pecaId) ?? 0;
+    if (saldo < quantidade) {
+      this.avisos.push('SALDO_INSUFICIENTE');
+      return null;
+    }
+    this.saldos.set(pecaId, saldo - quantidade);
+    return this.comPecas(atual!, [
+      ...atual!.pecasUsadas!,
+      {
+        id: randomUUID(),
+        pecaId,
+        descricao,
+        quantidade,
+        valorUnitarioCentavos,
+        mecanicoNome: 'Mecânico',
+        criadoEm: agora,
+      },
+    ]);
+  }
+
+  async estornarPeca(
+    osId: string,
+    pecaUsadaId: string,
+    _usuarioId: string,
+    validar: (estado: OsRegistro['status'] | null, l: { estornada: boolean } | null) => void,
+  ) {
+    const os = this.dados.get(osId);
+    const alvo = os?.pecasUsadas?.find((u) => u.id === pecaUsadaId);
+    validar(os?.status ?? null, alvo ? { estornada: false } : null);
+    this.saldos.set(alvo!.pecaId, (this.saldos.get(alvo!.pecaId) ?? 0) + alvo!.quantidade);
+    return this.comPecas(
+      os!,
+      os!.pecasUsadas!.filter((u) => u.id !== pecaUsadaId),
+    );
+  }
+
   readonly dados = new Map<string, OsRegistro>();
   readonly transicoes: { osId: string; para: string; usuarioId: string }[] = [];
   catalogo: ItemDoCatalogo[] = [];

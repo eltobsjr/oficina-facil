@@ -58,7 +58,7 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Filtrar por número, cliente, placa, estado e período | 🔲 Pendente |
+| CA01 | Filtrar por número, cliente, placa, estado e período (pela data de abertura) | 🔲 Pendente |
 | CA02 | Mecânico vê só a fila da sua etapa (`ABERTA`, `APROVADA`, `EM_EXECUCAO`) | 🔲 Pendente |
 | CA03 | Sem resultado, mostra que nada foi encontrado | 🔲 Pendente |
 | CA04 | Abrir a OS mostra dados, estado atual, orçamento e peças | 🔲 Pendente |

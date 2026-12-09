@@ -447,4 +447,42 @@ void main() {
 
     expect(find.text('Iniciar serviço'), findsNothing);
   });
+
+  testWidgets('013 CA01 e CA04: lança a peça aprovada e remove', (
+    tester,
+  ) async {
+    final os = await abrirOsEm(
+      tester,
+      usuarioMecanico,
+      ordem(
+        'o1',
+        status: StatusOrdemServico.emExecucao,
+        pecasAprovadas: const [
+          PecaAprovada(
+            pecaId: 'p1',
+            descricao: 'Pastilha',
+            aprovada: 2,
+            lancada: 1,
+          ),
+        ],
+        pecasUsadas: const [
+          PecaUsada(
+            id: 'u1',
+            descricao: 'Pastilha',
+            quantidade: 1,
+            mecanicoNome: 'Davi',
+          ),
+        ],
+      ),
+    );
+    await tocarBotao<FilledButton>(tester, 'Abrir execução');
+    await tocarBotao<TextButton>(tester, 'Lançar');
+    await tocarBotao<FilledButton>(tester, 'Lançar peça');
+    expect(os.lancadas, [('p1', 1)]);
+
+    await tester.ensureVisible(find.byTooltip('Remover Pastilha'));
+    await tester.tap(find.byTooltip('Remover Pastilha'));
+    await tester.pumpAndSettle();
+    expect(os.estornadas, ['u1']);
+  });
 }

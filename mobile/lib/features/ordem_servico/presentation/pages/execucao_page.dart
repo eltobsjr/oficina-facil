@@ -15,6 +15,7 @@ import '../../domain/entities/ordem_servico.dart';
 import '../../domain/entities/status_ordem_servico.dart';
 import '../providers/os_providers.dart';
 import '../widgets/itens_editaveis.dart';
+import '../widgets/pecas_da_execucao.dart';
 import '../widgets/situacao_do_complemento_rotulo.dart';
 
 /// T20: o mecânico inicia o serviço, anota o andamento e pede orçamento complementar.
@@ -125,6 +126,26 @@ class _FormularioState extends ConsumerState<_Formulario>
             Text(
               'Complemento ${c.numero}: ${c.situacao.rotulo}\n${c.pedido}',
               style: textos.titleSmall,
+            ),
+          if (emExecucao)
+            PecasDaExecucao(
+              aprovadas: os.pecasAprovadas,
+              usadas: os.pecasUsadas,
+              enabled: !salvando,
+              aoLancar: (peca, quantidade) {
+                final repo = ref.read(osRepositoryProvider);
+                _fazer(
+                  () async => repo.lancarPeca(os.id, peca.pecaId, quantidade),
+                  'Peça lançada.',
+                );
+              },
+              aoRemover: (usada) {
+                final repo = ref.read(osRepositoryProvider);
+                _fazer(
+                  () async => repo.estornarPeca(os.id, usada.id),
+                  'Lançamento removido.',
+                );
+              },
             ),
           if (emExecucao) ...[
             CampoRotulado(

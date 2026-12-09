@@ -62,7 +62,7 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Entregar com pagamentos cuja soma é igual ao total leva a OS de `CONCLUIDA` para `ENTREGUE`, tudo na mesma transação | 🔲 Pendente |
+| CA01 | Entregar com pagamentos cuja soma é igual ao total (orçamento mais complementos aprovados) leva a OS de `CONCLUIDA` para `ENTREGUE`, tudo na mesma transação | 🔲 Pendente |
 | CA02 | Registra forma, valor, data/hora e quem entregou | 🔲 Pendente |
 | CA03 | Soma diferente do total (a menos ou a mais) é recusada e a OS continua em `CONCLUIDA` | 🔲 Pendente |
 | CA04 | OS fora de `CONCLUIDA` não pode ser entregue | 🔲 Pendente |

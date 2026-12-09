@@ -275,22 +275,22 @@ _Cliente decide, mecânico executa e lança peças_
 
 ### [[013 - Registrar peças usadas]] (UC13)
 
-- [ ] **013 — Registrar peças usadas**
-  - [ ] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
-  - [ ] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
-  - [ ] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
-  - [ ] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
-  - [ ] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
-  - [ ] App: telas: telas do Mapa de telas e providers Riverpod
-  - [ ] Testes do app: domínio e widget cobrindo os CAs
-  - [ ] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
-  - [ ] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
+- [x] **013 — Registrar peças usadas**
+  - [x] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
+  - [x] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
+  - [x] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
+  - [x] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
+  - [x] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
+  - [x] App: telas: telas do Mapa de telas e providers Riverpod
+  - [x] Testes do app: domínio e widget cobrindo os CAs
+  - [x] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
+  - [x] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
 
 ## F7 — Concluir, entregar e cancelar
 
 _Fim do ciclo: primeiro fluxo ponta a ponta_
 
-- [ ] **Fase F7 concluída**
+- [x] **Fase F7 concluída**
 
 ### [[014 - Concluir OS]] (UC14)
 

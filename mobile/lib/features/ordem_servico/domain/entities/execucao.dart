@@ -44,3 +44,35 @@ class Observacao {
   final String autorNome;
   final DateTime criadoEm;
 }
+
+/// Peça que o cliente aprovou, com quanto já foi lançado.
+class PecaAprovada {
+  const PecaAprovada({
+    required this.pecaId,
+    required this.descricao,
+    required this.aprovada,
+    required this.lancada,
+  });
+
+  final String pecaId;
+  final String descricao;
+  final int aprovada;
+  final int lancada;
+
+  int get disponivel => aprovada - lancada;
+}
+
+/// Lançamento de peça usada na OS.
+class PecaUsada {
+  const PecaUsada({
+    required this.id,
+    required this.descricao,
+    required this.quantidade,
+    required this.mecanicoNome,
+  });
+
+  final String id;
+  final String descricao;
+  final int quantidade;
+  final String mecanicoNome;
+}

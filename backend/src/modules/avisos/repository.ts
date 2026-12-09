@@ -26,8 +26,8 @@ export interface RepositorioAvisos {
 /** Um aviso por destinatário: um usuário específico ou todos os ativos de um perfil. */
 export async function criarAvisos(
   tx: Prisma.TransactionClient,
-  aviso: { tipo: TipoAviso; osId: string },
-  para: { usuarioId: string } | { perfil: 'ATENDENTE' | 'GERENTE' },
+  aviso: { tipo: TipoAviso; osId: string; pecaId?: string },
+  para: { usuarioId: string } | { perfil: 'ATENDENTE' | 'GERENTE' | 'ALMOXARIFE' },
 ): Promise<void> {
   const ids =
     'usuarioId' in para

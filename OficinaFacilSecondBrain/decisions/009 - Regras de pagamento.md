@@ -1,7 +1,7 @@
 ---
 tipo: decisao
 data: 2026-10-30
-status: proposta
+status: aceita
 ---
 
 # 009 — Regras de pagamento
@@ -24,3 +24,5 @@ Os pagamentos **só são gravados no ato da entrega**: `POST /os/:id/entregar` r
 - Sem fiado nem pagamento parcial no MVP: não existe estado intermediário de pagamento.
 - Não há endpoint separado para lançar pagamento.
 - Se uma OS for cancelada em `CONCLUIDA`, não há pagamento a tratar (nada foi gravado antes da entrega).
+
+Confirmada pelo usuário em 2026-12-08.

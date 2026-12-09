@@ -556,3 +556,73 @@ describe('execução e complemento (012)', () => {
     expect(r.status).toBe(403);
   });
 });
+
+describe('peças usadas (013)', () => {
+  const pecaId = '5a1d9b2e-7c44-4f0e-9a3b-2d6c8e1f4a77';
+
+  beforeEach(() => {
+    ordens.avisos.length = 0;
+    ordens.saldos.clear();
+    ordens.saldos.set(pecaId, 10);
+    ordens.catalogo = [
+      { tipo: 'PECA', id: pecaId, descricao: 'Pastilha', valorCentavos: 5000, ativo: true },
+    ];
+  });
+
+  type Com = { pecasUsadas: { id: string }[]; pecasAprovadas: { lancada: number }[] };
+
+  async function emExecucao() {
+    const { corpo } = await abrir();
+    const id = corpo.id;
+    const itens = [{ tipo: 'PECA', id: pecaId, quantidade: 2 }];
+    await chamar('mecanico', 'POST', `/os/${id}/diagnostico`, { texto: 'Freios' });
+    await chamar('atendente', 'PUT', `/os/${id}/orcamento`, { itens, descontoCentavos: 0 });
+    await chamar('atendente', 'POST', `/os/${id}/orcamento/confirmar`);
+    await chamar('atendente', 'POST', `/os/${id}/aprovacao`, {
+      resultado: 'APROVADA',
+      canal: 'BALCAO',
+      totalCentavos: 10000,
+    });
+    await chamar('mecanico', 'POST', `/os/${id}/execucao`);
+    return id;
+  }
+  const lancar = (id: string, quantidade: number, quem = 'mecanico') =>
+    chamar(quem, 'POST', `/os/${id}/pecas-usadas`, { pecaId, quantidade });
+
+  it('CA01: lança e baixa o saldo', async () => {
+    const id = await emExecucao();
+    const r = await lancar(id, 2);
+    expect((r.corpo as unknown as Com).pecasAprovadas[0]!.lancada).toBe(2);
+    expect(ordens.saldos.get(pecaId)).toBe(8);
+  });
+
+  it('CA02: sem saldo recusa e avisa o almoxarife', async () => {
+    const id = await emExecucao();
+    ordens.saldos.set(pecaId, 1);
+    const r = await lancar(id, 2);
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'saldo_insuficiente']);
+    expect(ordens.avisos).toContain('SALDO_INSUFICIENTE');
+  });
+
+  it('CA03: não passa da quantidade aprovada', async () => {
+    const id = await emExecucao();
+    await lancar(id, 1);
+    const r = await lancar(id, 2);
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'peca_fora_do_orcamento']);
+    expect(ordens.saldos.get(pecaId)).toBe(9);
+  });
+
+  it('CA04: remover devolve o saldo', async () => {
+    const id = await emExecucao();
+    const usada = (await lancar(id, 2)).corpo as unknown as Com;
+    const alvo = `/os/${id}/pecas-usadas/${usada.pecasUsadas[0]!.id}`;
+    expect((await chamar('mecanico', 'DELETE', alvo)).status).toBe(200);
+    expect(ordens.saldos.get(pecaId)).toBe(10);
+    expect((await chamar('mecanico', 'DELETE', alvo)).status).toBe(404);
+  });
+
+  it.each(['atendente', 'gerente', 'almoxarife'])('%s não lança peça', async (quem) => {
+    const id = await emExecucao();
+    expect((await lancar(id, 1, quem)).status).toBe(403);
+  });
+});

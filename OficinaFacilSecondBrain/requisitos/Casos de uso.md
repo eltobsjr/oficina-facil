@@ -548,7 +548,7 @@ Convenções: **Pré** = pré-condição; **Pós** = pós-condição; **FP** = f
 **FA1 — Estorno.** O mecânico remove uma peça lançada por engano; o sistema devolve o saldo. ⚠️
 
 **FE1 — Saldo insuficiente.** No passo 2 o sistema recusa e envia um aviso dentro do app ao almoxarife (decisão 010, proposta).
-**FE2 — Peça fora do orçamento.** O sistema avisa a divergência e pede confirmação. ⚠️
+**FE2 — Peça fora do orçamento.** O sistema recusa peça não aprovada, ou acima da quantidade aprovada; o mecânico pede um orçamento complementar.
 
 ---
 

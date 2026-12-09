@@ -39,9 +39,10 @@ describe.skipIf(!urlApi || !urlDireta)(
     const clientesCriados: string[] = [];
     const veiculosCriados: string[] = [];
     const osCriadas: string[] = [];
+    const pecasCriadas: string[] = [];
 
     // Documentos fictícios distintos por execução (o banco não valida o dígito verificador).
-    const doc = (n: number) => `00${sufixo}${n}`;
+    const doc = (n: number) => `0${sufixo}${String(n).padStart(2, '0')}`;
 
     async function novoCliente(n: number) {
       const c = await clientes.criar({
@@ -110,11 +111,18 @@ describe.skipIf(!urlApi || !urlDireta)(
         );
         await direto.query('DELETE FROM orcamentos WHERE os_id = ANY($1)', [osCriadas]);
         await direto.query('DELETE FROM diagnosticos WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('DELETE FROM pecas_usadas WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('SET session_replication_role = replica');
+        await direto.query('DELETE FROM movimentacoes_estoque WHERE os_id = ANY($1)', [osCriadas]);
+        await direto.query('RESET session_replication_role');
         // O histórico é só de inserção (gatilho); só esta sessão de limpeza o ignora.
         await direto.query('SET session_replication_role = replica');
         await direto.query('DELETE FROM historico_transicoes WHERE os_id = ANY($1)', [osCriadas]);
         await direto.query('RESET session_replication_role');
         await direto.query('DELETE FROM ordens_servico WHERE id = ANY($1)', [osCriadas]);
+      }
+      if (pecasCriadas.length > 0) {
+        await direto.query('DELETE FROM pecas WHERE id = ANY($1)', [pecasCriadas]);
       }
       if (veiculosCriados.length > 0) {
         await direto.query('DELETE FROM veiculos WHERE id = ANY($1)', [veiculosCriados]);
@@ -282,6 +290,45 @@ describe.skipIf(!urlApi || !urlDireta)(
       expect(respondida.status).toBe('EM_EXECUCAO');
       expect(respondida.complementos[0]?.situacao).toBe('APROVADO');
       expect(respondida.orcamento?.itens).toHaveLength(1);
+    });
+
+    it('013 CA05: duas OS disputam a mesma peça sem deixar o saldo negativo', async () => {
+      const r = await direto.query<{ id: string }>(
+        "INSERT INTO pecas (codigo, descricao, preco_centavos, saldo) VALUES ($1, 'Peça de teste', 1000, 2) RETURNING id",
+        [`T${sufixo}`],
+      );
+      const pecaId = r.rows[0]!.id;
+      pecasCriadas.push(pecaId);
+      const servico = criarServicoOs({ repo: ordens, agora: () => new Date() });
+      const atendente = { id: usuarioId, perfil: 'ATENDENTE' as const };
+      const itens = [{ tipo: 'PECA' as const, id: pecaId, quantidade: 2 }];
+
+      async function emExecucao(n: number) {
+        const c = await novoCliente(n);
+        const v = await novoVeiculo(c.id, `T${n}${sufixo.slice(0, 4)}`);
+        const os = await abrirOs(c.id, v.id, 2000);
+        await servico.diagnosticar(os.id, { texto: 'Trocar', itens }, usuarioId, true);
+        await servico.orcar(os.id, { itens, descontoCentavos: 0 }, 'ATENDENTE');
+        await servico.confirmarOrcamento(os.id, atendente);
+        await servico.responderOrcamento(
+          os.id,
+          { resultado: 'APROVADA', canal: 'BALCAO', totalCentavos: 2000 },
+          atendente,
+        );
+        await servico.iniciarExecucao(os.id, usuarioId);
+        return os.id;
+      }
+      const ids = [await emExecucao(20), await emExecucao(21)];
+
+      const resultados = await Promise.allSettled(
+        ids.map((id) => servico.lancarPeca(id, { pecaId, quantidade: 2 }, usuarioId)),
+      );
+
+      expect(resultados.map((x) => x.status).sort()).toEqual(['fulfilled', 'rejected']);
+      const saldo = await direto.query<{ saldo: number }>('SELECT saldo FROM pecas WHERE id = $1', [
+        pecaId,
+      ]);
+      expect(saldo.rows[0]!.saldo).toBe(0);
     });
 
     it('documento e placa são únicos no banco', async () => {

@@ -47,6 +47,24 @@ class OsRepositoryApi implements OsRepository {
             orcamento: _orcamento(c as Map<String, dynamic>),
           ),
       ],
+      pecasAprovadas: [
+        for (final p in mapa['pecasAprovadas'] as List? ?? const [])
+          PecaAprovada(
+            pecaId: p['pecaId'] as String,
+            descricao: p['descricao'] as String,
+            aprovada: p['aprovada'] as int,
+            lancada: p['lancada'] as int,
+          ),
+      ],
+      pecasUsadas: [
+        for (final p in mapa['pecasUsadas'] as List? ?? const [])
+          PecaUsada(
+            id: p['id'] as String,
+            descricao: p['descricao'] as String,
+            quantidade: p['quantidade'] as int,
+            mecanicoNome: p['mecanicoNome'] as String,
+          ),
+      ],
       observacoes: [
         for (final o in mapa['observacoes'] as List? ?? const [])
           Observacao(
@@ -258,4 +276,21 @@ class OsRepositoryApi implements OsRepository {
       corpo: _resposta(resposta),
     ),
   );
+
+  @override
+  Future<OrdemServico> lancarPeca(
+    String osId,
+    String pecaId,
+    int quantidade,
+  ) async => ordem(
+    await _api.chamar(
+      'POST',
+      '/os/$osId/pecas-usadas',
+      corpo: {'pecaId': pecaId, 'quantidade': quantidade},
+    ),
+  );
+
+  @override
+  Future<OrdemServico> estornarPeca(String osId, String pecaUsadaId) async =>
+      ordem(await _api.chamar('DELETE', '/os/$osId/pecas-usadas/$pecaUsadaId'));
 }
