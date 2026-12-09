@@ -14,6 +14,7 @@ import type {
   Solicitacao,
 } from './orcamento.js';
 import { solicitacaoVale } from './orcamento.js';
+import { intervalo } from '../../shared/periodo.js';
 import { transicao } from './transicoes.js';
 import { totalAPagar, type NaoDevolvida, type Pagamento } from './fechamento.js';
 import { criarAvisos } from '../avisos/index.js';
@@ -88,6 +89,20 @@ export type ValidacaoDeAbertura = (situacao: SituacaoDaAbertura) => void;
 export interface FiltrosOs extends Paginacao {
   /** Quando presente, só OS nestes estados. */
   estados?: StatusOs[] | undefined;
+  numero?: number | undefined;
+  cliente?: string | undefined;
+  placa?: string | undefined;
+  /** Dias de abertura (`AAAA-MM-DD`), inclusive. */
+  de?: string | undefined;
+  ate?: string | undefined;
+}
+
+export interface Transicao {
+  de: StatusOs | null;
+  para: StatusOs;
+  usuarioNome: string;
+  motivo: string | null;
+  criadoEm: Date;
 }
 
 export interface SolicitacaoRegistro extends Solicitacao {
@@ -253,6 +268,7 @@ export interface RepositorioOs {
   ): Promise<OsRegistro>;
   buscarPorId(id: string): Promise<OsRegistro | null>;
   listar(filtros: FiltrosOs): Promise<{ itens: OsRegistro[]; total: number }>;
+  historico(osId: string): Promise<Transicao[]>;
 }
 
 const COM_CLIENTE_E_VEICULO = {
@@ -900,7 +916,16 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
     },
 
     async listar(filtros) {
-      const where = filtros.estados ? { status: { in: filtros.estados } } : {};
+      const { estados, numero, cliente: nome, placa, de, ate } = filtros;
+      const where: Prisma.OrdemServicoWhereInput = {
+        ...(estados ? { status: { in: estados } } : {}),
+        ...(numero ? { numero } : {}),
+        ...(nome ? { cliente: { nome: { contains: nome, mode: 'insensitive' } } } : {}),
+        ...(placa
+          ? { veiculo: { placa: { contains: placa.replace(/[^a-z0-9]/gi, '').toUpperCase() } } }
+          : {}),
+        ...(de || ate ? { abertaEm: intervalo(de, ate) } : {}),
+      };
       const [itens, total] = await cliente().$transaction([
         cliente().ordemServico.findMany({
           where,
@@ -912,6 +937,21 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
         cliente().ordemServico.count({ where }),
       ]);
       return { itens: itens.map(paraRegistro), total };
+    },
+
+    async historico(osId) {
+      const linhas = await cliente().historicoTransicao.findMany({
+        where: { osId },
+        include: { usuario: { select: { nome: true } } },
+        orderBy: { criadoEm: 'asc' },
+      });
+      return linhas.map(({ de, para, motivo, criadoEm, usuario }) => ({
+        de,
+        para,
+        motivo,
+        criadoEm,
+        usuarioNome: usuario.nome,
+      }));
     },
   };
 }

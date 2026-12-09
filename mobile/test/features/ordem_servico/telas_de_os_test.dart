@@ -570,4 +570,25 @@ void main() {
     expect(os.cancelamentos.single.$1, 'Desistiu');
     expect(os.cancelamentos.single.$2, {'u1': 'Instalada'});
   });
+
+  testWidgets('016 CA01 e CA03: busca por número e avisa quando não acha', (
+    tester,
+  ) async {
+    final os = await abrirOsEm(tester, usuarioAtendente, ordem('o1'));
+    expect(find.text('Histórico'), findsOneWidget);
+    expect(find.textContaining('Ana de teste'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Voltar para as OS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buscar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Número da OS'),
+      '999',
+    );
+    await tocarBotao<FilledButton>(tester, 'Aplicar filtros');
+
+    expect(os.filtros.last.numero, 999);
+    expect(find.text('Nenhuma OS encontrada.'), findsOneWidget);
+  });
 }

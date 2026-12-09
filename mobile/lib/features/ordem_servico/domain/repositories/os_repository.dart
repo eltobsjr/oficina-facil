@@ -1,4 +1,5 @@
 import '../entities/orcamento.dart';
+import '../entities/consulta.dart';
 import '../entities/ordem_servico.dart';
 import '../entities/pagamento.dart';
 import '../entities/resposta_do_cliente.dart';
@@ -6,7 +7,12 @@ import '../entities/resposta_do_cliente.dart';
 /// Ordens de serviço. Erros da API sobem como `ApiException`; veículo com OS em andamento sobe
 /// como `OsAtivaException`.
 abstract interface class OsRepository {
-  Future<PaginaDeOs> listar({required int pagina});
+  Future<PaginaDeOs> listar({
+    required int pagina,
+    FiltroDeOs filtro = const FiltroDeOs(),
+  });
+
+  Future<List<Transicao>> historico(String osId);
 
   Future<OrdemServico> detalhar(String id);
 

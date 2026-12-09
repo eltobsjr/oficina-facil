@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F8
 uc: "UC19"
 us: "US20"
@@ -56,10 +56,10 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | O total soma os pagamentos de OS `ENTREGUE` no período, pela data de entrega; a agregação roda no servidor ⚠️ | 🔲 Pendente |
-| CA02 | Mostra quantidade de OS e ticket médio ⚠️ | 🔲 Pendente |
-| CA03 | Período sem OS entregues mostra total zero ⚠️ | 🔲 Pendente |
-| CA04 | Detalha por forma de pagamento, mecânico responsável e serviço (valor antes do desconto) e lista as OS do total | 🔲 Pendente |
+| CA01 | O total soma os pagamentos de OS `ENTREGUE` no período, pela data de entrega; a agregação roda no servidor ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | Mostra quantidade de OS e ticket médio ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | Período sem OS entregues mostra total zero ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Detalha por forma de pagamento, mecânico responsável e serviço (valor antes do desconto) e lista as OS do total | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

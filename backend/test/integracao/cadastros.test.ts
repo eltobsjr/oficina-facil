@@ -13,6 +13,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { criarRepositorioPrisma as criarRepoClientes } from '../../src/modules/clientes/repository.js';
+import { criarRepositorioPrisma as criarRepoFaturamento } from '../../src/modules/faturamento/repository.js';
 import { criarRepositorioPrisma as criarRepoOs } from '../../src/modules/os/repository.js';
 import { criarServicoOs } from '../../src/modules/os/service.js';
 import { criarRepositorioPrisma as criarRepoVeiculos } from '../../src/modules/veiculos/repository.js';
@@ -354,6 +355,20 @@ describe.skipIf(!urlApi || !urlDireta)(
         [vencedora],
       );
       expect(datas.rows[0]!.ok).toBe(true);
+
+      // 016 e 019 no banco: filtros, histórico e faturamento do dia.
+      const achada = await servico.listar(
+        { pagina: 1, limite: 10, numero: entregue.numero, cliente: 'cliente de teste' },
+        'ATENDENTE',
+      );
+      expect(achada.itens.map((o) => o.id)).toEqual([vencedora]);
+      const { itens: passos } = await servico.historico(vencedora, 'GERENTE');
+      expect(passos.at(-1)?.para).toBe('ENTREGUE');
+      const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format();
+      const entregues = await criarRepoFaturamento(() => prisma).entregues(hoje, hoje);
+      expect(entregues.find((o) => o.id === vencedora)?.pagamentos).toEqual([
+        { forma: 'PIX', valorCentavos: 2000 },
+      ]);
     });
 
     it('documento e placa são únicos no banco', async () => {

@@ -727,3 +727,19 @@ describe('concluir, entregar e cancelar (014, 015, 017)', () => {
     expect(ordens.saldos.get(pecaId)).toBe(saldo);
   });
 });
+
+describe('consulta de OS (016)', () => {
+  it('CA01 e CA02: filtra por número, e o estado não alarga a fila do mecânico', async () => {
+    const { corpo } = await abrir();
+    const lista = async (quem: string, query: string) =>
+      (await chamar(quem, 'GET', `/os?${query}`)).corpo as unknown as { total: number };
+    expect((await lista('atendente', 'numero=999999')).total).toBe(0);
+    expect((await lista('atendente', 'estado=ABERTA')).total).toBeGreaterThan(0);
+    expect((await lista('mecanico', 'estado=ENTREGUE')).total).toBe(0);
+    expect((await chamar('atendente', 'GET', '/os?de=ontem')).status).toBe(422);
+
+    const historico = await chamar('gerente', 'GET', `/os/${corpo.id}/historico`);
+    expect(historico.status).toBe(200);
+    expect((await chamar('almoxarife', 'GET', `/os/${corpo.id}/historico`)).status).toBe(403);
+  });
+});

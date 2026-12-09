@@ -20,6 +20,7 @@ import '../../domain/entities/status_ordem_servico.dart';
 import '../providers/os_providers.dart';
 import '../widgets/cancelar_dialog.dart';
 import '../widgets/forma_rotulo.dart';
+import '../widgets/historico_da_os.dart';
 import '../widgets/situacao_do_complemento_rotulo.dart';
 import '../widgets/status_rotulo.dart';
 
@@ -179,6 +180,7 @@ class OsDetalhePage extends ConsumerWidget {
                             onPressed: () => _cancelar(context, ref, os),
                             child: const Text('Cancelar OS'),
                           ),
+                        HistoricoDaOs(osId: os.id),
                       ],
                     ),
                   ),
@@ -234,6 +236,7 @@ Future<void> _cancelar(
     mensagem = mensagemDeErro(erro);
   }
   container.invalidate(osDetalheProvider(os.id));
+  container.invalidate(osHistoricoProvider(os.id));
   container.invalidate(osListaProvider);
   avisos.showSnackBar(SnackBar(content: Text(mensagem)));
 }

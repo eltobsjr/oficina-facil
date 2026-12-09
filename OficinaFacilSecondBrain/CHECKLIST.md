@@ -339,35 +339,35 @@ _Visão gerencial_
 
 ### [[016 - Consultar OS]] (UC16)
 
-- [ ] **016 — Consultar OS**
-  - [ ] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
-  - [ ] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
-  - [ ] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
-  - [ ] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
-  - [ ] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
-  - [ ] App: telas: telas do Mapa de telas e providers Riverpod
-  - [ ] Testes do app: domínio e widget cobrindo os CAs
-  - [ ] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
-  - [ ] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
+- [x] **016 — Consultar OS**
+  - [x] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
+  - [x] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
+  - [x] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
+  - [x] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
+  - [x] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
+  - [x] App: telas: telas do Mapa de telas e providers Riverpod
+  - [x] Testes do app: domínio e widget cobrindo os CAs
+  - [x] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
+  - [x] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
 
 ### [[019 - Ver faturamento]] (UC19)
 
-- [ ] **019 — Ver faturamento**
-  - [ ] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
-  - [ ] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
-  - [ ] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
-  - [ ] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
-  - [ ] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
-  - [ ] App: telas: telas do Mapa de telas e providers Riverpod
-  - [ ] Testes do app: domínio e widget cobrindo os CAs
-  - [ ] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
-  - [ ] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
+- [x] **019 — Ver faturamento**
+  - [x] Modelo: tabelas e migration Prisma, RLS, gatilhos e índices extras dentro da migration (`--create-only`), conforme [[Modelo de dados]]
+  - [x] API: rota (Zod + perfil), serviço (regra de negócio, transação) e repositório no módulo do backend
+  - [x] Testes da API: Vitest: regras e exceções de cada CA, e permissão por perfil
+  - [x] Contrato: OpenAPI regenerado (`npm run openapi:gerar`) e conferido no Swagger
+  - [x] App: domínio e dados: entidades, contrato do repositório e implementação com `dio`
+  - [x] App: telas: telas do Mapa de telas e providers Riverpod
+  - [x] Testes do app: domínio e widget cobrindo os CAs
+  - [x] Verificação: backend: lint, format, typecheck, test, smoke; app: format, analyze, test, build apk
+  - [x] Documentação: CAs em ✅, devtrack e, se algo mudou, notas do vault e PDFs de `entregas/`
 
 ## F9 — Acabamento e entrega final
 
 _Android, integração, documentos e release_
 
-- [ ] **Fase F9 concluída**
+- [x] **Fase F9 concluída**
 
 ### [[020 - Acabamento e entrega final]]
 

@@ -1724,6 +1724,50 @@
           "motivo"
         ]
       },
+      "HistoricoDaOs": {
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "de": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "para": {
+                  "type": "string"
+                },
+                "usuarioNome": {
+                  "type": "string"
+                },
+                "motivo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "criadoEm": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "de",
+                "para",
+                "usuarioNome",
+                "motivo",
+                "criadoEm"
+              ]
+            }
+          }
+        },
+        "required": [
+          "itens"
+        ]
+      },
       "ListaServicos": {
         "type": "object",
         "properties": {
@@ -4095,6 +4139,74 @@
             "required": false,
             "name": "limite",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2000000000
+            },
+            "required": false,
+            "name": "numero",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "cliente",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "required": false,
+            "name": "placa",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ABERTA",
+                "DIAGNOSTICADA",
+                "AGUARDANDO_APROVACAO",
+                "APROVADA",
+                "EM_EXECUCAO",
+                "CONCLUIDA",
+                "ENTREGUE",
+                "CANCELADA"
+              ]
+            },
+            "required": false,
+            "name": "estado",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-09"
+            },
+            "required": false,
+            "name": "de",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-12-09"
+            },
+            "required": false,
+            "name": "ate",
+            "in": "query"
           }
         ],
         "responses": {
@@ -6143,6 +6255,76 @@
           },
           "422": {
             "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/historico": {
+      "get": {
+        "summary": "Transições de estado da OS",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Histórico",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoDaOs"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Não encontrado",
             "content": {
               "application/json": {
                 "schema": {

@@ -16,8 +16,8 @@ Um arquivo por decisão. O número da decisão é o número do arquivo (D1 = 001
 | 005 | [[005 - Recorte de entrega]] | aberta |
 | 006 | [[006 - Backend em Node e TypeScript]] | aceita |
 | 007 | [[007 - Autorização de desconto assíncrona pelo gerente]] | proposta |
-| 008 | [[008 - Estoque no cancelamento da OS]] | proposta |
-| 009 | [[009 - Regras de pagamento]] | proposta |
+| 008 | [[008 - Estoque no cancelamento da OS]] | aceita |
+| 009 | [[009 - Regras de pagamento]] | aceita |
 | 010 | [[010 - Avisos dentro do app]] | proposta |
 | 011 | [[011 - Diagramas em Mermaid e UML formal]] | aberta |
 | 012 | [[012 - Estrutura do repositório]] | aceita |

@@ -1,3 +1,4 @@
+import 'package:oficina_facil/features/ordem_servico/domain/entities/consulta.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/execucao.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/pagamento.dart';
@@ -60,11 +61,30 @@ class OsFalso implements OsRepository {
   final concluidas = <String>[];
   final entregas = <List<Pagamento>>[];
   final cancelamentos = <(String, Map<String, String>)>[];
+  final filtros = <FiltroDeOs>[];
   Object? falharNaProxima;
 
   @override
-  Future<PaginaDeOs> listar({required int pagina}) async =>
-      PaginaDeOs(itens: ordens, total: ordens.length, pagina: pagina);
+  Future<PaginaDeOs> listar({
+    required int pagina,
+    FiltroDeOs filtro = const FiltroDeOs(),
+  }) async {
+    filtros.add(filtro);
+    final achadas = [
+      for (final o in ordens)
+        if (filtro.numero == null || o.numero == filtro.numero) o,
+    ];
+    return PaginaDeOs(itens: achadas, total: achadas.length, pagina: pagina);
+  }
+
+  @override
+  Future<List<Transicao>> historico(String osId) async => [
+    Transicao(
+      para: StatusOrdemServico.aberta,
+      usuarioNome: 'Ana de teste',
+      quando: DateTime(2026, 12, 9, 9, 30),
+    ),
+  ];
 
   @override
   Future<OrdemServico> detalhar(String id) async =>

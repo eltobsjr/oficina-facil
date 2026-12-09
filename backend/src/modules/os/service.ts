@@ -19,6 +19,7 @@ import {
   type ItemPedido,
 } from './orcamento.js';
 import type {
+  FiltrosOs,
   OsRegistro,
   RepositorioOs,
   RespostaDoCliente,
@@ -412,10 +413,21 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
       return paraDetalhe(os, usuario.perfil);
     },
 
-    async listar(paginacao: Paginacao, perfil: Papel) {
-      const estados = perfil === 'MECANICO' ? FILA_DO_MECANICO : undefined;
-      const { itens, total } = await repo.listar({ ...paginacao, estados });
-      return paginaDe(itens.map(paraResumo), total, paginacao);
+    async listar(consulta: FiltrosOs & { estado?: StatusOs | undefined }, perfil: Papel) {
+      const { estado, ...filtros } = consulta;
+      const fila = perfil === 'MECANICO' ? FILA_DO_MECANICO : undefined;
+      // O estado pedido nunca alarga a fila do mecânico.
+      const estados = estado ? (fila ?? [estado]).filter((e) => e === estado) : fila;
+      const { itens, total } = await repo.listar({ ...filtros, estados });
+      return paginaDe(itens.map(paraResumo), total, filtros);
+    },
+
+    async historico(id: string, perfil: Papel) {
+      const os = await repo.buscarPorId(id);
+      const foraDaFila = perfil === 'MECANICO' && os && !FILA_DO_MECANICO.includes(os.status);
+      if (!os || foraDaFila) throw new NaoEncontrado('Ordem de serviço');
+      const linhas = await repo.historico(id);
+      return { itens: linhas.map((t) => ({ ...t, criadoEm: t.criadoEm.toISOString() })) };
     },
 
     async detalhar(id: string, perfil: Papel) {

@@ -19,6 +19,7 @@ abstract final class AppRoutes {
   static const ordens = '/os';
   static const osNova = '/os/nova';
   static const descontos = '/descontos';
+  static const faturamento = '/faturamento';
   static const notificacoes = '/notificacoes';
 
   /// Marca de que o cadastro foi aberto a partir da abertura de OS e deve voltar para ela.

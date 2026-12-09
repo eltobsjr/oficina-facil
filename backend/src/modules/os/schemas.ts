@@ -1,3 +1,4 @@
+import { DiaSchema } from '../../shared/periodo.js';
 import { PaginacaoQuerySchema, paginaSchema } from '../../shared/paginacao.js';
 import { IdParamSchema, UuidSchema, z } from '../../shared/openapi/zod.js';
 
@@ -121,7 +122,25 @@ export const OsSchema = z
 
 export const ListaOsSchema = paginaSchema(OsResumoSchema, 'ListaOrdensServico');
 
-export const ListaOsQuerySchema = PaginacaoQuerySchema;
+export const ListaOsQuerySchema = PaginacaoQuerySchema.extend({
+  numero: z.coerce.number().int().positive().max(2_000_000_000).optional(),
+  cliente: z.string().trim().min(1).max(100).optional(),
+  placa: z.string().trim().min(1).max(8).optional(),
+  estado: z
+    .enum([
+      'ABERTA',
+      'DIAGNOSTICADA',
+      'AGUARDANDO_APROVACAO',
+      'APROVADA',
+      'EM_EXECUCAO',
+      'CONCLUIDA',
+      'ENTREGUE',
+      'CANCELADA',
+    ])
+    .optional(),
+  de: DiaSchema.optional(),
+  ate: DiaSchema.optional(),
+});
 
 export const AbrirOsSchema = z
   .object({
@@ -235,3 +254,17 @@ export const CancelarSchema = z
       .default([]),
   })
   .openapi('Cancelar');
+
+export const HistoricoSchema = z
+  .object({
+    itens: z.array(
+      z.object({
+        de: z.string().nullable(),
+        para: z.string(),
+        usuarioNome: z.string(),
+        motivo: z.string().nullable(),
+        criadoEm: z.string(),
+      }),
+    ),
+  })
+  .openapi('HistoricoDaOs');

@@ -9,6 +9,7 @@ import '../../features/avisos/presentation/pages/notificacoes_page.dart';
 import '../../features/clientes/presentation/pages/cliente_form_page.dart';
 import '../../features/clientes/presentation/pages/clientes_page.dart';
 import '../../features/descontos/presentation/pages/descontos_page.dart';
+import '../../features/faturamento/presentation/pages/faturamento_page.dart';
 import '../../features/inicio/presentation/pages/inicio_page.dart';
 import '../../features/ordem_servico/presentation/pages/abrir_os_page.dart';
 import '../../features/ordem_servico/presentation/pages/aprovacao_page.dart';
@@ -109,6 +110,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.descontos,
             builder: (context, state) => const DescontosPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.faturamento,
+            builder: (context, state) => const FaturamentoPage(),
           ),
           GoRoute(
             path: AppRoutes.notificacoes,

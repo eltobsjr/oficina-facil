@@ -834,9 +834,22 @@ export class OsEmMemoria implements RepositorioOs {
     return this.dados.get(id) ?? null;
   }
 
+  async historico(osId: string) {
+    return this.transicoes
+      .filter((t) => t.osId === osId)
+      .map((t) => ({
+        de: null,
+        para: t.para as OsRegistro['status'],
+        usuarioNome: 'Usuário de teste',
+        motivo: null,
+        criadoEm: new Date('2026-12-09T12:00:00Z'),
+      }));
+  }
+
   async listar(f: FiltrosOs) {
     const filtradas = [...this.dados.values()]
       .filter((o) => (f.estados ? f.estados.includes(o.status) : true))
+      .filter((o) => (f.numero ? o.numero === f.numero : true))
       .sort((a, b) => b.numero - a.numero);
     const inicio = (f.pagina - 1) * f.limite;
     return { itens: filtradas.slice(inicio, inicio + f.limite), total: filtradas.length };

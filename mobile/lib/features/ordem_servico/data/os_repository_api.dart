@@ -2,6 +2,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/entities/execucao.dart';
 import '../domain/entities/orcamento.dart';
+import '../domain/entities/consulta.dart';
 import '../domain/entities/ordem_servico.dart';
 import '../domain/entities/pagamento.dart';
 import '../domain/entities/resposta_do_cliente.dart';
@@ -122,12 +123,23 @@ class OsRepositoryApi implements OsRepository {
   ];
 
   @override
-  Future<PaginaDeOs> listar({required int pagina}) async {
+  Future<PaginaDeOs> listar({
+    required int pagina,
+    FiltroDeOs filtro = const FiltroDeOs(),
+  }) async {
     final corpo =
         await _api.chamar(
               'GET',
               '/os',
-              query: {'pagina': pagina, 'limite': tamanhoDaPagina},
+              query: {
+                'pagina': pagina,
+                'limite': tamanhoDaPagina,
+                'numero': ?filtro.numero,
+                if (filtro.cliente.isNotEmpty) 'cliente': filtro.cliente,
+                if (filtro.placa.isNotEmpty) 'placa': filtro.placa,
+                'estado': ?filtro.status?.toApi(),
+                ...?filtro.periodo?.paraConsulta(),
+              },
             )
             as Map<String, dynamic>;
     return PaginaDeOs(
@@ -343,4 +355,19 @@ class OsRepositoryApi implements OsRepository {
       },
     ),
   );
+
+  @override
+  Future<List<Transicao>> historico(String osId) async {
+    final corpo =
+        await _api.chamar('GET', '/os/$osId/historico') as Map<String, dynamic>;
+    return [
+      for (final t in corpo['itens'] as List)
+        Transicao(
+          para: StatusOrdemServico.fromApi(t['para'] as String),
+          usuarioNome: t['usuarioNome'] as String,
+          quando: DateTime.parse(t['criadoEm'] as String),
+          motivo: t['motivo'] as String?,
+        ),
+    ];
+  }
 }

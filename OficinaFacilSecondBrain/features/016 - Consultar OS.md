@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F8
 uc: "UC16"
 us: "US17, US23"
@@ -58,12 +58,12 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Filtrar por número, cliente, placa, estado e período (pela data de abertura) | 🔲 Pendente |
-| CA02 | Mecânico vê só a fila da sua etapa (`ABERTA`, `APROVADA`, `EM_EXECUCAO`) | 🔲 Pendente |
-| CA03 | Sem resultado, mostra que nada foi encontrado | 🔲 Pendente |
-| CA04 | Abrir a OS mostra dados, estado atual, orçamento e peças | 🔲 Pendente |
-| CA05 | Histórico de transições com estado, usuário e data/hora (US23) ⚠️ | 🔲 Pendente |
-| CA06 | A consulta não altera dados | 🔲 Pendente |
+| CA01 | Filtrar por número, cliente, placa, estado e período (pela data de abertura) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | Mecânico vê só a fila da sua etapa (`ABERTA`, `APROVADA`, `EM_EXECUCAO`) | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | Sem resultado, mostra que nada foi encontrado | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Abrir a OS mostra dados, estado atual, orçamento e peças | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | Histórico de transições com estado, usuário e data/hora (US23) ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | A consulta não altera dados | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 

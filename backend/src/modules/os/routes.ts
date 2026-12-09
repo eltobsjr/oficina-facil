@@ -8,6 +8,7 @@ import {
   AbrirOsSchema,
   CancelarSchema,
   EntregarSchema,
+  HistoricoSchema,
   LancarPecaSchema,
   PecaUsadaParamSchema,
   ComplementoParamSchema,
@@ -522,5 +523,23 @@ registrarRota(osRouter, {
   },
   handler: async ({ params, body, res }) => ({
     corpo: await servico().cancelar(params.id, body, usuarioDe(res)),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'get',
+  caminho: '/os/:id/historico',
+  resumo: 'Transições de estado da OS',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: quemConsulta,
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Histórico', schema: HistoricoSchema },
+    404: { descricao: 'Não encontrado', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().historico(params.id, usuarioDe(res).perfil),
   }),
 });
