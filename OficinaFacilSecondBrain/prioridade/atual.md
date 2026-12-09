@@ -7,7 +7,11 @@ data: 2026-10-30
 
 Editada à mão a cada sessão. Estado em [[CHECKLIST]]. Resumo do que já foi feito e como retomar: [[2026-10-30 - ZZ Resumo do dia e como retomar]].
 
-## Atualização de 2026-12-08 (leia primeiro)
+## Atualização de 2026-12-08, até a S10 (leia primeiro)
+
+Veja [[2026-12-08 - F5 e F6 até a S10]]. **010, 011 e 012 concluídas.** **Próximo:** [[013 - Registrar peças utilizadas]]. Na 014, a OS não conclui com complemento pendente; na 015, o total soma os complementos aprovados. Confirmar as decisões 008 e 009 antes da S12.
+
+## Atualização de 2026-12-08
 
 Veja [[2026-12-08 - F5 abrir OS]]. **007, 008 e 009 concluídas** e provadas no app web. **Próximo:** [[010 - Autorizar desconto]]. Antes dela, confirmar a decisão [[007 - Autorização de desconto assíncrona pelo gerente]] (proposta).
 

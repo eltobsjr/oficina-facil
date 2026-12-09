@@ -1,16 +1,16 @@
 ---
 tipo: estado
 atualizado: 2026-12-08
-ultimo-devtrack: "2026-12-08 - F5 abrir OS"
+ultimo-devtrack: "2026-12-08 - F5 e F6 até a S10"
 ---
 
 # Estado — OficinaFácil
 
 ## Agora
-F1 a F4 concluídas. Na F5, [[007 - Abrir OS]], [[008 - Registrar diagnóstico]] e [[009 - Montar orçamento]] estão prontas, commitadas e provadas no app web.
+F1 a F5 concluídas; da F6, [[011 - Registrar aprovação do cliente]] e [[012 - Executar serviço]] prontas. Commits locais.
 
 ## Próximo passo
-[[010 - Autorizar desconto]], que fecha a F5 (precisa de migration do aviso `DESCONTO_DECIDIDO` e usa Realtime).
+S11: [[013 - Registrar peças utilizadas]], com baixa no estoque.
 
 ## Bloqueios e dependências
 - Usuário: rotacionar a senha do banco e a chave `service_role`.

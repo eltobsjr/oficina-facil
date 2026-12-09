@@ -78,13 +78,13 @@ O que o sistema resolve:
 
 **Em construção:** vai funcionar em **web e Android**, com dados compartilhados entre os aparelhos (o atendente no
 navegador verá o que o mecânico atualizou no celular). Já estão prontos o login com menu por perfil, a gestão de
-usuários, clientes, veículos, serviços, peças com entrada de estoque e a abertura de OS, e a API está publicada para
-demonstração; o restante do ciclo da OS vem nas próximas fases.
+usuários, clientes, veículos, serviços, peças com entrada de estoque e a OS da abertura à execução, e a API está publicada
+para demonstração (ainda sem a OS); o restante do ciclo vem nas próximas fases.
 
 ## 2. Estado atual
 
 A análise e o planejamento estão prontos, e as fases **F1 a F4** (fundação, acesso, clientes e veículos,
-catálogos e estoque) **estão concluídas**. Na **F5**, abertura, diagnóstico e orçamento estão prontos e a autorização de desconto é a próxima. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
+catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, e da F6 estão prontas a aprovação do cliente e a execução com orçamento complementar. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
 
 | Área | Situação |
 |---|---|
