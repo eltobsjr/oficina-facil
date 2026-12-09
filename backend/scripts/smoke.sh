@@ -25,6 +25,7 @@ done
 verifica "POST /api/v1/pecas/:id/entradas sem token -> 401" 401 "$(status -X POST -H 'Content-Type: application/json' -d '{}' "$API/api/v1/pecas/2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90/entradas")"
 verifica "OpenAPI documenta serviços e entrada no estoque" 2 "$(curl -s --max-time 15 "$API/openapi.json" | grep -o -E '"/servicos"|"/pecas/\{id\}/entradas"' | sort -u | wc -l)"
 verifica "OpenAPI documenta a OS" 1 "$(curl -s --max-time 15 "$API/openapi.json" | grep -o '"/os/{id}"' | sort -u | wc -l)"
+verifica "OpenAPI documenta diagnóstico e orçamento" 2 "$(curl -s --max-time 15 "$API/openapi.json" | grep -o -E '"/os/\{id\}/diagnostico"|"/os/\{id\}/orcamento"' | sort -u | wc -l)"
 verifica "rota inexistente -> 404" 404 "$(status "$API/api/v1/nao-existe")"
 verifica "erro em JSON com código" 1 "$(curl -s --max-time 15 "$API/api/v1/nao-existe" | grep -c '"codigo":"nao_encontrado"')"
 

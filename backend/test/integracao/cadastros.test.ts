@@ -94,6 +94,11 @@ describe.skipIf(!urlApi || !urlDireta)(
 
     afterAll(async () => {
       if (osCriadas.length > 0) {
+        await direto.query(
+          'DELETE FROM itens_orcamento WHERE orcamento_id IN (SELECT id FROM orcamentos WHERE os_id = ANY($1))',
+          [osCriadas],
+        );
+        await direto.query('DELETE FROM orcamentos WHERE os_id = ANY($1)', [osCriadas]);
         await direto.query('DELETE FROM diagnosticos WHERE os_id = ANY($1)', [osCriadas]);
         // O histórico é só de inserção (gatilho); só esta sessão de limpeza o ignora.
         await direto.query('SET session_replication_role = replica');
@@ -176,6 +181,38 @@ describe.skipIf(!urlApi || !urlDireta)(
       );
       expect(historico.rowCount).toBe(1);
     });
+
+    it('grava o orçamento, mantém um só conjunto de itens e confirma', async () => {
+      const c = await clientes.criar({
+        nome: 'Cliente do orçamento',
+        documento: `11${sufixo}0`,
+        telefone: '1100000000',
+        email: null,
+        endereco: null,
+      });
+      clientesCriados.push(c.id);
+      const v = await novoVeiculo(c.id, `SSS${sufixo.slice(0, 4)}`);
+      const os = await abrirOs(c.id, v.id, 2000);
+      const servico = criarServicoOs({ repo: ordens, agora: () => new Date() });
+      await servico.diagnosticar(os.id, 'Revisar', usuarioId, true);
+
+      const catalogo = await direto.query<{ id: string }>(
+        'SELECT id FROM servicos WHERE ativo LIMIT 1',
+      );
+      const dados = {
+        itens: [{ tipo: 'SERVICO' as const, id: catalogo.rows[0]!.id, quantidade: 2 }],
+        descontoCentavos: 0,
+      };
+      await servico.orcar(os.id, dados, 'ATENDENTE');
+      const salvo = await servico.orcar(os.id, dados, 'ATENDENTE');
+      expect(salvo.orcamento?.itens).toHaveLength(1);
+
+      const confirmado = await servico.confirmarOrcamento(os.id, {
+        id: usuarioId,
+        perfil: 'ATENDENTE',
+      });
+      expect(confirmado.status).toBe('AGUARDANDO_APROVACAO');
+    }, 30_000);
 
     it('documento e placa são únicos no banco', async () => {
       const c = await novoCliente(1);

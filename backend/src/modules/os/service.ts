@@ -8,6 +8,7 @@
 import type { Papel, StatusOs } from '../../shared/db/prisma.js';
 import { NaoEncontrado, RegraDeNegocio } from '../../shared/errors/app-error.js';
 import { paginaDe, type Paginacao } from '../../shared/paginacao.js';
+import { montarOrcamento, validarConfirmacao, type ItemPedido } from './orcamento.js';
 import type { OsRegistro, RepositorioOs, ValidacaoDeAbertura } from './repository.js';
 import { exigirTransicao } from './transicoes.js';
 
@@ -33,6 +34,7 @@ function paraDetalhe(os: OsRegistro, perfil: Papel) {
       os.diagnostico && (os.diagnostico.finalizado || perfil === 'MECANICO')
         ? os.diagnostico
         : null,
+    orcamento: os.orcamento ?? null,
     quilometragemEntrada: os.quilometragemEntrada,
     cliente:
       perfil === 'MECANICO' ? { id: os.cliente.id, nome: os.cliente.nome } : { ...os.cliente },
@@ -78,8 +80,39 @@ export function criarServicoOs({ repo, agora }: DependenciasOs) {
     return paraDetalhe(os, 'MECANICO');
   }
 
+  /** O orçamento só se monta e se confirma com a OS `DIAGNOSTICADA`. */
+  function exigirDiagnosticada(estado: StatusOs | null) {
+    if (!estado) throw new NaoEncontrado('Ordem de serviço');
+    exigirTransicao(estado, 'AGUARDANDO_APROVACAO');
+  }
+
   return {
     diagnosticar,
+
+    async orcar(
+      osId: string,
+      dados: { itens: ItemPedido[]; descontoCentavos: number },
+      perfil: Papel,
+    ) {
+      const os = await repo.orcar(osId, dados.itens, ({ estado, anteriores, catalogo }) => {
+        exigirDiagnosticada(estado);
+        return montarOrcamento(dados.itens, dados.descontoCentavos, anteriores, catalogo);
+      });
+      return paraDetalhe(os, perfil);
+    },
+
+    async confirmarOrcamento(osId: string, usuario: { id: string; perfil: Papel }) {
+      const os = await repo.confirmarOrcamento(
+        osId,
+        usuario.id,
+        agora(),
+        ({ estado, orcamento, autorizacoes }) => {
+          exigirDiagnosticada(estado);
+          validarConfirmacao(orcamento, autorizacoes);
+        },
+      );
+      return paraDetalhe(os, usuario.perfil);
+    },
 
     async abrir(
       dados: {

@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../domain/entities/orcamento.dart';
 import '../domain/entities/ordem_servico.dart';
 import '../domain/entities/status_ordem_servico.dart';
 import '../domain/repositories/os_repository.dart';
@@ -16,6 +17,7 @@ class OsRepositoryApi implements OsRepository {
     final cliente = mapa['cliente'] as Map<String, dynamic>;
     final veiculo = mapa['veiculo'] as Map<String, dynamic>;
     final diagnostico = mapa['diagnostico'] as Map<String, dynamic>?;
+    final orcamento = mapa['orcamento'] as Map<String, dynamic>?;
     return OrdemServico(
       id: mapa['id'] as String,
       numero: mapa['numero'] as int,
@@ -31,8 +33,23 @@ class OsRepositoryApi implements OsRepository {
       diagnostico: diagnostico?['texto'] as String?,
       diagnosticoFinalizado: diagnostico?['finalizado'] as bool? ?? false,
       quilometragemEntrada: mapa['quilometragemEntrada'] as int?,
+      orcamento: orcamento == null ? null : _orcamento(orcamento),
     );
   }
+
+  static Orcamento _orcamento(Map<String, dynamic> mapa) => Orcamento(
+    descontoCentavos: mapa['descontoCentavos'] as int,
+    itens: [
+      for (final item in mapa['itens'] as List)
+        ItemDoOrcamento(
+          tipo: TipoDeItem.fromApi(item['tipo'] as String),
+          id: item['id'] as String,
+          descricao: item['descricao'] as String,
+          quantidade: item['quantidade'] as int,
+          valorUnitarioCentavos: item['valorUnitarioCentavos'] as int,
+        ),
+    ],
+  );
 
   @override
   Future<PaginaDeOs> listar({required int pagina}) async {
@@ -96,4 +113,23 @@ class OsRepositoryApi implements OsRepository {
       corpo: {'texto': texto},
     ),
   );
+
+  @override
+  Future<OrdemServico> orcar(String osId, Orcamento orcamento) async => ordem(
+    await _api.chamar(
+      'PUT',
+      '/os/$osId/orcamento',
+      corpo: {
+        'descontoCentavos': orcamento.descontoCentavos,
+        'itens': [
+          for (final i in orcamento.itens)
+            {'tipo': i.tipo.toApi(), 'id': i.id, 'quantidade': i.quantidade},
+        ],
+      },
+    ),
+  );
+
+  @override
+  Future<OrdemServico> confirmarOrcamento(String osId) async =>
+      ordem(await _api.chamar('POST', '/os/$osId/orcamento/confirmar'));
 }

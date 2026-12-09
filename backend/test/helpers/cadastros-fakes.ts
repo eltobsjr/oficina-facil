@@ -42,8 +42,16 @@ import type {
   ValidacaoDeEstado,
   OsRegistro,
   RepositorioOs,
+  SituacaoDaConfirmacao,
+  SituacaoDoOrcamento,
   ValidacaoDeAbertura,
 } from '../../src/modules/os/repository.js';
+import type {
+  Autorizacao,
+  ItemDoCatalogo,
+  ItemPedido,
+  Orcamento,
+} from '../../src/modules/os/orcamento.js';
 import { Prisma } from '../../src/shared/db/prisma.js';
 
 export function cliente(parcial: Partial<ClienteRegistro> = {}): ClienteRegistro {
@@ -388,6 +396,8 @@ export class PecasEmMemoria implements RepositorioPecas {
 export class OsEmMemoria implements RepositorioOs {
   readonly dados = new Map<string, OsRegistro>();
   readonly transicoes: { osId: string; para: string; usuarioId: string }[] = [];
+  catalogo: ItemDoCatalogo[] = [];
+  autorizacoes: Autorizacao[] = [];
 
   constructor(
     private readonly clientes: ClientesEmMemoria,
@@ -439,6 +449,36 @@ export class OsEmMemoria implements RepositorioOs {
     if (g.finalizar) {
       this.transicoes.push({ osId: nova.id, para: 'DIAGNOSTICADA', usuarioId: g.mecanicoId });
     }
+    return nova;
+  }
+
+  async orcar(osId: string, _pedidos: ItemPedido[], montar: (s: SituacaoDoOrcamento) => Orcamento) {
+    const atual = this.dados.get(osId);
+    const orcamento = montar({
+      estado: atual?.status ?? null,
+      anteriores: atual?.orcamento?.itens ?? [],
+      catalogo: this.catalogo,
+    });
+    const nova = { ...atual!, orcamento };
+    this.dados.set(osId, nova);
+    return nova;
+  }
+
+  async confirmarOrcamento(
+    osId: string,
+    usuarioId: string,
+    _agora: Date,
+    validar: (s: SituacaoDaConfirmacao) => void,
+  ) {
+    const atual = this.dados.get(osId);
+    validar({
+      estado: atual?.status ?? null,
+      orcamento: atual?.orcamento ?? null,
+      autorizacoes: this.autorizacoes,
+    });
+    const nova: OsRegistro = { ...atual!, status: 'AGUARDANDO_APROVACAO' };
+    this.dados.set(osId, nova);
+    this.transicoes.push({ osId, para: nova.status, usuarioId });
     return nova;
   }
 

@@ -19,6 +19,21 @@ const VeiculoDaOsSchema = z.object({
   modelo: z.string(),
 });
 
+const ItemSchema = z.object({
+  tipo: z.enum(['SERVICO', 'PECA']),
+  id: UuidSchema.openapi({ description: 'Id do serviço ou da peça' }),
+  quantidade: z.number().int().positive().max(9999),
+});
+
+const OrcamentoSchema = z.object({
+  itens: z.array(
+    ItemSchema.extend({ descricao: z.string(), valorUnitarioCentavos: z.number().int() }),
+  ),
+  subtotalCentavos: z.number().int(),
+  descontoCentavos: z.number().int(),
+  totalCentavos: z.number().int(),
+});
+
 const resumo = {
   id: UuidSchema,
   numero: z.number().int(),
@@ -37,6 +52,7 @@ export const OsSchema = z
     queixa: z.string(),
     quilometragemEntrada: z.number().int(),
     diagnostico: z.object({ texto: z.string(), finalizado: z.boolean() }).nullable(),
+    orcamento: OrcamentoSchema.nullable(),
     cliente: z.object({
       id: UuidSchema,
       nome: z.string(),
@@ -66,3 +82,16 @@ export const AbrirOsSchema = z
 export const DiagnosticoSchema = z
   .object({ texto: z.string().trim().min(1, 'Descreva o diagnóstico').max(4000) })
   .openapi('Diagnostico');
+
+export const MontarOrcamentoSchema = z
+  .object({
+    itens: z
+      .array(ItemSchema)
+      .min(1, 'Inclua ao menos um serviço ou peça')
+      .max(100)
+      .refine((l) => new Set(l.map((i) => `${i.tipo}:${i.id}`)).size === l.length, {
+        message: 'Item repetido: ajuste a quantidade',
+      }),
+    descontoCentavos: z.number().int().nonnegative(),
+  })
+  .openapi('MontarOrcamento');

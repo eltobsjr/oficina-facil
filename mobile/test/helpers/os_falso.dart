@@ -1,22 +1,27 @@
+import 'package:oficina_facil/features/ordem_servico/domain/entities/orcamento.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/status_ordem_servico.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/repositories/os_repository.dart';
 
-OrdemServico ordem(String id, {int numero = 7, String? documento}) =>
-    OrdemServico(
-      id: id,
-      numero: numero,
-      status: StatusOrdemServico.aberta,
-      abertaEm: DateTime.utc(2026, 12, 8, 12),
-      clienteNome: 'Ana Lima',
-      clienteDocumento: documento,
-      clienteTelefone: documento == null ? null : '11912345678',
-      placa: 'ABC1234',
-      marca: 'Fiat',
-      modelo: 'Uno',
-      queixa: 'Barulho no freio',
-      quilometragemEntrada: 81000,
-    );
+OrdemServico ordem(
+  String id, {
+  int numero = 7,
+  String? documento,
+  StatusOrdemServico status = StatusOrdemServico.aberta,
+}) => OrdemServico(
+  id: id,
+  numero: numero,
+  status: status,
+  abertaEm: DateTime.utc(2026, 12, 8, 12),
+  clienteNome: 'Ana Lima',
+  clienteDocumento: documento,
+  clienteTelefone: documento == null ? null : '11912345678',
+  placa: 'ABC1234',
+  marca: 'Fiat',
+  modelo: 'Uno',
+  queixa: 'Barulho no freio',
+  quilometragemEntrada: 81000,
+);
 
 class OsFalso implements OsRepository {
   OsFalso([List<OrdemServico> iniciais = const []]) : ordens = [...iniciais];
@@ -24,6 +29,8 @@ class OsFalso implements OsRepository {
   final List<OrdemServico> ordens;
   final aberturas = <DadosDaAbertura>[];
   final diagnosticos = <(String, String, bool)>[];
+  final orcamentos = <Orcamento>[];
+  final confirmados = <String>[];
   Object? falharNaProxima;
 
   @override
@@ -54,6 +61,18 @@ class OsFalso implements OsRepository {
     required bool rascunho,
   }) async {
     diagnosticos.add((osId, texto, rascunho));
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> orcar(String osId, Orcamento orcamento) async {
+    orcamentos.add(orcamento);
+    return detalhar(osId);
+  }
+
+  @override
+  Future<OrdemServico> confirmarOrcamento(String osId) async {
+    confirmados.add(osId);
     return detalhar(osId);
   }
 }

@@ -96,3 +96,9 @@ Catálogo completo em [[Mapa de telas]].
 ## Tarefas
 
 As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
+
+## Notas de implementação
+
+- ⚠️ O rascunho só é aceito com a OS `ABERTA` e só o mecânico o vê; os outros perfis veem o diagnóstico finalizado.
+- ⚠️ Registrado o diagnóstico, a OS sai da fila do mecânico (`DIAGNOSTICADA` não está na fila).
+- As mudanças de estado passam por `backend/src/modules/os/transicoes.ts`, com a OS travada na transação.

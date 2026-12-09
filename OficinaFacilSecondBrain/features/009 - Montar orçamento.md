@@ -1,7 +1,7 @@
 ---
 tipo: feature
 data: 2026-10-30
-status: planejada
+status: concluida
 fase: F5
 uc: "UC09"
 us: "US09"
@@ -65,12 +65,12 @@ sequenceDiagram
 
 | # | Critério | Status |
 |---|---|---|
-| CA01 | Confirmar leva a OS de `DIAGNOSTICADA` para `AGUARDANDO_APROVACAO` | 🔲 Pendente |
-| CA02 | Calcula subtotal, desconto e total | 🔲 Pendente |
-| CA03 | Orçamento sem serviço nem peça é recusado | 🔲 Pendente |
-| CA04 | Desconto de até 10% é aplicado direto | 🔲 Pendente |
-| CA05 | Peça sem saldo avisa, mas permite orçar ⚠️ | 🔲 Pendente |
-| CA06 | Confirmar orçamento com desconto acima de 10% e sem autorização aprovada é recusado (409) | 🔲 Pendente |
+| CA01 | Confirmar leva a OS de `DIAGNOSTICADA` para `AGUARDANDO_APROVACAO` | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA02 | Calcula subtotal, desconto e total | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA03 | Orçamento sem serviço nem peça é recusado | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA04 | Desconto de até 10% é aplicado direto | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA05 | Peça sem saldo avisa, mas permite orçar ⚠️ | ✅ Concluído (testes automatizados, 2026-12-08) |
+| CA06 | Confirmar orçamento com desconto acima de 10% e sem autorização aprovada é recusado (409) | ✅ Concluído (testes automatizados, 2026-12-08) |
 
 Legenda: 🔲 Pendente · 🔄 Em progresso · ✅ Concluído · ❌ Descartado. ⚠️ = fluxo deduzido, conferir com o documento oficial.
 
@@ -102,3 +102,8 @@ As tarefas desta feature ficam no [[CHECKLIST]], na seção da fase.
 ## Notas técnicas
 
 Valores em centavos (inteiro). "Acima de 10%" é estritamente maior: `desconto*100 > subtotal*10`. Desconto vale para o orçamento inteiro e não pode passar do subtotal.
+
+- ⚠️ O preço do item é fixado quando ele entra no orçamento; regravar mantém esse valor.
+- ⚠️ Serviço ou peça inativa não entra como item novo; o que já estava no orçamento permanece.
+- ⚠️ "Confirmar orçamento" grava e confirma. Se a confirmação for recusada, o rascunho fica salvo.
+- Limitação (CA05): o aviso de saldo aparece para a peça adicionada na tela, não para as de um rascunho reaberto.

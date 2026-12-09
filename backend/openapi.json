@@ -446,6 +446,68 @@
               "finalizado"
             ]
           },
+          "orcamento": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "itens": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICO",
+                        "PECA"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90",
+                      "description": "Id do serviço ou da peça"
+                    },
+                    "quantidade": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9999
+                    },
+                    "descricao": {
+                      "type": "string"
+                    },
+                    "valorUnitarioCentavos": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "id",
+                    "quantidade",
+                    "descricao",
+                    "valorUnitarioCentavos"
+                  ]
+                }
+              },
+              "subtotalCentavos": {
+                "type": "integer"
+              },
+              "descontoCentavos": {
+                "type": "integer"
+              },
+              "totalCentavos": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "itens",
+              "subtotalCentavos",
+              "descontoCentavos",
+              "totalCentavos"
+            ]
+          },
           "cliente": {
             "type": "object",
             "properties": {
@@ -481,6 +543,7 @@
           "queixa",
           "quilometragemEntrada",
           "diagnostico",
+          "orcamento",
           "cliente"
         ]
       },
@@ -632,6 +695,52 @@
         },
         "required": [
           "texto"
+        ]
+      },
+      "MontarOrcamento": {
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "SERVICO",
+                    "PECA"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90",
+                  "description": "Id do serviço ou da peça"
+                },
+                "quantidade": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9999
+                }
+              },
+              "required": [
+                "tipo",
+                "id",
+                "quantidade"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "descontoCentavos": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "itens",
+          "descontoCentavos"
         ]
       },
       "ListaPecas": {
@@ -2767,6 +2876,196 @@
           },
           "409": {
             "description": "OS fora do estado ABERTA",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/orcamento": {
+      "put": {
+        "summary": "Grava os itens e o desconto do orçamento",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MontarOrcamento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OS, serviço ou peça não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, item ou desconto não permitem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dados inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de requisições excedido"
+          }
+        }
+      }
+    },
+    "/os/{id}/orcamento/confirmar": {
+      "post": {
+        "summary": "Confirma o orçamento",
+        "tags": [
+          "os"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "2f1a7d9e-0c4b-4f2a-9e3d-6b8c1a5d7e90"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordem de serviço",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrdemServico"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem token ou token inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sem permissão para este perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OS, serviço ou peça não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Estado, item ou desconto não permitem",
             "content": {
               "application/json": {
                 "schema": {

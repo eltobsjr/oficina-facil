@@ -198,3 +198,93 @@ describe('diagnóstico (008)', () => {
     expect((await chamar(quem, 'POST', caminho(corpo.id), texto)).status).toBe(403);
   });
 });
+
+describe('orçamento (009)', () => {
+  const servicoId = '7f0c2f4e-1d2a-4a53-9a55-0d6f1c2b3a41';
+  const pecaId = '2a9d6b1c-8e4f-4c2a-b7d1-5e3f9a0c6d72';
+  const itens = [
+    { tipo: 'SERVICO', id: servicoId, quantidade: 1 },
+    { tipo: 'PECA', id: pecaId, quantidade: 2 },
+  ];
+
+  beforeEach(() => {
+    ordens.autorizacoes = [];
+    ordens.catalogo = [
+      { tipo: 'SERVICO', id: servicoId, descricao: 'Revisão', valorCentavos: 10000, ativo: true },
+      { tipo: 'PECA', id: pecaId, descricao: 'Pastilha', valorCentavos: 5000, ativo: true },
+    ];
+  });
+
+  async function diagnosticada() {
+    const { corpo } = await abrir();
+    await chamar('mecanico', 'POST', `/os/${corpo.id}/diagnostico`, { texto: 'Freios' });
+    return corpo.id;
+  }
+  const orcar = (id: string, descontoCentavos = 0, lista: object[] = itens) =>
+    chamar('atendente', 'PUT', `/os/${id}/orcamento`, { itens: lista, descontoCentavos });
+  const confirmar = (id: string) => chamar('atendente', 'POST', `/os/${id}/orcamento/confirmar`);
+
+  it('CA02 e CA04: calcula no servidor e aceita desconto de 10% direto', async () => {
+    const id = await diagnosticada();
+    const r = await orcar(id, 2000);
+    expect(r.corpo).toMatchObject({
+      orcamento: { subtotalCentavos: 20000, descontoCentavos: 2000, totalCentavos: 18000 },
+    });
+    const confirmado = await confirmar(id);
+    expect([confirmado.status, confirmado.corpo.status]).toEqual([200, 'AGUARDANDO_APROVACAO']);
+  });
+
+  it('CA06: um centavo acima de 10% sem autorização é recusado', async () => {
+    const id = await diagnosticada();
+    await orcar(id, 2001);
+    const r = await confirmar(id);
+    expect([r.status, r.corpo.erro.codigo]).toEqual([409, 'desconto_sem_autorizacao']);
+    expect(ordens.dados.get(id)?.status).toBe('DIAGNOSTICADA');
+  });
+
+  it('aceita o desconto autorizado e recusa se o orçamento mudou depois', async () => {
+    const id = await diagnosticada();
+    await orcar(id, 5000);
+    ordens.autorizacoes = [
+      { status: 'APROVADA', subtotalCentavosRef: 15000, descontoAutorizadoCentavos: 5000 },
+    ];
+    expect((await confirmar(id)).status).toBe(409);
+    ordens.autorizacoes = [
+      { status: 'APROVADA', subtotalCentavosRef: 20000, descontoAutorizadoCentavos: 5000 },
+    ];
+    expect((await confirmar(id)).status).toBe(200);
+  });
+
+  it('CA03: sem itens é 422 no rascunho e 409 na confirmação', async () => {
+    const id = await diagnosticada();
+    expect((await orcar(id, 0, [])).status).toBe(422);
+    expect((await confirmar(id)).corpo.erro.codigo).toBe('orcamento_vazio');
+  });
+
+  it('o item mantém o preço da época e item novo inativo é recusado', async () => {
+    const id = await diagnosticada();
+    await orcar(id);
+    ordens.catalogo = ordens.catalogo.map((c) => ({ ...c, valorCentavos: 99999 }));
+    expect((await orcar(id)).corpo).toMatchObject({ orcamento: { subtotalCentavos: 20000 } });
+    await orcar(id, 0, [itens[0]!]);
+    ordens.catalogo = ordens.catalogo.map((c) => ({ ...c, ativo: false }));
+    expect((await orcar(id)).corpo.erro.codigo).toBe('item_inativo');
+  });
+
+  it('desconto acima do subtotal e item repetido são recusados', async () => {
+    const id = await diagnosticada();
+    expect((await orcar(id, 20001)).corpo.erro.codigo).toBe('desconto_maior_que_subtotal');
+    expect((await orcar(id, 0, [itens[0]!, itens[0]!])).status).toBe(422);
+  });
+
+  it('CA01: só com a OS DIAGNOSTICADA', async () => {
+    const { corpo } = await abrir();
+    expect((await orcar(corpo.id)).corpo.erro.codigo).toBe('estado_invalido');
+  });
+
+  it.each(['mecanico', 'gerente', 'almoxarife'])('%s não orça', async (quem) => {
+    const id = await diagnosticada();
+    const r = await chamar(quem, 'PUT', `/os/${id}/orcamento`, { itens, descontoCentavos: 0 });
+    expect(r.status).toBe(403);
+  });
+});

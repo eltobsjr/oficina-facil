@@ -8,6 +8,7 @@ import {
   DiagnosticoSchema,
   ListaOsQuerySchema,
   ListaOsSchema,
+  MontarOrcamentoSchema,
   OsSchema,
 } from './schemas.js';
 import { criarServicoOs, type DependenciasOs } from './service.js';
@@ -135,5 +136,46 @@ registrarRota(osRouter, {
   },
   handler: async ({ params, body, res }) => ({
     corpo: await servico().diagnosticar(params.id, body.texto, usuarioDe(res).id, false),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'put',
+  caminho: '/os/:id/orcamento',
+  resumo: 'Grava os itens e o desconto do orçamento',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: IdParamSchema,
+  body: MontarOrcamentoSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS, serviço ou peça não encontrado', schema: ErroSchema },
+    409: { descricao: 'Estado, item ou desconto não permitem', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, body, res }) => ({
+    corpo: await servico().orcar(params.id, body, usuarioDe(res).perfil),
+  }),
+});
+
+registrarRota(osRouter, {
+  metodo: 'post',
+  caminho: '/os/:id/orcamento/confirmar',
+  resumo: 'Confirma o orçamento',
+  tags: ['os'],
+  seguranca: 'bearer',
+  middlewares: [autenticar, exigirPerfis('ATENDENTE')],
+  params: IdParamSchema,
+  respostas: {
+    200: { descricao: 'Ordem de serviço', schema: OsSchema },
+    404: { descricao: 'OS, serviço ou peça não encontrado', schema: ErroSchema },
+    409: { descricao: 'Estado, item ou desconto não permitem', schema: ErroSchema },
+    422: { descricao: 'Dados inválidos', schema: ErroSchema },
+    ...respostasComuns,
+  },
+  handler: async ({ params, res }) => ({
+    corpo: await servico().confirmarOrcamento(params.id, usuarioDe(res)),
   }),
 });

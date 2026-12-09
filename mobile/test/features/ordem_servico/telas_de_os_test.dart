@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oficina_facil/core/widgets/cartao_de_lista.dart';
 import 'package:oficina_facil/features/clientes/presentation/providers/clientes_providers.dart';
 import 'package:oficina_facil/features/ordem_servico/domain/entities/ordem_servico.dart';
+import 'package:oficina_facil/features/ordem_servico/domain/entities/status_ordem_servico.dart';
+import 'package:oficina_facil/features/pecas/presentation/providers/pecas_providers.dart';
+import 'package:oficina_facil/features/servicos/presentation/providers/servicos_providers.dart';
 import 'package:oficina_facil/features/ordem_servico/presentation/providers/os_providers.dart';
 import 'package:oficina_facil/features/veiculos/presentation/providers/veiculos_providers.dart';
 
@@ -11,6 +14,8 @@ import '../../helpers/autenticacao_falsa.dart';
 import '../../helpers/campos.dart';
 import '../../helpers/clientes_falso.dart';
 import '../../helpers/os_falso.dart';
+import '../../helpers/pecas_falso.dart';
+import '../../helpers/servicos_falso.dart';
 import '../../helpers/veiculos_falso.dart';
 
 Future<void> _abrirLista(
@@ -169,5 +174,73 @@ void main() {
     await tester.enterText(campoDeTexto('Diagnóstico'), 'Ver freios');
     await tocarBotao<OutlinedButton>(tester, 'Salvar rascunho');
     expect(os.diagnosticos.single, ('o1', 'Ver freios', true));
+  });
+
+  Future<OsFalso> abrirOrcamento(WidgetTester tester, {int saldo = 10}) async {
+    final os = OsFalso([ordem('o1', status: StatusOrdemServico.diagnosticada)]);
+    await abrirApp(
+      tester,
+      autenticacao: AutenticacaoFalsa(sessaoInicial: usuarioAtendente),
+      overrides: [
+        osRepositoryProvider.overrideWithValue(os),
+        servicosRepositoryProvider.overrideWithValue(
+          ServicosFalso([servico('s1', descricao: 'Revisão')]),
+        ),
+        pecasRepositoryProvider.overrideWithValue(
+          PecasFalso([peca('p1', descricao: 'Pastilha', saldo: saldo)]),
+        ),
+      ],
+    );
+    await tester.tap(find.widgetWithText(CartaoDeLista, 'OS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OS 7 · ABC1234'));
+    await tester.pumpAndSettle();
+    await tocarBotao<FilledButton>(tester, 'Montar orçamento');
+    return os;
+  }
+
+  Future<void> adicionar(WidgetTester tester, String tipo, String nome) async {
+    await tocarBotao<OutlinedButton>(tester, 'Adicionar $tipo');
+    await tester.tap(find.text(nome));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> confirmarOrcamento(WidgetTester tester) async {
+    final botao = find.widgetWithText(FilledButton, 'Confirmar orçamento');
+    await tester.ensureVisible(botao);
+    await tester.tap(botao);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('009 CA01 e CA02: soma, desconta e confirma', (tester) async {
+    final os = await abrirOrcamento(tester);
+    await adicionar(tester, 'serviço', 'Revisão');
+    await adicionar(tester, 'peça', 'Pastilha');
+    await tester.enterText(campoDeTexto('Desconto'), '1000');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Subtotal: R\$ 125,90'), findsOneWidget);
+    expect(find.text('Total: R\$ 115,90'), findsOneWidget);
+    expect(find.textContaining('exige autorização'), findsNothing);
+    await confirmarOrcamento(tester);
+    expect(os.orcamentos.single.itens, hasLength(2));
+    expect(os.confirmados, ['o1']);
+  });
+
+  testWidgets('009 CA03: sem itens não envia', (tester) async {
+    final os = await abrirOrcamento(tester);
+    await confirmarOrcamento(tester);
+    expect(find.text('Inclua ao menos um serviço ou peça.'), findsOneWidget);
+    expect(os.orcamentos, isEmpty);
+  });
+
+  testWidgets('009 CA05 e CA06: avisa saldo e desconto alto', (tester) async {
+    await abrirOrcamento(tester, saldo: 0);
+    await adicionar(tester, 'peça', 'Pastilha');
+    await tester.enterText(campoDeTexto('Desconto'), '1000');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Saldo insuficiente'), findsOneWidget);
+    expect(find.textContaining('exige autorização'), findsOneWidget);
   });
 }

@@ -4,6 +4,13 @@
 
 import { prisma, type Prisma, type PrismaClient, type StatusOs } from '../../shared/db/prisma.js';
 import { deslocamento, type Paginacao } from '../../shared/paginacao.js';
+import type {
+  Autorizacao,
+  ItemDoCatalogo,
+  ItemDoOrcamento,
+  ItemPedido,
+  Orcamento,
+} from './orcamento.js';
 
 export interface OsRegistro {
   id: string;
@@ -15,6 +22,20 @@ export interface OsRegistro {
   cliente: { id: string; nome: string; documento: string; telefone: string };
   veiculo: { id: string; placa: string; marca: string; modelo: string };
   diagnostico?: { texto: string; finalizado: boolean } | null;
+  orcamento?: Orcamento | null;
+}
+
+/** O que o orçamento precisa saber, lido com a OS travada. */
+export interface SituacaoDoOrcamento {
+  estado: StatusOs | null;
+  anteriores: ItemDoOrcamento[];
+  catalogo: ItemDoCatalogo[];
+}
+
+export interface SituacaoDaConfirmacao {
+  estado: StatusOs | null;
+  orcamento: Orcamento | null;
+  autorizacoes: Autorizacao[];
 }
 
 export interface GravacaoDeDiagnostico {
@@ -64,6 +85,19 @@ export interface RepositorioOs {
    * `DIAGNOSTICADA` com o mecânico e o histórico.
    */
   diagnosticar(gravacao: GravacaoDeDiagnostico, validar: ValidacaoDeEstado): Promise<OsRegistro>;
+  /** Substitui os itens e o desconto pelo que `montar` devolver. */
+  orcar(
+    osId: string,
+    pedidos: ItemPedido[],
+    montar: (situacao: SituacaoDoOrcamento) => Orcamento,
+  ): Promise<OsRegistro>;
+  /** Confirma o orçamento e leva a OS a `AGUARDANDO_APROVACAO`, com histórico. */
+  confirmarOrcamento(
+    osId: string,
+    usuarioId: string,
+    agora: Date,
+    validar: (situacao: SituacaoDaConfirmacao) => void,
+  ): Promise<OsRegistro>;
   buscarPorId(id: string): Promise<OsRegistro | null>;
   listar(filtros: FiltrosOs): Promise<{ itens: OsRegistro[]; total: number }>;
 }
@@ -72,7 +106,34 @@ const COM_CLIENTE_E_VEICULO = {
   cliente: { select: { id: true, nome: true, documento: true, telefone: true } },
   veiculo: { select: { id: true, placa: true, marca: true, modelo: true } },
   diagnostico: { select: { texto: true, finalizado: true } },
-};
+  orcamento: { include: { itens: { orderBy: [{ tipo: 'asc' }, { descricao: 'asc' }] } } },
+} satisfies Prisma.OrdemServicoInclude;
+
+type LinhaDeOs = Prisma.OrdemServicoGetPayload<{ include: typeof COM_CLIENTE_E_VEICULO }>;
+
+function paraOrcamento(o: LinhaDeOs['orcamento']): Orcamento | null {
+  if (!o) return null;
+  return {
+    subtotalCentavos: o.subtotalCentavos,
+    descontoCentavos: o.descontoCentavos,
+    totalCentavos: o.totalCentavos,
+    itens: o.itens.map((i) => ({
+      tipo: i.tipo,
+      id: (i.servicoId ?? i.pecaId)!,
+      descricao: i.descricao,
+      quantidade: i.quantidade,
+      valorUnitarioCentavos: i.valorUnitarioCentavos,
+    })),
+  };
+}
+
+function paraRegistro(linha: LinhaDeOs): OsRegistro {
+  return { ...linha, orcamento: paraOrcamento(linha.orcamento) };
+}
+
+async function lerOs(tx: Prisma.TransactionClient, id: string): Promise<LinhaDeOs> {
+  return tx.ordemServico.findUniqueOrThrow({ where: { id }, include: COM_CLIENTE_E_VEICULO });
+}
 
 /** Trava a OS até o fim da transação (clique duplo) e devolve o estado. */
 async function travarOs(tx: Prisma.TransactionClient, id: string): Promise<StatusOs | null> {
@@ -114,7 +175,7 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
           where: { id: a.veiculoId, quilometragem: { lt: a.quilometragemEntrada } },
           data: { quilometragem: a.quilometragemEntrada },
         });
-        return os;
+        return paraRegistro(os);
       }),
 
     diagnosticar: (g, validar) =>
@@ -141,14 +202,84 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
             },
           });
         }
-        return tx.ordemServico.findUniqueOrThrow({
-          where: { id: g.osId },
-          include: COM_CLIENTE_E_VEICULO,
-        });
+        return paraRegistro(await lerOs(tx, g.osId));
       }),
 
-    buscarPorId: (id) =>
-      cliente().ordemServico.findUnique({ where: { id }, include: COM_CLIENTE_E_VEICULO }),
+    orcar: (osId, pedidos, montar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        const atual = estado ? paraOrcamento((await lerOs(tx, osId)).orcamento) : null;
+        const ids = (tipo: string) => pedidos.filter((p) => p.tipo === tipo).map((p) => p.id);
+        const servicos = await tx.servico.findMany({ where: { id: { in: ids('SERVICO') } } });
+        const pecas = await tx.peca.findMany({ where: { id: { in: ids('PECA') } } });
+        const { itens, ...totais } = montar({
+          estado,
+          anteriores: atual?.itens ?? [],
+          catalogo: [
+            ...servicos.map((s) => ({ ...s, tipo: 'SERVICO' as const })),
+            ...pecas.map((p) => ({
+              ...p,
+              tipo: 'PECA' as const,
+              valorCentavos: p.precoCentavos,
+            })),
+          ],
+        });
+        const orcamento = await tx.orcamento.upsert({
+          where: { osId },
+          create: { osId, ...totais },
+          update: totais,
+        });
+        await tx.itemOrcamento.deleteMany({ where: { orcamentoId: orcamento.id } });
+        await tx.itemOrcamento.createMany({
+          data: itens.map((i) => ({
+            orcamentoId: orcamento.id,
+            tipo: i.tipo,
+            servicoId: i.tipo === 'SERVICO' ? i.id : null,
+            pecaId: i.tipo === 'PECA' ? i.id : null,
+            descricao: i.descricao,
+            quantidade: i.quantidade,
+            valorUnitarioCentavos: i.valorUnitarioCentavos,
+          })),
+        });
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    confirmarOrcamento: (osId, usuarioId, agora, validar) =>
+      cliente().$transaction(async (tx) => {
+        const estado = await travarOs(tx, osId);
+        const orcamento = await tx.orcamento.findUnique({
+          where: { osId },
+          include: { itens: true, autorizacoes: true },
+        });
+        validar({
+          estado,
+          orcamento: paraOrcamento(orcamento),
+          autorizacoes: orcamento?.autorizacoes ?? [],
+        });
+        await tx.orcamento.update({ where: { osId }, data: { confirmadoEm: agora } });
+        await tx.ordemServico.update({
+          where: { id: osId },
+          data: { status: 'AGUARDANDO_APROVACAO' },
+        });
+        await tx.historicoTransicao.create({
+          data: {
+            osId,
+            de: 'DIAGNOSTICADA',
+            para: 'AGUARDANDO_APROVACAO',
+            usuarioId,
+            criadoEm: agora,
+          },
+        });
+        return paraRegistro(await lerOs(tx, osId));
+      }),
+
+    async buscarPorId(id) {
+      const os = await cliente().ordemServico.findUnique({
+        where: { id },
+        include: COM_CLIENTE_E_VEICULO,
+      });
+      return os && paraRegistro(os);
+    },
 
     async listar(filtros) {
       const where = filtros.estados ? { status: { in: filtros.estados } } : {};
@@ -162,7 +293,7 @@ export function criarRepositorioPrisma(cliente: () => PrismaClient): Repositorio
         }),
         cliente().ordemServico.count({ where }),
       ]);
-      return { itens, total };
+      return { itens: itens.map(paraRegistro), total };
     },
   };
 }

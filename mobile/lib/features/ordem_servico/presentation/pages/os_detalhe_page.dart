@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/formatacao/contato.dart';
 import '../../../../core/formatacao/data_hora.dart';
+import '../../../../core/formatacao/dinheiro.dart';
 import '../../../../core/perfil.dart';
 import '../../../../core/router/redirecionamento.dart';
 import '../../../../core/widgets/campo_rotulado.dart';
@@ -12,6 +13,7 @@ import '../../../../core/widgets/largura_maxima.dart';
 import '../../../../core/widgets/tela_com_sub_barra.dart';
 import '../../../../core/widgets/tile_escuro.dart';
 import '../../../autenticacao/presentation/providers/sessao_provider.dart';
+import '../../domain/entities/orcamento.dart';
 import '../../domain/entities/ordem_servico.dart';
 import '../../domain/entities/status_ordem_servico.dart';
 import '../providers/os_providers.dart';
@@ -80,6 +82,15 @@ class OsDetalhePage extends ConsumerWidget {
                                 context.go(AppRoutes.diagnostico(os.id)),
                             child: const Text('Diagnosticar'),
                           ),
+                        if (os.orcamento != null)
+                          _Dado('Orçamento', _resumo(os.orcamento!)),
+                        if (perfil == Perfil.atendente &&
+                            os.status == StatusOrdemServico.diagnosticada)
+                          FilledButton(
+                            onPressed: () =>
+                                context.go(AppRoutes.orcamento(os.id)),
+                            child: const Text('Montar orçamento'),
+                          ),
                       ],
                     ),
                   ),
@@ -92,6 +103,14 @@ class OsDetalhePage extends ConsumerWidget {
     );
   }
 }
+
+String _resumo(Orcamento o) => [
+  for (final i in o.itens)
+    '${i.quantidade} × ${i.descricao}: '
+        '${formatarReais(i.quantidade * i.valorUnitarioCentavos)}',
+  'Desconto: ${formatarReais(o.descontoCentavos)}',
+  'Total: ${formatarReais(o.totalCentavos)}',
+].join('\n');
 
 class _Dado extends StatelessWidget {
   const _Dado(this.rotulo, this.valor);

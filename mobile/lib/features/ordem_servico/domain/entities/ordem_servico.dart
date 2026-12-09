@@ -1,3 +1,4 @@
+import 'orcamento.dart';
 import 'status_ordem_servico.dart';
 
 /// Ordem de serviço como a lista e o detalhe a mostram. [queixa] e [quilometragemEntrada] só vêm
@@ -14,6 +15,7 @@ class OrdemServico {
     required this.modelo,
     this.queixa,
     this.diagnostico,
+    this.orcamento,
     this.diagnosticoFinalizado = false,
     this.quilometragemEntrada,
     this.clienteDocumento,
@@ -30,6 +32,7 @@ class OrdemServico {
   final String modelo;
   final String? queixa;
   final String? diagnostico;
+  final Orcamento? orcamento;
   final bool diagnosticoFinalizado;
   final int? quilometragemEntrada;
   final String? clienteDocumento;

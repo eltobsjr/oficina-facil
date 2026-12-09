@@ -1,3 +1,4 @@
+import '../entities/orcamento.dart';
 import '../entities/ordem_servico.dart';
 
 /// Ordens de serviço. Erros da API sobem como `ApiException`; veículo com OS em andamento sobe
@@ -15,4 +16,9 @@ abstract interface class OsRepository {
     String texto, {
     required bool rascunho,
   });
+
+  /// Grava itens e desconto; os valores são recalculados pela API.
+  Future<OrdemServico> orcar(String osId, Orcamento orcamento);
+
+  Future<OrdemServico> confirmarOrcamento(String osId);
 }
