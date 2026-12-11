@@ -23,6 +23,7 @@
     "db:status": "prisma migrate status",
     "db:seed": "tsx prisma/seed.ts",
     "db:trocar-gerente": "tsx prisma/trocar-gerente.ts",
+    "db:configurar-ping": "tsx prisma/configurar-ping.ts",
     "openapi:gerar": "tsx src/scripts/gerar-openapi.ts"
   },
   "dependencies": {

@@ -1,0 +1,8 @@
+# Configuração mínima da CLI do Supabase, só para a Edge Function de manutenção (decisão 016).
+# O projeto de destino vai na linha de comando (--project-ref), nunca aqui.
+project_id = "oficina-facil"
+
+# A função só faz GET numa URL fixa e não recebe nem devolve dado de usuário: dispensa JWT, o que
+# evita guardar chave do Supabase dentro do agendamento (R20).
+[functions.manter-api-acordada]
+verify_jwt = false
