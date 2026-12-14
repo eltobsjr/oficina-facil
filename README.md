@@ -85,7 +85,7 @@ faturamento.
 ## 2. Estado atual
 
 A análise e o planejamento estão prontos, e as fases **F1 a F4** (fundação, acesso, clientes e veículos,
-catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, assim como as fases F6 a F8: aprovação, execução, peças usadas, conclusão, entrega com pagamento, cancelamento, consulta e faturamento. Da F9 (acabamento) faltam o teste em um aparelho Android e liberar o web publicado na API (CORS). O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
+catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, assim como as fases F6 a F8: aprovação, execução, peças usadas, conclusão, entrega com pagamento, cancelamento, consulta e faturamento. Da F9 (acabamento) falta concluir o teste em um aparelho Android. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
 
 | Área | Situação |
 |---|---|
@@ -101,7 +101,7 @@ catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, 
 | Layout em celular pequeno e monitor, por testes automatizados | ✅ |
 | APK de release assinado | ✅ |
 | Web e imagem do backend publicados | ✅ |
-| Web publicado acessando a API | ⏳ |
+| Web publicado acessando a API | ✅ |
 | Teste em dispositivo Android | ⏳ |
 
 UC18 e UC19 foram deduzidos (o resumo oficial descreve 17 casos de uso). A lista das decisões, com o estado de cada

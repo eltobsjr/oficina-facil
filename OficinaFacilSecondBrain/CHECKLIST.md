@@ -375,6 +375,6 @@ _Android, integração, documentos e release_
   - [ ] Testar em dispositivo Android e ajustar o layout para telas pequenas
   - [x] Conferir o layout web responsivo
   - [x] Teste de integração do fluxo completo (`scripts/smoke.sh`)
-  - [ ] Publicar a imagem Docker e a API de demonstração; publicar o web e gerar o APK
+  - [x] Publicar a imagem Docker e a API de demonstração; publicar o web e gerar o APK
   - [x] Atualizar diagramas, casos de uso, histórias, ER, API e regerar os PDFs de `entregas/`
   - [x] Changelog, versão e tag

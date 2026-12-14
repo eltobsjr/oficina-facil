@@ -51,9 +51,12 @@ Aparelho Galaxy A36, APK de release, contas e dados fictícios criados pela API 
 - `relationJoins` (recurso em prévia do Prisma): ciclo local de 28 s para 15 s.
 - Dados de prova apagados; o banco voltou a ter só o seed e os três perfis.
 
+## CORS
+
+O usuário definiu `CORS_ORIGINS` no Render; a API passou a liberar o endereço do web (conferido por `OPTIONS`).
+
 ## Pendências
 
-- [ ] Definir `CORS_ORIGINS=https://eltobsjr.github.io` no Render e entrar pelo web publicado #tarefa
-- [ ] Testar o APK de release no Android real #tarefa
+- [ ] Instalar o APK 1.0.1 no celular (saiu do adb) e fechar o CA01 #tarefa
 - Usuário: guardar cópia da chave de assinatura; rotacionar a senha do banco e a chave `service_role`.
 - ⚠️ Com total zero, a entrega aceita nenhum pagamento (a confirmar).
