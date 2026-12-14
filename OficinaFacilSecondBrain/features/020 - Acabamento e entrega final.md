@@ -51,7 +51,7 @@ flowchart LR
 | CA01 | App testado em dispositivo Android e layout ajustado para telas pequenas | 🔄 Em progresso: layout ajustado e coberto por teste automático em 320 px; falta rodar no aparelho |
 | CA02 | Layout web responsivo conferido | ✅ Concluído: todas as rotas em 1366x768 e em celular, por teste automático e imagens das telas principais (2026-12-14) |
 | CA03 | Teste de integração (smoke.sh) cobre o fluxo completo `ABERTA` até `ENTREGUE` contra o Supabase de dev | ✅ Concluído: 20/20 em 2026-12-14, com o banco igual antes e depois |
-| CA04 | Imagem Docker do backend publicada e API de demonstração no ar; web publicado e APK gerado | 🔄 Em progresso: API no ar, APK de release assinado, imagem montada e testada; faltam publicar a imagem e o web ([[017 - Publicação do web e da imagem pelo GitHub]]) |
+| CA04 | Imagem Docker do backend publicada e API de demonstração no ar; web publicado e APK gerado | 🔄 Em progresso: imagem, web e API publicados em 2026-12-14 e APK de release assinado; falta `CORS_ORIGINS` no Render para o web falar com a API ([[017 - Publicação do web e da imagem pelo GitHub]]) |
 | CA05 | Diagramas, casos de uso, histórias e PDFs atualizados com o que mudou | ✅ Concluído: nada mudou em casos de uso e histórias; arquitetura e PDFs atualizados |
 | CA06 | Changelog, versão e tag criados | ✅ Concluído: [[CHANGELOG]], versão 1.0.0 e tag `v1.0.0` |
 

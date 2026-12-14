@@ -1,7 +1,7 @@
 ---
 tipo: decisao
 data: 2026-12-14
-status: proposta
+status: aceita
 ---
 
 # 017 — Publicação do web e da imagem pelo GitHub
@@ -21,6 +21,7 @@ O workflow `.github/workflows/publicar.yml` roda em cada tag `v*` (ou à mão) e
 
 ## Consequências
 
+- O ambiente `github-pages` só aceita publicar do ramo `main` e de tags `v*`.
 - O repositório precisa das variáveis `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `API_URL` (só valores públicos) e do Pages ligado com origem "GitHub Actions".
 - O Render precisa de `CORS_ORIGINS=https://eltobsjr.github.io` para o web falar com a API.
 - O web publicado usa o mesmo projeto Supabase da demonstração.

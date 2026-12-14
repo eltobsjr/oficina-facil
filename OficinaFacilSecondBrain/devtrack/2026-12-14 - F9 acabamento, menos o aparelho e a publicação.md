@@ -1,7 +1,7 @@
 ---
 tipo: devtrack
 data: 2026-12-14
-resumo: CI corrigido, smoke com o ciclo completo, layout ajustado, APK assinado e versão 1.0.0; faltam o teste no aparelho e a publicação
+resumo: CI verde, smoke com o ciclo completo, APK assinado, versão 1.0.0 publicada; faltam o teste no aparelho e o CORS no Render
 ---
 
 # 2026-12-14 — F9: acabamento, menos o aparelho e a publicação
@@ -28,9 +28,17 @@ Continuação de [[2026-12-09 - Até a S14 do ciclo ao faturamento]].
 | `scripts/smoke.sh` com a API local | 20/20; contagens do banco iguais antes e depois |
 | Imagem Docker local | `/health` ok e 401 sem token |
 
+## Publicação (no mesmo dia, a pedido do usuário)
+
+- Push dos commits e da tag `v1.0.0`. CI verde nos dois jobs.
+- Variáveis `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `API_URL` no repositório; GitHub Pages ligado; tag `v*` liberada no ambiente `github-pages`.
+- Decisão 017 aceita.
+- Conferido: web em https://eltobsjr.github.io/oficina-facil/ abre no login sem erro; imagem `v1.0.0` baixa sem autenticação; API no Render responde `1.0.0` com o banco ok.
+- Conferido e **ainda quebrado:** o Render não devolve `access-control-allow-origin` para o endereço do web.
+
 ## Pendências
 
-- [ ] Testar o APK de release no Android real; o celular saiu do adb durante a sessão #tarefa
-- [ ] Publicar o web e a imagem: push da tag, variáveis do repositório, Pages e `CORS_ORIGINS` no Render #tarefa
+- [ ] Definir `CORS_ORIGINS=https://eltobsjr.github.io` no Render e entrar pelo web publicado #tarefa
+- [ ] Testar o APK de release no Android real #tarefa
 - Usuário: guardar cópia da chave de assinatura; rotacionar a senha do banco e a chave `service_role`.
 - ⚠️ Com total zero, a entrega aceita nenhum pagamento (a confirmar).

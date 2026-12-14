@@ -30,6 +30,7 @@
 
 <p align="center">
   <a href="https://github.com/eltobsjr/oficina-facil">Repositório</a> ·
+  <a href="https://eltobsjr.github.io/oficina-facil/">App web</a> ·
   <a href="https://oficina-facil.onrender.com/health">API no ar</a> ·
   <a href="https://trello.com/b/M2YYMwOu/kanban-quadro-modelo">Quadro do Trello</a> ·
   <a href="OficinaFacilSecondBrain/00%20-%20%C3%8Dndice.md">Documentação (vault)</a> ·
@@ -84,7 +85,7 @@ faturamento.
 ## 2. Estado atual
 
 A análise e o planejamento estão prontos, e as fases **F1 a F4** (fundação, acesso, clientes e veículos,
-catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, assim como as fases F6 a F8: aprovação, execução, peças usadas, conclusão, entrega com pagamento, cancelamento, consulta e faturamento. Da F9 (acabamento) faltam o teste em um aparelho Android e a publicação do web e da imagem. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
+catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, assim como as fases F6 a F8: aprovação, execução, peças usadas, conclusão, entrega com pagamento, cancelamento, consulta e faturamento. Da F9 (acabamento) faltam o teste em um aparelho Android e liberar o web publicado na API (CORS). O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
 
 | Área | Situação |
 |---|---|
@@ -99,7 +100,8 @@ catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, 
 | UC05 serviços, UC04 peças e UC18 entrada de estoque | ✅ |
 | Layout em celular pequeno e monitor, por testes automatizados | ✅ |
 | APK de release assinado | ✅ |
-| Web e imagem do backend publicados | ⏳ |
+| Web e imagem do backend publicados | ✅ |
+| Web publicado acessando a API | ⏳ |
 | Teste em dispositivo Android | ⏳ |
 
 UC18 e UC19 foram deduzidos (o resumo oficial descreve 17 casos de uso). A lista das decisões, com o estado de cada
@@ -326,7 +328,7 @@ Toda a documentação fica no vault `OficinaFacilSecondBrain/`, **versionado nes
 | [Roadmap](OficinaFacilSecondBrain/Roadmap.md) | As 15 semanas, os marcos e os riscos |
 | [CHECKLIST](OficinaFacilSecondBrain/CHECKLIST.md) | Lista mestra do que construir |
 | [Features](OficinaFacilSecondBrain/features/) | Uma especificação por feature, com critérios e diagrama |
-| [Decisões](OficinaFacilSecondBrain/decisions/00%20-%20%C3%8Dndice%20de%20decis%C3%B5es.md) | 16 decisões, uma por arquivo, com o estado de cada uma |
+| [Decisões](OficinaFacilSecondBrain/decisions/00%20-%20%C3%8Dndice%20de%20decis%C3%B5es.md) | 17 decisões, uma por arquivo, com o estado de cada uma |
 | [Devtrack](OficinaFacilSecondBrain/devtrack/) | Um registro por sessão de trabalho |
 | [Artefatos](OficinaFacilSecondBrain/artefatos/00%20-%20%C3%8Dndice%20de%20artefatos.md) | Design das telas, design system e slides |
 | [Convenções](OficinaFacilSecondBrain/Conven%C3%A7%C3%B5es.md) | Onde cada coisa vive no vault |

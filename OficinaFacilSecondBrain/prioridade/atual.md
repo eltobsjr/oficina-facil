@@ -9,7 +9,7 @@ Editada à mão a cada sessão. Estado em [[CHECKLIST]]. Resumo do que já foi f
 
 ## Atualização de 2026-12-14, F9 (leia primeiro)
 
-Veja [[2026-12-14 - F9 acabamento, menos o aparelho e a publicação]]. **Próximo:** testar o APK no celular e publicar o web e a imagem ([[020 - Acabamento e entrega final]], CA01 e CA04). **Usuário:** pedir o push, conectar o celular, definir `CORS_ORIGINS` no Render, guardar a chave de assinatura e rotacionar as chaves do Supabase.
+Veja [[2026-12-14 - F9 acabamento, menos o aparelho e a publicação]]. Versão 1.0.0 publicada. **Próximo:** fechar a [[020 - Acabamento e entrega final]] (CA01 e CA04). **Usuário:** definir `CORS_ORIGINS` no Render, conectar o celular, guardar a chave de assinatura e rotacionar as chaves do Supabase.
 
 ## Atualização de 2026-12-09, até a S14
 
