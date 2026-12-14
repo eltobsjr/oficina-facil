@@ -7,7 +7,7 @@ ultimo-devtrack: "2026-12-14 - F9 acabamento, menos o aparelho e a publicação"
 # Estado — OficinaFácil
 
 ## Agora
-F1 a F8 concluídas. F9 (020) em andamento: versão 1.0.0 publicada (web, imagem e API); faltam o teste no aparelho (CA01) e o CORS do web no Render (CA04).
+F1 a F8 concluídas. F9 (020) em andamento: versão 1.0.1 publicada (web, imagem e API); faltam o teste no aparelho (CA01) e o CORS do web no Render (CA04).
 
 ## Próximo passo
 Fechar a [[020 - Acabamento e entrega final]].

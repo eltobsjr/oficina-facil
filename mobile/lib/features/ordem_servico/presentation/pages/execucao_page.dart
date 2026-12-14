@@ -92,7 +92,8 @@ class _FormularioState extends ConsumerState<_Formulario>
       () async => repo.concluir(os.id),
       'Serviço concluído.',
     );
-    if (ok && mounted) context.go(AppRoutes.os(os.id));
+    // Depois de concluída, a OS sai da fila do mecânico.
+    if (ok && mounted) context.go(AppRoutes.ordens);
   }
 
   Future<void> _anotar() async {

@@ -44,6 +44,13 @@ Aparelho Galaxy A36, APK de release, contas e dados fictícios criados pela API 
 - Achado: a primeira confirmação do orçamento falhou com erro do servidor. Causa provável (inferida pelo tempo de resposta de 6,4 s; sem acesso ao log do Render): o limite padrão de 5 s das transações do Prisma, com a API em Ohio e o banco em São Paulo. Correção e teste de regressão feitos, **ainda sem commit nem deploy**.
 - O teste parou quando o celular bloqueou. Os dados de prova continuam no banco até o fim do teste (`backend/.prova-tmp.mjs apagar`).
 
+## Versão 1.0.1 (depois do teste no aparelho)
+
+- No aparelho: orçamento, aprovação, execução, peça e conclusão funcionaram. Entrega e faturamento não foram conferidos em tela; estão nos testes automáticos e no `smoke.sh`.
+- Corrigido o destino depois de concluir (teste de regressão em `014 CA05`) e o limite das transações.
+- `relationJoins` (recurso em prévia do Prisma): ciclo local de 28 s para 15 s.
+- Dados de prova apagados; o banco voltou a ter só o seed e os três perfis.
+
 ## Pendências
 
 - [ ] Definir `CORS_ORIGINS=https://eltobsjr.github.io` no Render e entrar pelo web publicado #tarefa

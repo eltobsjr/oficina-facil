@@ -7,10 +7,14 @@ data: 2026-12-14
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Detalhe de cada sessão em `devtrack/`.
 
-## Não lançado
+## 1.0.1 — 2026-12-14
 
 ### Corrigido
 - Na API publicada, salvar o orçamento podia falhar com "O servidor teve um problema": as transações ganharam mais tempo que os 5 s padrão.
+- Ao concluir o serviço, o mecânico caía em "Não encontramos o que você procura"; agora volta para a fila.
+
+### Alterado
+- A API faz uma consulta por operação em vez de uma por relação (`relationJoins`): o ciclo completo de uma OS caiu de 28 s para 15 s na medição local.
 
 ## 1.0.0 — 2026-12-14
 

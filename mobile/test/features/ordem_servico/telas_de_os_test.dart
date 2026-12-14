@@ -510,6 +510,8 @@ void main() {
     expect(find.textContaining('2 × Pastilha'), findsOneWidget);
     await tocarBotao<FilledButton>(tester, 'Concluir');
     expect(os.concluidas, ['o1']);
+    // Concluída, a OS sai da fila do mecânico: o detalhe dela responderia "não encontrada".
+    expect(find.text('Ordens de serviço'), findsOneWidget);
   });
 
   testWidgets('015 CA06: divide em duas formas até fechar o total', (

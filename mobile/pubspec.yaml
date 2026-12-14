@@ -2,7 +2,7 @@ name: oficina_facil
 description: "OficinaFácil — gestão de ordens de serviço para oficina mecânica"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.12.2

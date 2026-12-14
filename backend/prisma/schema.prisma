@@ -13,6 +13,8 @@
 //               aprovacoes, observacoes, pecas_usadas, pagamentos, historico_transicoes
 
 generator client {
+  // Uma consulta por operação em vez de uma por relação: a API fica longe do banco.
+  previewFeatures        = ["relationJoins"]
   provider               = "prisma-client"
   output                 = "../src/generated/prisma"
   runtime                = "nodejs"
