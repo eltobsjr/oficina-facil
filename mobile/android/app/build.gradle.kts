@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Chave de release fora do git (ver "Rodar o projeto" no vault). Sem ela o APK sai sem assinatura.
+val chaveDeRelease = Properties().apply {
+    val arquivo = rootProject.file("key.properties")
+    if (arquivo.exists()) arquivo.inputStream().use { load(it) }
 }
 
 android {
@@ -22,10 +30,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!chaveDeRelease.isEmpty) {
+            create("release") {
+                storeFile = file(chaveDeRelease.getProperty("storeFile"))
+                storePassword = chaveDeRelease.getProperty("storePassword")
+                keyAlias = chaveDeRelease.getProperty("keyAlias")
+                keyPassword = chaveDeRelease.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Assinatura de release própria entra na feature 020; por ora, chave de debug.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

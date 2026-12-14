@@ -45,17 +45,22 @@ class BarraDeAbas extends StatelessWidget {
                                 : AppTheme.textoSecundario,
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            itens[i].rotulo,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: estilo.copyWith(
-                              fontWeight: i == selecionado
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: i == selecionado
-                                  ? AppTheme.acao
-                                  : AppTheme.textoSecundario,
+                          // Com muitas abas o rótulo encolhe em vez de ser cortado.
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                itens[i].rotulo,
+                                style: estilo.copyWith(
+                                  fontWeight: i == selecionado
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                  color: i == selecionado
+                                      ? AppTheme.acao
+                                      : AppTheme.textoSecundario,
+                                ),
+                              ),
                             ),
                           ),
                         ],

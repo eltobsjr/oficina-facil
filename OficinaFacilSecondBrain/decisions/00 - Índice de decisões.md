@@ -25,3 +25,4 @@ Um arquivo por decisão. O número da decisão é o número do arquivo (D1 = 001
 | 014 | [[014 - Hospedagem da API no Render]] | aceita |
 | 015 | [[015 - Scrum e Kanban no projeto]] | proposta |
 | 016 | [[016 - Edge Function para manter a API acordada]] | aceita |
+| 017 | [[017 - Publicação do web e da imagem pelo GitHub]] | proposta |

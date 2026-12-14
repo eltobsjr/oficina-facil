@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Fluxo ponta a ponta mínimo contra uma API em execução (padrão: http://localhost:3000).
-# Verifica saúde, documentação, autenticação e a sondagem de RLS com a chave publicável.
+# Verifica saúde, documentação, autenticação, a sondagem de RLS e o ciclo da OS até a entrega.
 # Uso: API_URL=http://localhost:3000 bash scripts/smoke.sh
 # Para a sondagem de RLS defina SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY (não são impressas).
+# O ciclo da OS também pede SUPABASE_SERVICE_ROLE_KEY e DIRECT_URL (lidas de backend/.env).
 set -u
 API="${API_URL:-http://localhost:3000}"
 falhas=0; total=0
@@ -38,6 +39,15 @@ if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
   verifica "app sem login não escreve em clientes (401)" 401 "$codigo"
 else
   echo "  (sondagem de RLS ignorada: defina SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY)"
+fi
+
+cd "$(dirname "$0")/.." || exit 1
+if [ -n "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
+  echo "Ciclo da OS, de ABERTA a ENTREGUE"
+  if API_URL="$API" npx --no-install tsx scripts/ciclo-da-os.ts; then codigo=ok; else codigo=falhou; fi
+  verifica "ciclo da OS até a entrega" ok "$codigo"
+else
+  echo "  (ciclo da OS ignorado: defina SUPABASE_PUBLISHABLE_KEY)"
 fi
 
 echo "Resultado: $((total - falhas))/$total ok, $falhas falha(s)"

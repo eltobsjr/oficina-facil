@@ -1,0 +1,60 @@
+name: Publicar
+
+# Publica a imagem do backend no GHCR e o app web no GitHub Pages, a cada versão.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: '{{defaultContext}}:backend'
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/oficina-facil-backend:latest
+            ghcr.io/${{ github.repository_owner }}/oficina-facil-backend:${{ github.ref_name }}
+
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.3
+          cache: true
+      - run: flutter pub get
+      # Só valores públicos: a URL do projeto, a chave publicável e o endereço da API.
+      - run: >
+          flutter build web --release --base-href /oficina-facil/ --no-web-resources-cdn
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          --dart-define=API_URL=${{ vars.API_URL }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: mobile/build/web
+      - id: publicacao
+        uses: actions/deploy-pages@v5

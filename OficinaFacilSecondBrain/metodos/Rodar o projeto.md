@@ -42,6 +42,8 @@ npm run lint && npm run format:check && npm run typecheck && npm test   # a cada
 bash scripts/smoke.sh                                                    # antes de fechar uma feature
 ```
 
+O `smoke.sh` contra a API local também percorre uma OS de `ABERTA` a `ENTREGUE` quando recebe `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (e acha a chave de serviço e a `DIRECT_URL` no `backend/.env`). Cria contas e cadastros fictícios, apaga só o que criou e recusa rodar se houver algum cliente no banco (R19).
+
 `npm test` roda os testes unitários e HTTP (sem banco). Os de integração (`test/integracao`) só rodam com `TEST_DIRECT_URL` (e, para RLS, `TEST_SUPABASE_URL` e `TEST_SUPABASE_PUBLISHABLE_KEY`); sem elas são ignorados.
 
 ### Docker
@@ -115,3 +117,18 @@ Para o projeto Supabase de desenvolvimento, quando o gerente do seed (fictício)
 4. Mantenha `SEED_GERENTE_EMAIL` e `SEED_GERENTE_SENHA` iguais aos novos, para `npm run db:seed` não recriar o gerente antigo.
 
 Não há cadastro aberto no app de propósito: só o gerente cria contas (UC06, RN09).
+
+## Gerar o APK de release assinado
+
+A chave fica fora do repositório. O `mobile/android/key.properties` (ignorado pelo git) aponta para ela, com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem esse arquivo o APK de release sai sem assinatura.
+
+```bash
+cd mobile
+flutter build apk --release --dart-define-from-file=<env com a API publicada>
+```
+
+**Fazer cópia de segurança da chave (`~/.android/oficina-facil-release.jks`) e do `key.properties`**: sem os dois não dá para atualizar o app já instalado. Quem tem o APK de debug precisa desinstalar antes de instalar o de release, porque a assinatura muda.
+
+## Publicar o web e a imagem
+
+Ver [[017 - Publicação do web e da imagem pelo GitHub]]: enviar a tag `v*` ou rodar o workflow "Publicar".

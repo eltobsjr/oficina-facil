@@ -22,7 +22,7 @@ export function gerarDocumentoOpenApi(servidorUrl: string) {
     openapi: '3.1.0',
     info: {
       title: 'OficinaFácil API',
-      version: '0.1.0',
+      version: '1.0.0',
       description:
         'API do OficinaFácil. Toda regra de negócio vive aqui; o app só exibe. Valores sempre em centavos inteiros.',
     },

@@ -60,7 +60,7 @@ export function criarApp(e: Env = env()): Express {
     res.status(banco ? 200 : 503).json({
       status: banco ? 'ok' : 'degradado',
       banco: banco ? 'ok' : 'indisponivel',
-      versao: '0.1.0',
+      versao: '1.0.0',
     });
   });
 

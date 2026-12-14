@@ -47,7 +47,14 @@ class InicioPage extends ConsumerWidget {
                       const SizedBox(height: 12),
                       LayoutBuilder(
                         builder: (context, restricoes) {
-                          final largura = (restricoes.maxWidth - 12) / 2;
+                          // Cartão estreito demais quebraria o rótulo no meio.
+                          final metade = (restricoes.maxWidth - 12) / 2;
+                          final minima = MediaQuery.textScalerOf(
+                            context,
+                          ).scale(150);
+                          final largura = metade < minima
+                              ? restricoes.maxWidth
+                              : metade;
                           return Wrap(
                             spacing: 12,
                             runSpacing: 12,

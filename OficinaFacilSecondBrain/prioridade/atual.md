@@ -1,13 +1,17 @@
 ---
 tipo: prioridade
-data: 2026-10-30
+data: 2026-12-14
 ---
 
 # Prioridades atuais
 
 Editada à mão a cada sessão. Estado em [[CHECKLIST]]. Resumo do que já foi feito e como retomar: [[2026-10-30 - ZZ Resumo do dia e como retomar]].
 
-## Atualização de 2026-12-09, até a S14 (leia primeiro)
+## Atualização de 2026-12-14, F9 (leia primeiro)
+
+Veja [[2026-12-14 - F9 acabamento, menos o aparelho e a publicação]]. **Próximo:** testar o APK no celular e publicar o web e a imagem ([[020 - Acabamento e entrega final]], CA01 e CA04). **Usuário:** pedir o push, conectar o celular, definir `CORS_ORIGINS` no Render, guardar a chave de assinatura e rotacionar as chaves do Supabase.
+
+## Atualização de 2026-12-09, até a S14
 
 Veja [[2026-12-09 - Até a S14 do ciclo ao faturamento]]. **013 a 017 e 019 concluídas.** **Próximo:** [[020 - Acabamento e entrega final]]. **Usuário:** pedir o push, rotacionar as chaves, testar no Android real e confirmar a decisão 010 e os pontos ⚠️.
 

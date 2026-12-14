@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img alt="Status" src="https://img.shields.io/badge/status-F1_a_F3_conclu%C3%ADdas-yellow?style=flat-square">
+  <img alt="Status" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue?style=flat-square">
   <img alt="Casos de uso" src="https://img.shields.io/badge/casos_de_uso-19-blue?style=flat-square">
   <img alt="Hist%C3%B3rias" src="https://img.shields.io/badge/hist%C3%B3rias-23-blue?style=flat-square">
   <img alt="Uso" src="https://img.shields.io/badge/uso-acad%C3%AAmico-lightgrey?style=flat-square">
@@ -79,12 +79,12 @@ O que o sistema resolve:
 **Em construção:** vai funcionar em **web e Android**, com dados compartilhados entre os aparelhos (o atendente no
 navegador verá o que o mecânico atualizou no celular). Já estão prontos o login com menu por perfil, a gestão de
 usuários, clientes, veículos, serviços, peças com entrada de estoque, o ciclo completo da OS, a consulta e o
-faturamento. A API publicada para demonstração ainda está sem a OS.
+faturamento.
 
 ## 2. Estado atual
 
 A análise e o planejamento estão prontos, e as fases **F1 a F4** (fundação, acesso, clientes e veículos,
-catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, assim como as fases F6 a F8: aprovação, execução, peças usadas, conclusão, entrega com pagamento, cancelamento, consulta e faturamento. Falta a F9, de acabamento. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
+catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, orçamento e autorização de desconto) também, assim como as fases F6 a F8: aprovação, execução, peças usadas, conclusão, entrega com pagamento, cancelamento, consulta e faturamento. Da F9 (acabamento) faltam o teste em um aparelho Android e a publicação do web e da imagem. O andamento por feature está no CHECKLIST e a linha do tempo no Roadmap, ambos no vault.
 
 | Área | Situação |
 |---|---|
@@ -97,8 +97,9 @@ catálogos e estoque) **estão concluídas**. A **F5** (abertura, diagnóstico, 
 | Design system "OficinaFácil" aplicado às telas existentes | ✅ |
 | API publicada no Render e APK de demonstração | ✅ |
 | UC05 serviços, UC04 peças e UC18 entrada de estoque | ✅ |
-| UC07 abrir OS | ✅ |
-| Demais casos de uso (UC08 a UC17 e UC19) | ⏳ |
+| Layout em celular pequeno e monitor, por testes automatizados | ✅ |
+| APK de release assinado | ✅ |
+| Web e imagem do backend publicados | ⏳ |
 | Teste em dispositivo Android | ⏳ |
 
 UC18 e UC19 foram deduzidos (o resumo oficial descreve 17 casos de uso). A lista das decisões, com o estado de cada
@@ -221,7 +222,7 @@ gateway de pagamento, mapas nem painel admin.
 Monorepo com app, backend e documentação no mesmo repositório:
 
 ```
-oficina_facil/
+oficina-facil/
 ├── mobile/                       app Flutter (web e Android)
 │   ├── lib/
 │   │   ├── main.dart · app.dart
@@ -263,7 +264,7 @@ flutter pub get
 | Dispositivos | `flutter devices` |
 
 Backend (dentro de `backend/`): `npm install`, `npm run dev` (API na porta 3000, Swagger em `/docs`) e
-`bash scripts/smoke.sh`. Segredos ficam em `backend/.env` e `mobile/env.json`, ambos ignorados pelo git.
+`bash scripts/smoke.sh` (percorre uma OS de `ABERTA` a `ENTREGUE` e apaga o que criou). Segredos ficam em `backend/.env` e `mobile/env.json`, ambos ignorados pelo git.
 
 ## 11. Qualidade e testes
 
@@ -274,7 +275,7 @@ Antes de qualquer commit, na parte alterada:
 | App (`mobile/`) | `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`, `flutter test`, `flutter build web`, `flutter build apk --debug` |
 | Backend (`backend/`) | `npm run lint && npm run format:check && npm run typecheck && npm test` e `bash scripts/smoke.sh` |
 
-Hoje: 437 testes no app e 328 no backend passando; 31 testes de integração do backend só rodam com o banco de desenvolvimento liberado (um único projeto Supabase, sem dado real).
+Hoje: 889 testes no app e 328 no backend passando; 31 testes de integração do backend só rodam com o banco de desenvolvimento liberado (um único projeto Supabase, sem dado real).
 
 ## 12. Roadmap
 
