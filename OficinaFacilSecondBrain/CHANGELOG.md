@@ -7,6 +7,11 @@ data: 2026-12-14
 
 Formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Detalhe de cada sessão em `devtrack/`.
 
+## Não lançado
+
+### Corrigido
+- Na API publicada, salvar o orçamento podia falhar com "O servidor teve um problema": as transações ganharam mais tempo que os 5 s padrão.
+
 ## 1.0.0 — 2026-12-14
 
 Primeira versão com o ciclo completo da ordem de serviço.

@@ -36,6 +36,14 @@ Continuação de [[2026-12-09 - Até a S14 do ciclo ao faturamento]].
 - Conferido: web em https://eltobsjr.github.io/oficina-facil/ abre no login sem erro; imagem `v1.0.0` baixa sem autenticação; API no Render responde `1.0.0` com o banco ok.
 - Conferido e **ainda quebrado:** o Render não devolve `access-control-allow-origin` para o endereço do web.
 
+## Teste no Android real (parcial)
+
+Aparelho Galaxy A36, APK de release, contas e dados fictícios criados pela API publicada.
+
+- Conferidos sem problema de layout: login, Início do gerente (seis abas inteiras), lista de OS, detalhe e orçamento do atendente.
+- Achado: a primeira confirmação do orçamento falhou com erro do servidor. Causa provável (inferida pelo tempo de resposta de 6,4 s; sem acesso ao log do Render): o limite padrão de 5 s das transações do Prisma, com a API em Ohio e o banco em São Paulo. Correção e teste de regressão feitos, **ainda sem commit nem deploy**.
+- O teste parou quando o celular bloqueou. Os dados de prova continuam no banco até o fim do teste (`backend/.prova-tmp.mjs apagar`).
+
 ## Pendências
 
 - [ ] Definir `CORS_ORIGINS=https://eltobsjr.github.io` no Render e entrar pelo web publicado #tarefa

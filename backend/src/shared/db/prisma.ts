@@ -16,7 +16,12 @@ let cliente: PrismaClient | undefined;
 export function prisma(): PrismaClient {
   if (!cliente) {
     const adapter = new PrismaPg({ connectionString: env().DATABASE_URL });
-    cliente = new PrismaClient({ adapter });
+    // Cada consulta vai até o banco e volta (API e banco em regiões diferentes): os 5 s padrão
+    // não bastam para as transações da OS. O teto fica abaixo dos 20 s que o app espera.
+    cliente = new PrismaClient({
+      adapter,
+      transactionOptions: { maxWait: 5_000, timeout: 15_000 },
+    });
   }
   return cliente;
 }
